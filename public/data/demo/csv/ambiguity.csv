@@ -1,0 +1,10 @@
+﻿id,terms_en,terms_kn,terms_hi,terms_ta,terms_te,terms_roman
+AMB-OFFICE,office|admin office|desk,ಕಚೇರಿ|ಆಫೀಸ್,ऑफिस|कार्यालय,அலுவலகம்|ஆபீஸ்,ఆఫీస్|కార్యాలయం,office|kacheri|karyalay
+AMB-LAB,lab|laboratory|practical room,ಲ್ಯಾಬ್|ಪ್ರಯೋಗಾಲಯ,लैब|प्रयोगशाला,லேப்|ஆய்வகம்,ల్యాబ్|ప్రయోగశాల,lab|prayogalaya
+AMB-CANTEEN,canteen|cafeteria|food|mess,ಕ್ಯಾಂಟೀನ್|ಮೆಸ್|ಊಟದ ಮನೆ,कैंटीन|मेस|कैफे,கேண்டீன்|மெஸ்|உணவகம்,క్యాంటీన్|మెస్|ఫుడ్ కోర్ట్,canteen|mess|cafe|hotel
+AMB-LIBRARY,library|books|book shop,ಲೈಬ್ರರಿ|ಪುಸ್ತಕ,लाइब्रेरी|किताब,நூலகம்|புத்தகம்,లైబ్రరీ|పుస్తకాలు,library|pustaka|kitab
+AMB-HOSTEL,hostel|stay|room|warden,ಹಾಸ್ಟೆಲ್|ವಸತಿ,हॉस्टल|छात्रावास,விடுதி|ஹாஸ்டல்,హాస్టల్|వసతి,hostel|warden|mess
+AMB-GATE,gate|entrance|entry,ಗೇಟ್|ದ್ವಾರ,गेट|द्वार,கேட்|வாயில்,గేట్|ద్వారం,gate|dwara|entry
+AMB-COUNTER,counter|desk|challan,ಕೌಂಟರ್|ಡೆಸ್ಕ್,काउंटर|डेस्क,கவுண்டர்|மேசை,కౌంటర్|డెస్క్,counter|desk|challan
+AMB-HALL,hall|auditorium|reading room,ಹಾಲ್|ಸಭಾಂಗಣ,हॉल|सभागार,ஹால்|அரங்கம்,హాల్|సభా భవనం,hall|auditorium
+AMB-DEPARTMENT,department|bonafide|certificate|hod,ವಿಭಾಗ|ಪ್ರಮಾಣಪತ್ರ|ಬೋನಫೈಡ್,विभाग|सर्टिफिकेट|बोनाफाइड,துறை|சான்றிதழ்|போனாஃபைட்,విభాగం|సర్టిఫికెట్|బోనఫైడ్,department|bonafide|certificate|hod

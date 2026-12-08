@@ -2,19 +2,53 @@
   {
     "id": "EMG-SECURITY",
     "label": {
-      "en": "Campus Security Control Room (Demo)"
+      "en": "Campus Security Control Room",
+      "kn": "ಕ್ಯಾಂಪಸ್ ಭದ್ರತಾ ನಿಯಂತ್ರಣ ಕೊಠಡಿ",
+      "hi": "कैंपस सुरक्षा नियंत्रण कक्ष",
+      "ta": "வளாக பாதுகாப்பு கட்டுப்பாட்டு அறை",
+      "te": "క్యాంపస్ భద్రతా నియంత్రణ గది"
     },
-    "phone": "+91-00000-00911",
+    "phone": "+91 00000 00901",
     "order": 1,
     "icon": "shield"
   },
   {
-    "id": "EMG-FIRST-AID",
+    "id": "EMG-MEDICAL",
     "label": {
-      "en": "Campus First-Aid Desk (Demo)"
+      "en": "Campus Medical Room",
+      "kn": "ಕ್ಯಾಂಪಸ್ ವೈದ್ಯಕೀಯ ಕೊಠಡಿ",
+      "hi": "कैंपस चिकित्सा कक्ष",
+      "ta": "வளாக மருத்துவ அறை",
+      "te": "క్యాంపస్ వైద్య గది"
     },
-    "phone": "+91-00000-00108",
+    "phone": "+91 00000 00902",
     "order": 2,
     "icon": "medical"
+  },
+  {
+    "id": "EMG-AMBULANCE",
+    "label": {
+      "en": "Campus On-Call Ambulance (Demo)",
+      "kn": "ಕ್ಯಾಂಪಸ್ ಆಂಬ್ಯುಲೆನ್ಸ್ (ಡೆಮೊ)",
+      "hi": "कैंपस एम्बुलेंस (डेमो)",
+      "ta": "வளாக ஆம்புலன்ஸ் (டெமோ)",
+      "te": "క్యాంపస్ అంబులెన్స్ (డెమో)"
+    },
+    "phone": "+91 00000 00903",
+    "order": 3,
+    "icon": "ambulance"
+  },
+  {
+    "id": "EMG-ANTI-RAGGING",
+    "label": {
+      "en": "Anti-Ragging Helpline (Demo)",
+      "kn": "ರ್ಯಾಗಿಂಗ್ ತಡೆ ಸಹಾಯವಾಣಿ (ಡೆಮೊ)",
+      "hi": "एंटी-रैगिंग हेल्पलाइन (डेमो)",
+      "ta": "ராகிங் தடுப்பு உதவி எண் (டெமோ)",
+      "te": "యాంటీ-ర్యాగింగ్ హెల్ప్‌లైన్ (డెమో)"
+    },
+    "phone": "+91 00000 00904",
+    "order": 4,
+    "icon": "alert"
   }
 ]

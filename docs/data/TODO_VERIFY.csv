@@ -1,0 +1,8 @@
+﻿dataset,file,id,field,what is needed,who to ask
+demo,locations.json,TEST-TODO-VERIFY,whereText_en,Deliberate publish-warning test marker (TODO-VERIFY). Delete this test record before any real deployment.,Demo Supervisor / Admin
+demo,locations.json,LOST-FOUND,contacts_phone,Deliberate empty contact test record (contacts=[]). Confirm or keep as test gap for missing-contact UI.,Demo Supervisor / Security Office
+demo,locations.json,HOSTEL-OFFICE,description_ta,"Deliberate missing Tamil translation test record (description_ta=""""). Keep for translation-missing flag tests or fill before release.",Tamil reviewer
+demo,notices.json,NOT-ACTIVE-ORIENTATION,startAt / endAt,Active window is 2026-12-08 to 2026-12-10; refresh dates before running a live demo after Dec 2026.,Demo Supervisor
+demo,notices.json,NOT-ACTIVE-FEE-LUNCH,startAt / endAt,Active window is 2026-12-08 to 2026-12-10; refresh dates before running a live demo after Dec 2026.,Demo Supervisor
+demo,emergency.json,ALL,phone,Contains fictional non-dialable numbers (+91 00000 00901..00904); never ship as real campus emergency contacts.,Campus Security & Medical Lead
+demo,config.json,demo,qrBaseUrl,Uses placeholder https://example.invalid/c/demo/l/; replace with deployed Firebase Hosting domain before printing QR sheets.,Platform Owner / DevOps

@@ -1,0 +1,35 @@
+﻿targetType,description_en,typicalCategory
+admission-office,"Admissions enquiry, counselling, and verification desk",admin
+fee-counter,"Tuition fee payment, challan, and receipts counter",admin
+id-card-counter,Student smart ID card issuance and replacement desk,admin
+library,"Central library, reading room, and membership counter",academic
+computer-lab,Programming and IT practical laboratory,academic
+chemistry-lab,Chemistry practical laboratory,academic
+physics-lab,Physics practical laboratory,academic
+canteen,Main dining canteen serving full meals and breakfast,food
+cafe,"Coffee, tea, juice, and quick snacks kiosk",food
+night-snack,Late-evening snack counter near hostels,food
+medical-room,"First-aid, nurse station, and campus health clinic",medical
+security-office,24x7 campus security control room and gate pass desk,facility
+main-gate,Primary campus entrance gate,gate
+gate-2,Secondary or hostel-side campus gate,gate
+visitor-waiting,Parents and visitor waiting lounge and reception,facility
+exam-section,"Hall tickets, timetables, results, and exam cell",admin
+hostel-office,"Hostel room allotment, warden, and mess office",hostel
+transport-office,"College bus routes, bus passes, and vehicle stickers",transport
+sports-complex,"Outdoor courts, sports ground, and student gym",sports
+placement-cell,"Training, internships, and campus placement office",admin
+stationery-photocopy,"Photocopy, printouts, binding, and passport photos",facility
+anti-ragging-cell,Confidential ragging and student safety complaint desk,facility
+principal-office,Principal or Dean office for official approvals,admin
+department-office,Academic department HOD office and faculty cabins,academic
+auditorium,"Main hall for orientation, seminars, and events",academic
+atm-bank,Campus ATM machine and bank counter,facility
+bookstore,"Textbooks, lab manuals, and notebooks store",facility
+lost-and-found,Lost and found desk for missing campus items,facility
+wifi-help,Campus Wi-Fi and student portal login helpdesk,facility
+drinking-water,Drinking water coolers and refill stations,facility
+restroom,Public and student washrooms / restrooms,facility
+scholarship-office,Scholarship application and fee concession desk,admin
+certificates-office,"Bonafide, study, and transfer certificate desk",admin
+parking,Student and visitor two-wheeler / car parking,transport

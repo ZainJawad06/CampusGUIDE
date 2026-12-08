@@ -1,32 +1,1337 @@
 [
   {
-    "id": "SIT-ADMISSION-DOCS",
+    "id": "SIT-PARENTS-WAITING",
     "phrases": {
-      "en": ["submit admission documents", "where to verify certificates"],
-      "roman": ["admission documents", "document verification"]
+      "roman": [
+        "parents wait madtidare",
+        "mummy papa wait kar rahe hain",
+        "amma appa wait panranga",
+        "parents waiting room ekkada"
+      ],
+      "en": [
+        "my parents are waiting",
+        "where can parents sit",
+        "visitor waiting room",
+        "family waiting near gate"
+      ],
+      "kn": [
+        "ನನ್ನ ಪೋಷಕರು ಕಾಯುತ್ತಿದ್ದಾರೆ",
+        "ಸಂದರ್ಶಕರು ಎಲ್ಲಿ ಕುಳಿತುಕೊಳ್ಳಬಹುದು"
+      ],
+      "hi": [
+        "मेरे माता-पिता इंतजार कर रहे हैं",
+        "पेरेंट्स के बैठने की जगह कहाँ है"
+      ],
+      "ta": [
+        "என் பெற்றோர் காத்திருக்கிறார்கள்",
+        "பெற்றோர் எங்கே உட்காரலாம்"
+      ],
+      "te": [
+        "మా తల్లిదండ్రులు వేచి ఉన్నారు",
+        "పెద్దలు ఎక్కడ కూర్చోవాలి"
+      ]
     },
-    "tags": ["admission", "documents"],
-    "locationIds": ["ADM-OFFICE", "FEE-COUNTER"],
+    "tags": [
+      "parents",
+      "visitor",
+      "waiting",
+      "lounge",
+      "reception",
+      "seating"
+    ],
+    "locationIds": [
+      "VISITOR-WAIT",
+      "GATE-MAIN",
+      "CAFE-1"
+    ],
+    "isEmergency": false
+  },
+  {
+    "id": "SIT-LOST-ID",
+    "phrases": {
+      "roman": [
+        "ID card kho gaya",
+        "ID card kaledu hogide",
+        "ID card tholanjiduchu",
+        "ID card poyindi"
+      ],
+      "en": [
+        "I lost my ID card",
+        "need duplicate student ID",
+        "my ID card is missing",
+        "where to get new ID card"
+      ],
+      "kn": [
+        "ನನ್ನ ಐಡಿ ಕಾರ್ಡ್ ಕಳೆದುಹೋಗಿದೆ",
+        "ಹೊಸ ಐಡಿ ಕಾರ್ಡ್ ಎಲ್ಲಿ ಸಿಗುತ್ತದೆ"
+      ],
+      "hi": [
+        "मेरा आईडी कार्ड खो गया है",
+        "नया आईडी कार्ड कहाँ बनेगा"
+      ],
+      "ta": [
+        "என் ஐடி கார்டு தொலைந்துவிட்டது",
+        "புதிய ஐடி கார்டு எங்கே கிடைக்கும்"
+      ],
+      "te": [
+        "నా ఐడి కార్డు పోయింది",
+        "కొత్త ఐడి కార్డు ఎక్కడ ఇస్తారు"
+      ]
+    },
+    "tags": [
+      "id-card",
+      "lost",
+      "duplicate",
+      "missing",
+      "badge"
+    ],
+    "locationIds": [
+      "ID-CARD",
+      "LOST-FOUND",
+      "SECURITY-OFFICE"
+    ],
+    "isEmergency": false
+  },
+  {
+    "id": "SIT-DIZZY-UNWELL",
+    "phrases": {
+      "roman": [
+        "tale suttutide",
+        "chakkar aa raha hai",
+        "thalai suthudhu",
+        "tala tirugutondi"
+      ],
+      "en": [
+        "I feel dizzy",
+        "feeling sick need doctor",
+        "someone fainted help",
+        "fever and headache"
+      ],
+      "kn": [
+        "ನನಗೆ ತಲೆ ಸುತ್ತುತ್ತಿದೆ",
+        "ವೈದ್ಯರು ಬೇಕು ಹುಷಾರಿಲ್ಲ"
+      ],
+      "hi": [
+        "मुझे चक्कर आ रहे हैं",
+        "तबीयत खराब है डॉक्टर कहाँ हैं"
+      ],
+      "ta": [
+        "எனக்கு தலை சுற்றுகிறது",
+        "உடம்பு சரியில்லை மருத்துவர் எங்கே"
+      ],
+      "te": [
+        "నాకు తల తిరుగుతోంది",
+        "ఒంట్లో బాగోలేదు డాక్టర్ ఎక్కడ"
+      ]
+    },
+    "tags": [
+      "sick",
+      "dizzy",
+      "doctor",
+      "medical",
+      "fainted",
+      "fever"
+    ],
+    "locationIds": [
+      "MED-ROOM",
+      "SECURITY-OFFICE"
+    ],
+    "isEmergency": true
+  },
+  {
+    "id": "SIT-INJURY",
+    "phrases": {
+      "roman": [
+        "pettu aagide first aid beku",
+        "chot lag gayi",
+        "kayam aayiduchu",
+        "debba tagilindi"
+      ],
+      "en": [
+        "minor injury need first aid",
+        "got hurt bleeding",
+        "twisted ankle need bandage",
+        "first aid box where"
+      ],
+      "kn": [
+        "ಗಾಯವಾಗಿದೆ ಪ್ರಥಮ ಚಿಕಿತ್ಸೆ ಬೇಕು",
+        "ಪೆಟ್ಟಾಗಿದೆ ಬ್ಯಾಂಡೇಜ್ ಬೇಕು"
+      ],
+      "hi": [
+        "चोट लग गई है फर्स्ट एड चाहिए",
+        "खून बह रहा है पट्टी कहाँ मिलेगी"
+      ],
+      "ta": [
+        "காயம் ஆகிவிட்டது முதலுதவி வேண்டும்",
+        "ரத்தம் வருகிறது மருந்து எங்கே"
+      ],
+      "te": [
+        "గాయమైంది ఫస్ట్ ఎయిడ్ కావాలి",
+        "దెబ్బ తగిలింది బ్యాండేజ్ ఎక్కడ"
+      ]
+    },
+    "tags": [
+      "injury",
+      "first-aid",
+      "bleeding",
+      "bandage",
+      "medical",
+      "hurt"
+    ],
+    "locationIds": [
+      "MED-ROOM",
+      "SECURITY-OFFICE",
+      "SPORTS-COMPLEX"
+    ],
+    "isEmergency": true
+  },
+  {
+    "id": "SIT-UNSAFE",
+    "phrases": {
+      "roman": [
+        "bhaya agtide security beku",
+        "unsafe lag raha hai",
+        "security help venum",
+        "bhayam ga undi"
+      ],
+      "en": [
+        "I feel unsafe",
+        "someone is following me",
+        "need security help now",
+        "harassment report"
+      ],
+      "kn": [
+        "ನನಗೆ ಸುರಕ್ಷಿತವಾಗಿಲ್ಲ",
+        "ತಕ್ಷಣ ಭದ್ರತಾ ಸಹಾಯ ಬೇಕು"
+      ],
+      "hi": [
+        "मुझे असुरक्षित लग रहा है",
+        "अभी सुरक्षा की मदद चाहिए"
+      ],
+      "ta": [
+        "எனக்கு பாதுகாப்பாக இல்லை",
+        "உடனே பாதுகாப்பு உதவி வேண்டும்"
+      ],
+      "te": [
+        "నాకు భద్రతగా అనిపించడం లేదు",
+        "వెంటనే సెక్యూరిటీ సహాయం కావాలి"
+      ]
+    },
+    "tags": [
+      "unsafe",
+      "security",
+      "emergency",
+      "help",
+      "harassment",
+      "guard"
+    ],
+    "locationIds": [
+      "SECURITY-OFFICE",
+      "ANTI-RAGGING-CELL",
+      "GATE-MAIN"
+    ],
+    "isEmergency": true
+  },
+  {
+    "id": "SIT-RAGGING",
+    "phrases": {
+      "roman": [
+        "ragging complaint kodabeku",
+        "ragging ho rahi hai",
+        "ragging complaint pannanum",
+        "ragging jarugutondi"
+      ],
+      "en": [
+        "ragging complaint",
+        "seniors are troubling me",
+        "report ragging immediately",
+        "anti ragging help"
+      ],
+      "kn": [
+        "ರ್ಯಾಗಿಂಗ್ ದೂರು ಕೊಡಬೇಕು",
+        "ಸೀನಿಯರ್ಸ್ ತೊಂದರೆ ಕೊಡುತ್ತಿದ್ದಾರೆ"
+      ],
+      "hi": [
+        "रैगिंग की शिकायत करनी है",
+        "सीनियर्स परेशान कर रहे हैं"
+      ],
+      "ta": [
+        "ராகிங் புகார் கொடுக்க வேண்டும்",
+        "சீனியர்ஸ் தொல்லை செய்கிறார்கள்"
+      ],
+      "te": [
+        "ర్యాగింగ్ ఫిర్యాదు చేయాలి",
+        "సీనియర్లు ఇబ్బంది పెడుతున్నారు"
+      ]
+    },
+    "tags": [
+      "ragging",
+      "bullying",
+      "complaint",
+      "emergency",
+      "safety"
+    ],
+    "locationIds": [
+      "ANTI-RAGGING-CELL",
+      "SECURITY-OFFICE",
+      "PRINCIPAL-OFFICE"
+    ],
+    "isEmergency": true
+  },
+  {
+    "id": "SIT-FIRE-DANGER",
+    "phrases": {
+      "roman": [
+        "benki emergency",
+        "aag lag gayi",
+        "thee pidichiduchu",
+        "manta vachindi"
+      ],
+      "en": [
+        "fire or urgent danger",
+        "smoke in building",
+        "electrical spark emergency",
+        "urgent campus emergency"
+      ],
+      "kn": [
+        "ಬೆಂಕಿ ಅಥವಾ ತುರ್ತು ಅಪಾಯ",
+        "ಕಟ್ಟಡದಲ್ಲಿ ಹೊಗೆ ಬರುತ್ತಿದೆ"
+      ],
+      "hi": [
+        "आग या गंभीर खतरा है",
+        "बिल्डिंग में धुआँ निकल रहा है"
+      ],
+      "ta": [
+        "தீ அல்லது அவசர ஆபத்து",
+        "கட்டிடத்தில் புகை வருகிறது"
+      ],
+      "te": [
+        "అగ్నిప్రమాదం లేదా అత్యవసర ప్రమాదం",
+        "భవనంలో పొగ వస్తోంది"
+      ]
+    },
+    "tags": [
+      "fire",
+      "smoke",
+      "danger",
+      "emergency",
+      "evacuation",
+      "alarm"
+    ],
+    "locationIds": [
+      "SECURITY-OFFICE",
+      "MED-ROOM",
+      "GATE-MAIN"
+    ],
+    "isEmergency": true
+  },
+  {
+    "id": "SIT-HUNGRY",
+    "phrases": {
+      "roman": [
+        "nanage hasivagide",
+        "bhookh lagi hai",
+        "pasikudhu",
+        "akali vestundi"
+      ],
+      "en": [
+        "I am hungry",
+        "where can I eat lunch",
+        "canteen open now",
+        "need breakfast or meal"
+      ],
+      "kn": [
+        "ನನಗೆ ಹಸಿವಾಗಿದೆ",
+        "ಊಟ ಎಲ್ಲಿ ಸಿಗುತ್ತದೆ"
+      ],
+      "hi": [
+        "मुझे भूख लगी है",
+        "खाना कहाँ मिलेगा"
+      ],
+      "ta": [
+        "எனக்கு பசிக்கிறது",
+        "சாப்பாடு எங்கே கிடைக்கும்"
+      ],
+      "te": [
+        "నాకు ఆకలిగా ఉంది",
+        "భోజనం ఎక్కడ దొరుకుతుంది"
+      ]
+    },
+    "tags": [
+      "hungry",
+      "food",
+      "lunch",
+      "canteen",
+      "meals",
+      "breakfast"
+    ],
+    "locationIds": [
+      "CANTEEN-1",
+      "CAFE-1",
+      "NIGHT-SNACK-HUB"
+    ],
+    "isEmergency": false
+  },
+  {
+    "id": "SIT-NIGHT-HUNGRY",
+    "phrases": {
+      "roman": [
+        "night canteen ekkada",
+        "raat ko khana",
+        "ratri tindi",
+        "night snacks"
+      ],
+      "en": [
+        "hungry at night",
+        "late evening snacks",
+        "canteen open after 8 PM",
+        "night tea near hostel"
+      ],
+      "kn": [
+        "ರಾತ್ರಿ ತಿಂಡಿ ಎಲ್ಲಿ ಸಿಗುತ್ತದೆ",
+        "ಹಾಸ್ಟೆಲ್ ಹತ್ತಿರ ರಾತ್ರಿ ಚಹಾ"
+      ],
+      "hi": [
+        "रात में खाना कहाँ मिलेगा",
+        "हॉस्टल के पास रात की चाय"
+      ],
+      "ta": [
+        "இரவு நேரத்தில் சாப்பாடு எங்கே",
+        "ராத்திரி டீ எங்கே கிடைக்கும்"
+      ],
+      "te": [
+        "రాత్రిపూట తిండి ఎక్కడ దొరుకుతుంది",
+        "హాస్టల్ దగ్గర రాత్రి టీ"
+      ]
+    },
+    "tags": [
+      "night",
+      "snacks",
+      "hostel",
+      "dinner",
+      "evening",
+      "food"
+    ],
+    "locationIds": [
+      "NIGHT-SNACK-HUB",
+      "CANTEEN-1"
+    ],
     "isEmergency": false
   },
   {
     "id": "SIT-PAY-FEES",
     "phrases": {
-      "en": ["pay tuition fees", "get fee receipt", "fee challan"],
-      "roman": ["fees", "challan"]
+      "roman": [
+        "fees elli kattabeku",
+        "fees kahan bharna hai",
+        "fees enga kattanum",
+        "fee ekkada kattali"
+      ],
+      "en": [
+        "where do I pay fees",
+        "submit fee challan",
+        "need fee receipt",
+        "pay semester tuition"
+      ],
+      "kn": [
+        "ಶುಲ್ಕವನ್ನು ಎಲ್ಲಿ ಕಟ್ಟಬೇಕು",
+        "ಫೀಸ್ ರಶೀದಿ ಎಲ್ಲಿ ಸಿಗುತ್ತದೆ"
+      ],
+      "hi": [
+        "फीस कहाँ जमा करनी है",
+        "फीस की रसीद कहाँ मिलेगी"
+      ],
+      "ta": [
+        "கட்டணம் எங்கே கட்ட வேண்டும்",
+        "பீஸ் ரசீது எங்கே கிடைக்கும்"
+      ],
+      "te": [
+        "ఫీజు ఎక్కడ కట్టాలి",
+        "ఫీజు రసీదు ఎక్కడ ఇస్తారు"
+      ]
     },
-    "tags": ["fees", "accounts"],
-    "locationIds": ["FEE-COUNTER"],
+    "tags": [
+      "fees",
+      "payment",
+      "challan",
+      "receipt",
+      "tuition",
+      "accounts"
+    ],
+    "locationIds": [
+      "FEE-COUNTER",
+      "ATM-BANK",
+      "ADM-DESK"
+    ],
     "isEmergency": false
   },
   {
-    "id": "SIT-LUNCH-BREAK",
+    "id": "SIT-HALL-TICKET",
     "phrases": {
-      "en": ["where to eat lunch", "coffee or snacks"],
-      "roman": ["food", "canteen", "lunch"]
+      "roman": [
+        "hall ticket elli sigutte",
+        "admit card kahan milega",
+        "hall ticket enga vanguradhu",
+        "hall ticket ekkada"
+      ],
+      "en": [
+        "collect hall ticket",
+        "exam admit card missing",
+        "check exam timetable",
+        "room number for exam"
+      ],
+      "kn": [
+        "ಹಾಲ್ ಟಿಕೆಟ್ ಎಲ್ಲಿ ಪಡೆಯಬೇಕು",
+        "ಪರೀಕ್ಷಾ ವೇಳಾಪಟ್ಟಿ ನೋಡಬೇಕು"
+      ],
+      "hi": [
+        "हॉल टिकट कहाँ मिलेगा",
+        "परीक्षा का टाइमटेबल कहाँ है"
+      ],
+      "ta": [
+        "ஹால் டிக்கெட் எங்கே வாங்குவது",
+        "தேர்வு அட்டவணை எங்கே"
+      ],
+      "te": [
+        "హాల్ టికెట్ ఎక్కడ తీసుకోవాలి",
+        "పరీక్ష టైమ్‌టేబుల్ ఎక్కడ"
+      ]
     },
-    "tags": ["food", "canteen"],
-    "locationIds": ["CANTEEN-MAIN", "CANTEEN-SOUTH"],
+    "tags": [
+      "exam",
+      "hall-ticket",
+      "admit-card",
+      "timetable",
+      "seating"
+    ],
+    "locationIds": [
+      "EXAM-SECTION",
+      "DEPT-CS-OFFICE"
+    ],
+    "isEmergency": false
+  },
+  {
+    "id": "SIT-MARKS-CARD",
+    "phrases": {
+      "roman": [
+        "marks card elli",
+        "marksheet kahan milegi",
+        "marks sheet enga",
+        "marks card ekkada"
+      ],
+      "en": [
+        "collect marks card",
+        "semester results issue",
+        "revaluation form submit",
+        "transcript copy needed"
+      ],
+      "kn": [
+        "ಅಂಕಪಟ್ಟಿ ಎಲ್ಲಿ ಪಡೆಯಬೇಕು",
+        "ಮರುಮೌಲ್ಯಮಾಪನ ಅರ್ಜಿ ಎಲ್ಲಿ ಕೊಡಬೇಕು"
+      ],
+      "hi": [
+        "मार्कशीट कहाँ मिलेगी",
+        "रीवैल्यूएशन फॉर्म कहाँ जमा होगा"
+      ],
+      "ta": [
+        "மதிப்பெண் சான்றிதழ் எங்கே",
+        "மறுமதிப்பீடு படிவம் எங்கே கொடுக்க வேண்டும்"
+      ],
+      "te": [
+        "మార్కుల జాబితా ఎక్కడ ఇస్తారు",
+        "రీవాల్యుయేషన్ ఫారమ్ ఎక్కడ ఇవ్వాలి"
+      ]
+    },
+    "tags": [
+      "marks-card",
+      "results",
+      "revaluation",
+      "transcript",
+      "exam"
+    ],
+    "locationIds": [
+      "EXAM-SECTION",
+      "PRINCIPAL-OFFICE"
+    ],
+    "isEmergency": false
+  },
+  {
+    "id": "SIT-CERTIFICATES",
+    "phrases": {
+      "roman": [
+        "bonafide elli sigutte",
+        "bonafide kahan milega",
+        "bonafide enga vanguradhu",
+        "bonafide ekkada"
+      ],
+      "en": [
+        "need bonafide certificate",
+        "study certificate for bank",
+        "transfer certificate TC",
+        "principal signature on form"
+      ],
+      "kn": [
+        "ಬೋನಫೈಡ್ ಪ್ರಮಾಣಪತ್ರ ಬೇಕು",
+        "ಟಿಸಿ ಎಲ್ಲಿ ಪಡೆಯಬೇಕು"
+      ],
+      "hi": [
+        "बोनाफाइड सर्टिफिकेट चाहिए",
+        "टीसी कहाँ से मिलेगा"
+      ],
+      "ta": [
+        "போனாஃபைட் சான்றிதழ் வேண்டும்",
+        "டிசி எங்கே வாங்குவது"
+      ],
+      "te": [
+        "బోనఫైడ్ సర్టిఫికెట్ కావాలి",
+        "టిసి ఎక్కడ తీసుకోవాలి"
+      ]
+    },
+    "tags": [
+      "bonafide",
+      "certificate",
+      "tc",
+      "study-certificate",
+      "attestation"
+    ],
+    "locationIds": [
+      "PRINCIPAL-OFFICE",
+      "EXAM-SECTION"
+    ],
+    "isEmergency": false
+  },
+  {
+    "id": "SIT-HOSTEL",
+    "phrases": {
+      "roman": [
+        "hostel room beku",
+        "warden office kahan hai",
+        "hostel room venum",
+        "hostel fee ekkada"
+      ],
+      "en": [
+        "hostel room allotment",
+        "pay hostel fee",
+        "talk to hostel warden",
+        "join hostel mess"
+      ],
+      "kn": [
+        "ಹಾಸ್ಟೆಲ್ ಕೊಠಡಿ ಬೇಕು",
+        "ಹಾಸ್ಟೆಲ್ ವಾರ್ಡನ್ ಎಲ್ಲಿ ಸಿಗುತ್ತಾರೆ"
+      ],
+      "hi": [
+        "हॉस्टल रूम चाहिए",
+        "हॉस्टल वार्डन से मिलना है"
+      ],
+      "ta": [
+        "விடுதி அறை வேண்டும்",
+        "வார்டன் எங்கே இருக்கிறார்"
+      ],
+      "te": [
+        "హాస్టల్ గది కావాలి",
+        "వార్డెన్ ఆఫీస్ ఎక్కడ"
+      ]
+    },
+    "tags": [
+      "hostel",
+      "warden",
+      "room",
+      "mess",
+      "accommodation"
+    ],
+    "locationIds": [
+      "HOSTEL-OFFICE",
+      "FEE-COUNTER",
+      "GATE-2"
+    ],
+    "isEmergency": false
+  },
+  {
+    "id": "SIT-BUS-PASS",
+    "phrases": {
+      "roman": [
+        "bus pass elli sigutte",
+        "bus kahan se milegi",
+        "bus pass enga vanguradhu",
+        "bus pass ekkada"
+      ],
+      "en": [
+        "need college bus pass",
+        "where do buses leave",
+        "bus route enquiry",
+        "renew transport pass"
+      ],
+      "kn": [
+        "ಕಾಲೇಜು ಬಸ್ ಪಾಸ್ ಬೇಕು",
+        "ಬಸ್ ಮಾರ್ಗದ ಮಾಹಿತಿ ಎಲ್ಲಿ"
+      ],
+      "hi": [
+        "कॉलेज बस पास चाहिए",
+        "बस कहाँ से मिलती है"
+      ],
+      "ta": [
+        "கல்லூரி பஸ் பாஸ் வேண்டும்",
+        "பேருந்து எங்கிருந்து புறப்படும்"
+      ],
+      "te": [
+        "కాలేజీ బస్సు పాస్ కావాలి",
+        "బస్సులు ఎక్కడ బయలుదేరుతాయి"
+      ]
+    },
+    "tags": [
+      "bus",
+      "transport",
+      "pass",
+      "shuttle",
+      "route"
+    ],
+    "locationIds": [
+      "TRANSPORT-OFFICE",
+      "GATE-2",
+      "FEE-COUNTER"
+    ],
+    "isEmergency": false
+  },
+  {
+    "id": "SIT-LOST-FOUND",
+    "phrases": {
+      "roman": [
+        "bag kaledu hogide",
+        "phone kho gaya",
+        "bag tholanjiduchu",
+        "bag poyindi"
+      ],
+      "en": [
+        "lost my bag or phone",
+        "found someone wallet",
+        "lost and found office",
+        "forgot keys in classroom"
+      ],
+      "kn": [
+        "ನನ್ನ ಬ್ಯಾಗ್ ಅಥವಾ ಫೋನ್ ಕಳೆದಿದೆ",
+        "ಕಳೆದು ಸಿಕ್ಕ ವಸ್ತುಗಳ ಕಚೇರಿ ಎಲ್ಲಿದೆ"
+      ],
+      "hi": [
+        "मेरा बैग या फोन खो गया",
+        "खोया पाया ऑफिस कहाँ है"
+      ],
+      "ta": [
+        "என் பை அல்லது போன் தொலைந்துவிட்டது",
+        "தொலைந்த பொருட்கள் மேசை எங்கே"
+      ],
+      "te": [
+        "నా బ్యాగ్ లేదా ఫోన్ పోయింది",
+        "పోగొట్టుకున్న వస్తువుల డెస్క్ ఎక్కడ"
+      ]
+    },
+    "tags": [
+      "lost",
+      "found",
+      "missing",
+      "bag",
+      "phone",
+      "keys"
+    ],
+    "locationIds": [
+      "LOST-FOUND",
+      "SECURITY-OFFICE"
+    ],
+    "isEmergency": false
+  },
+  {
+    "id": "SIT-WIFI-LOGIN",
+    "phrases": {
+      "roman": [
+        "wifi work aagtila",
+        "wifi nahi chal raha",
+        "wifi password venum",
+        "wifi pani cheyadam ledu"
+      ],
+      "en": [
+        "WiFi not connecting",
+        "forgot student portal password",
+        "need college email login",
+        "internet helpdesk"
+      ],
+      "kn": [
+        "ವೈ-ಫೈ ಕನೆಕ್ಟ್ ಆಗುತ್ತಿಲ್ಲ",
+        "ಪೋರ್ಟಲ್ ಪಾಸ್‌ವರ್ಡ್ ಮರೆತಿದೆ"
+      ],
+      "hi": [
+        "वाईफाई नहीं चल रहा है",
+        "पोर्टल पासवर्ड भूल गया हूँ"
+      ],
+      "ta": [
+        "வைஃபை வேலை செய்யவில்லை",
+        "போர்ட்டல் கடவுச்சொல் மறந்துவிட்டது"
+      ],
+      "te": [
+        "వై-ఫై కనెక్ట్ కావడం లేదు",
+        "పోర్టల్ పాస్‌వర్డ్ మర్చిపోయాను"
+      ]
+    },
+    "tags": [
+      "wifi",
+      "internet",
+      "password",
+      "login",
+      "portal",
+      "it"
+    ],
+    "locationIds": [
+      "WIFI-HELP",
+      "DEPT-CS-OFFICE",
+      "LIB-MAIN"
+    ],
+    "isEmergency": false
+  },
+  {
+    "id": "SIT-PHOTOCOPY-PHOTOS",
+    "phrases": {
+      "roman": [
+        "xerox angadi elli",
+        "photocopy kahan hogi",
+        "xerox kadai enga",
+        "xerox shop ekkada"
+      ],
+      "en": [
+        "need photocopy or printout",
+        "where is xerox shop",
+        "take passport size photos",
+        "spiral binding for record"
+      ],
+      "kn": [
+        "ಜೆರಾಕ್ಸ್ ಅಥವಾ ಪ್ರಿಂಟ್ ಬೇಕು",
+        "ಪಾಸ್‌ಪೋರ್ಟ್ ಫೋಟೋ ಎಲ್ಲಿ ತೆಗೆಸಬಹುದು"
+      ],
+      "hi": [
+        "फोटोकॉपी या प्रिंटआउट चाहिए",
+        "पासपोर्ट फोटो कहाँ खिंचेगी"
+      ],
+      "ta": [
+        "ஜெராக்ஸ் அல்லது பிரிண்ட் வேண்டும்",
+        "பாஸ்போர்ட் புகைப்படம் எங்கே எடுக்கலாம்"
+      ],
+      "te": [
+        "జిరాక్స్ లేదా ప్రింటౌట్ కావాలి",
+        "పాస్‌పోర్ట్ ఫోటో ఎక్కడ తీస్తారు"
+      ]
+    },
+    "tags": [
+      "xerox",
+      "photocopy",
+      "print",
+      "photos",
+      "binding",
+      "stationery"
+    ],
+    "locationIds": [
+      "PHOTOCOPY-SHOP",
+      "BOOKSTORE"
+    ],
+    "isEmergency": false
+  },
+  {
+    "id": "SIT-SCHOLARSHIP",
+    "phrases": {
+      "roman": [
+        "scholarship elli apply madodu",
+        "scholarship kahan milegi",
+        "scholarship form enga kodukkanum",
+        "scholarship ekkada"
+      ],
+      "en": [
+        "apply for scholarship",
+        "fee concession enquiry",
+        "scholarship signature needed",
+        "government scholarship desk"
+      ],
+      "kn": [
+        "ವಿದ್ಯಾರ್ಥಿವೇತನ ಅರ್ಜಿ ಎಲ್ಲಿ ಕೊಡಬೇಕು",
+        "ಶುಲ್ಕ ವಿನಾಯಿತಿ ವಿಚಾರಣೆ"
+      ],
+      "hi": [
+        "छात्रवृत्ति के लिए कहाँ मिलें",
+        "फीस माफी की जानकारी चाहिए"
+      ],
+      "ta": [
+        "உதவித்தொகைக்கு எங்கே விண்ணப்பிப்பது",
+        "கட்டணச் சலுகை விசாரணை"
+      ],
+      "te": [
+        "స్కాలర్‌షిప్ కోసం ఎక్కడ కలవాలి",
+        "ఫీజు రాయితీ వివరాలు కావాలి"
+      ]
+    },
+    "tags": [
+      "scholarship",
+      "concession",
+      "grant",
+      "fees",
+      "documents"
+    ],
+    "locationIds": [
+      "FEE-COUNTER",
+      "ADM-DESK"
+    ],
+    "isEmergency": false
+  },
+  {
+    "id": "SIT-ADMISSION-ENQUIRY",
+    "phrases": {
+      "roman": [
+        "admission elli",
+        "admission kahan hoga",
+        "admission enga",
+        "admission ekkada"
+      ],
+      "en": [
+        "new admission enquiry",
+        "apply for course",
+        "submit admission documents",
+        "counselling verification desk"
+      ],
+      "kn": [
+        "ಹೊಸ ಪ್ರವೇಶದ ವಿಚಾರಣೆ",
+        "ದಾಖಲೆ ಪರಿಶೀಲನೆ ಎಲ್ಲಿ"
+      ],
+      "hi": [
+        "नए एडमिशन की जानकारी चाहिए",
+        "डॉक्यूमेंट वेरिफिकेशन कहाँ होगा"
+      ],
+      "ta": [
+        "புதிய சேர்க்கை விசாரணை",
+        "ஆவண சரிபார்ப்பு எங்கே"
+      ],
+      "te": [
+        "కొత్త అడ్మిషన్ విచారణ",
+        "డాక్యుమెంట్ వెరిఫికేషన్ ఎక్కడ"
+      ]
+    },
+    "tags": [
+      "admission",
+      "applicant",
+      "counselling",
+      "documents",
+      "enquiry"
+    ],
+    "locationIds": [
+      "ADM-DESK",
+      "VISITOR-WAIT",
+      "FEE-COUNTER"
+    ],
+    "isEmergency": false
+  },
+  {
+    "id": "SIT-ORIENTATION",
+    "phrases": {
+      "roman": [
+        "orientation elli nadeyutte",
+        "orientation kahan hai",
+        "orientation enga nadakkudhu",
+        "orientation ekkada"
+      ],
+      "en": [
+        "first day orientation venue",
+        "freshers welcome hall",
+        "where is induction program",
+        "new student reporting"
+      ],
+      "kn": [
+        "ಮೊದಲ ದಿನದ ಓರಿಯಂಟೇಶನ್ ಎಲ್ಲಿ",
+        "ಹೊಸ ವಿದ್ಯಾರ್ಥಿಗಳ ಕಾರ್ಯಕ್ರಮ ಹಾಲ್"
+      ],
+      "hi": [
+        "पहले दिन का ओरिएंटेशन कहाँ है",
+        "फ्रेशर्स वेलकम हॉल कहाँ है"
+      ],
+      "ta": [
+        "முதல் நாள் அறிமுக நிகழ்ச்சி எங்கே",
+        "புதிய மாணவர் வரவேற்பு அரங்கம்"
+      ],
+      "te": [
+        "మొదటి రోజు ఓరియంటేషన్ ఎక్కడ",
+        "ఫ్రెషర్స్ ప్రోగ్రామ్ హాల్ ఎక్కడ"
+      ]
+    },
+    "tags": [
+      "orientation",
+      "freshers",
+      "induction",
+      "first-day",
+      "auditorium"
+    ],
+    "locationIds": [
+      "AUDITORIUM-MAIN",
+      "ADM-DESK",
+      "GATE-MAIN"
+    ],
+    "isEmergency": false
+  },
+  {
+    "id": "SIT-LIBRARY-BOOKS",
+    "phrases": {
+      "roman": [
+        "library elli ide",
+        "kitab kahan milegi",
+        "noolagam enga irukku",
+        "library ekkada"
+      ],
+      "en": [
+        "borrow textbooks",
+        "get library membership",
+        "quiet place to study",
+        "return library book"
+      ],
+      "kn": [
+        "ಪುಸ್ತಕ ಪಡೆಯಬೇಕು",
+        "ಗ್ರಂಥಾಲಯ ಸದಸ್ಯತ್ವ ಎಲ್ಲಿ"
+      ],
+      "hi": [
+        "किताब इश्यू करानी है",
+        "लाइब्रेरी कार्ड कहाँ बनेगा"
+      ],
+      "ta": [
+        "புத்தகம் எடுக்க வேண்டும்",
+        "நூலக உறுப்பினர் அட்டை எங்கே"
+      ],
+      "te": [
+        "పుస్తకాలు తీసుకోవాలి",
+        "లైబ్రరీ మెంబర్‌షిప్ ఎక్కడ"
+      ]
+    },
+    "tags": [
+      "library",
+      "books",
+      "membership",
+      "study",
+      "reading"
+    ],
+    "locationIds": [
+      "LIB-MAIN",
+      "BOOKSTORE"
+    ],
+    "isEmergency": false
+  },
+  {
+    "id": "SIT-SPORTS-GYM",
+    "phrases": {
+      "roman": [
+        "ground elli ide",
+        "gym kahan hai",
+        "sports ground enga",
+        "ground ekkada"
+      ],
+      "en": [
+        "where is the gym",
+        "play cricket or badminton",
+        "sports equipment issue",
+        "basketball court"
+      ],
+      "kn": [
+        "ಜಿಮ್ ಎಲ್ಲಿದೆ",
+        "ಕ್ರೀಡಾ ಮೈದಾನಕ್ಕೆ ದಾರಿ"
+      ],
+      "hi": [
+        "जिम कहाँ है",
+        "खेल का सामान कहाँ मिलेगा"
+      ],
+      "ta": [
+        "ஜிம் எங்கே உள்ளது",
+        "விளையாட்டு மைதானம் எங்கே"
+      ],
+      "te": [
+        "జిమ్ ఎక్కడ ఉంది",
+        "స్పోర్ట్స్ గ్రౌండ్ ఎక్కడ"
+      ]
+    },
+    "tags": [
+      "sports",
+      "gym",
+      "cricket",
+      "badminton",
+      "ground",
+      "fitness"
+    ],
+    "locationIds": [
+      "SPORTS-COMPLEX",
+      "GATE-2"
+    ],
+    "isEmergency": false
+  },
+  {
+    "id": "SIT-PLACEMENT",
+    "phrases": {
+      "roman": [
+        "placement office elli",
+        "internship letter kahan",
+        "placement enga",
+        "placement ekkada"
+      ],
+      "en": [
+        "campus placement office",
+        "internship permission letter",
+        "company interview room",
+        "resume review help"
+      ],
+      "kn": [
+        "ಪ್ಲೇಸ್‌ಮೆಂಟ್ ಕಚೇರಿ ಎಲ್ಲಿದೆ",
+        "ಇಂಟರ್ನ್‌ಶಿಪ್ ಪತ್ರ ಎಲ್ಲಿ ಸಿಗುತ್ತದೆ"
+      ],
+      "hi": [
+        "प्लेसमेंट ऑफिस कहाँ है",
+        "इंटर्नशिप लेटर कहाँ मिलेगा"
+      ],
+      "ta": [
+        "வேலைவாய்ப்பு அலுவலகம் எங்கே",
+        "இன்டர்ன்ஷிப் கடிதம் எங்கே"
+      ],
+      "te": [
+        "ప్లేస్‌మెంట్ ఆఫీస్ ఎక్కడ",
+        "ఇంటర్న్‌షిప్ లెటర్ ఎక్కడ ఇస్తారు"
+      ]
+    },
+    "tags": [
+      "placement",
+      "jobs",
+      "internship",
+      "interview",
+      "career"
+    ],
+    "locationIds": [
+      "PLACEMENT-CELL",
+      "DEPT-CS-OFFICE",
+      "AUDITORIUM-MAIN"
+    ],
+    "isEmergency": false
+  },
+  {
+    "id": "SIT-ATM-BANK",
+    "phrases": {
+      "roman": [
+        "ATM elli ide",
+        "ATM kahan hai",
+        "ATM enga irukku",
+        "ATM ekkada"
+      ],
+      "en": [
+        "need cash ATM",
+        "is there a bank on campus",
+        "withdraw money",
+        "bank challan counter"
+      ],
+      "kn": [
+        "ಕ್ಯಾಂಪಸ್‌ನಲ್ಲಿ ಎಟಿಎಂ ಎಲ್ಲಿದೆ",
+        "ಹಣ ತೆಗೆಯಬೇಕು ಬ್ಯಾಂಕ್ ಎಲ್ಲಿದೆ"
+      ],
+      "hi": [
+        "कैंपस में एटीएम कहाँ है",
+        "पैसे निकालने हैं बैंक कहाँ है"
+      ],
+      "ta": [
+        "வளாகத்தில் ஏடிஎம் எங்கே",
+        "பணம் எடுக்க வங்கி எங்கே"
+      ],
+      "te": [
+        "క్యాంపస్‌లో ఏటీఎం ఎక్కడ ఉంది",
+        "డబ్బులు తీయాలి బ్యాంక్ ఎక్కడ"
+      ]
+    },
+    "tags": [
+      "atm",
+      "bank",
+      "cash",
+      "money",
+      "withdraw"
+    ],
+    "locationIds": [
+      "ATM-BANK",
+      "FEE-COUNTER"
+    ],
+    "isEmergency": false
+  },
+  {
+    "id": "SIT-FIND-PERSON",
+    "phrases": {
+      "roman": [
+        "HOD office elli",
+        "sir se milna hai",
+        "reception enga",
+        "faculty room ekkada"
+      ],
+      "en": [
+        "looking for a faculty member",
+        "meet HOD or professor",
+        "where is reception",
+        "meet college staff"
+      ],
+      "kn": [
+        "ಪ್ರಾಧ್ಯಾಪಕರನ್ನು ಭೇಟಿಯಾಗಬೇಕು",
+        "ರಿಸೆಪ್ಷನ್ ಡೆಸ್ಕ್ ಎಲ್ಲಿದೆ"
+      ],
+      "hi": [
+        "प्रोफेसर या एचओडी से मिलना है",
+        "रिसेप्शन डेस्क कहाँ है"
+      ],
+      "ta": [
+        "பேராசிரியரைப் பார்க்க வேண்டும்",
+        "வரவேற்பு மேசை எங்கே"
+      ],
+      "te": [
+        "ప్రొఫెసర్ లేదా హెచ్‌ఓడిని కలవాలి",
+        "రిసెప్షన్ డెస్క్ ఎక్కడ"
+      ]
+    },
+    "tags": [
+      "reception",
+      "faculty",
+      "hod",
+      "professor",
+      "visitor",
+      "staff"
+    ],
+    "locationIds": [
+      "VISITOR-WAIT",
+      "DEPT-CS-OFFICE",
+      "PRINCIPAL-OFFICE"
+    ],
+    "isEmergency": false
+  },
+  {
+    "id": "SIT-BOOKS-MANUALS",
+    "phrases": {
+      "roman": [
+        "lab manual elli",
+        "notebook kahan milegi",
+        "book shop enga",
+        "bookstore ekkada"
+      ],
+      "en": [
+        "buy lab manual",
+        "need observation notebook",
+        "college bookstore open",
+        "buy textbooks"
+      ],
+      "kn": [
+        "ಲ್ಯಾಬ್ ಮ್ಯಾನುಯಲ್ ಎಲ್ಲಿ ಸಿಗುತ್ತದೆ",
+        "ನೋಟ್‌ಬುಕ್ ಅಂಗಡಿ ಎಲ್ಲಿದೆ"
+      ],
+      "hi": [
+        "लैब मैनुअल कहाँ मिलेगा",
+        "नोटबुक की दुकान कहाँ है"
+      ],
+      "ta": [
+        "லேப் மேனுவல் எங்கே வாங்குவது",
+        "நோட்டுப் புத்தகம் எங்கே கிடைக்கும்"
+      ],
+      "te": [
+        "ల్యాబ్ మాన్యువల్ ఎక్కడ దొరుకుతుంది",
+        "నోట్‌బుక్స్ ఎక్కడ అమ్ముతారు"
+      ]
+    },
+    "tags": [
+      "bookstore",
+      "manuals",
+      "notebooks",
+      "textbooks",
+      "stationery"
+    ],
+    "locationIds": [
+      "BOOKSTORE",
+      "PHOTOCOPY-SHOP",
+      "LIB-MAIN"
+    ],
+    "isEmergency": false
+  },
+  {
+    "id": "SIT-COFFEE-TEA",
+    "phrases": {
+      "roman": [
+        "tea coffee elli",
+        "chai kahan milegi",
+        "tea enga kidaikkum",
+        "coffee ekkada"
+      ],
+      "en": [
+        "want coffee or tea",
+        "quick snack break",
+        "fresh juice counter",
+        "light snacks"
+      ],
+      "kn": [
+        "ಕಾಫಿ ಅಥವಾ ಚಹಾ ಬೇಕು",
+        "ಲಘು ತಿಂಡಿ ಎಲ್ಲಿ ಸಿಗುತ್ತದೆ"
+      ],
+      "hi": [
+        "चाय या कॉफी पीनी है",
+        "हल्का नाश्ता कहाँ मिलेगा"
+      ],
+      "ta": [
+        "டீ அல்லது காபி குடிக்க வேண்டும்",
+        "சிற்றுண்டி எங்கே கிடைக்கும்"
+      ],
+      "te": [
+        "టీ లేదా కాఫీ కావాలి",
+        "స్నాక్స్ ఎక్కడ దొరుకుతాయి"
+      ]
+    },
+    "tags": [
+      "coffee",
+      "tea",
+      "cafe",
+      "snacks",
+      "juice"
+    ],
+    "locationIds": [
+      "CAFE-1",
+      "CANTEEN-1"
+    ],
+    "isEmergency": false
+  },
+  {
+    "id": "SIT-COMPUTER-LAB",
+    "phrases": {
+      "roman": [
+        "computer lab elli",
+        "CS lab kahan hai",
+        "computer lab enga",
+        "computer lab ekkada"
+      ],
+      "en": [
+        "where is computer lab",
+        "programming practical room",
+        "need desktop computer",
+        "CS lab location"
+      ],
+      "kn": [
+        "ಕಂಪ್ಯೂಟರ್ ಲ್ಯಾಬ್ ಎಲ್ಲಿದೆ",
+        "ಪ್ರೋಗ್ರಾಮಿಂಗ್ ಲ್ಯಾಬ್ ಎಲ್ಲಿ"
+      ],
+      "hi": [
+        "कंप्यूटर लैब कहाँ है",
+        "प्रोग्रामिंग प्रैक्टिकल रूम कहाँ है"
+      ],
+      "ta": [
+        "கணினி ஆய்வகம் எங்கே",
+        "புரோகிராமிங் லேப் எங்கே"
+      ],
+      "te": [
+        "కంప్యూటర్ ల్యాబ్ ఎక్కడ ఉంది",
+        "ప్రోగ్రామింగ్ ల్యాబ్ ఎక్కడ"
+      ]
+    },
+    "tags": [
+      "computer",
+      "lab",
+      "programming",
+      "coding",
+      "practical"
+    ],
+    "locationIds": [
+      "LAB-COMP-B",
+      "DEPT-CS-OFFICE",
+      "WIFI-HELP"
+    ],
     "isEmergency": false
   }
 ]

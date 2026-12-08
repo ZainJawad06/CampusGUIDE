@@ -1,11 +1,11 @@
 {
   "id": "demo",
   "name": {
-    "en": "Demo University Campus",
-    "kn": "ಡೆಮೊ ವಿಶ್ವವಿದ್ಯಾಲಯ ಕ್ಯಾಂಪಸ್",
-    "hi": "डेमो विश्वविद्यालय कैंपस",
-    "ta": "டெமோ பல்கலைக்கழக வளாகம்",
-    "te": "డెమో విశ్వవిద్యాలయ క్యాంపస్"
+    "en": "Demo College",
+    "kn": "ಡೆಮೊ ಕಾಲೇಜು",
+    "hi": "डेमो कॉलेज",
+    "ta": "டெமோ கல்லூரி",
+    "te": "డెమో కళాశాల"
   },
   "isDemo": true,
   "status": "active",
@@ -13,10 +13,10 @@
   "defaultLanguage": "en",
   "timezone": "Asia/Kolkata",
   "supervisor": {
-    "name": "Demo Campus Coordinator",
-    "role": "Campus Information Lead (Demo)",
-    "email": "demo-admin@example.invalid",
-    "phone": "+91-00000-00000"
+    "name": "Demo Supervisor",
+    "role": "Campus Information Supervisor",
+    "email": "supervisor@example.com",
+    "phone": "+91 00000 00099"
   },
-  "qrBaseUrl": "https://campusguide.example.invalid/c/demo/l/"
+  "qrBaseUrl": "https://example.invalid/c/demo/l/"
 }
