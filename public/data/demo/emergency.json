@@ -1,0 +1,20 @@
+[
+  {
+    "id": "EMG-SECURITY",
+    "label": {
+      "en": "Campus Security Control Room (Demo)"
+    },
+    "phone": "+91-00000-00911",
+    "order": 1,
+    "icon": "shield"
+  },
+  {
+    "id": "EMG-FIRST-AID",
+    "label": {
+      "en": "Campus First-Aid Desk (Demo)"
+    },
+    "phone": "+91-00000-00108",
+    "order": 2,
+    "icon": "medical"
+  }
+]

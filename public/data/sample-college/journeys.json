@@ -1,0 +1,21 @@
+[
+  {
+    "role": "student",
+    "title": {
+      "en": "Sample College Reporting Steps"
+    },
+    "steps": [
+      {
+        "order": 1,
+        "locationId": "GATE-MAIN"
+      },
+      {
+        "order": 2,
+        "locationId": "ADMIN-BLOCK",
+        "note": {
+          "en": "Report to the reception counter."
+        }
+      }
+    ]
+  }
+]

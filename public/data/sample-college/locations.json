@@ -1,0 +1,84 @@
+[
+  {
+    "id": "GATE-MAIN",
+    "category": "gate",
+    "name": {
+      "en": "Sample College North Arch Gate"
+    },
+    "altNames": {
+      "en": ["North Gate"]
+    },
+    "whereText": {
+      "en": "North Perimeter Road beside the bus bay."
+    },
+    "tags": ["gate", "entry"],
+    "timings": {
+      "weekly": {
+        "mon": [["06:00", "22:00"]],
+        "tue": [["06:00", "22:00"]],
+        "wed": [["06:00", "22:00"]],
+        "thu": [["06:00", "22:00"]],
+        "fri": [["06:00", "22:00"]],
+        "sat": [["06:00", "20:00"]],
+        "sun": [["07:00", "19:00"]]
+      }
+    },
+    "open24x7": false,
+    "contacts": [
+      {
+        "label": {
+          "en": "Gate Security Cabin"
+        },
+        "phone": "+91-00000-11112"
+      }
+    ],
+    "documents": [],
+    "nearbyIds": ["ADMIN-BLOCK"],
+    "reviewedBy": {
+      "en": "Sample College Security"
+    },
+    "updatedAt": "2026-01-10T10:00:00.000Z",
+    "deleted": false
+  },
+  {
+    "id": "ADMIN-BLOCK",
+    "category": "admin",
+    "name": {
+      "en": "Sample College Administrative Block"
+    },
+    "altNames": {
+      "en": ["Principal Office", "Admin Wing"]
+    },
+    "whereText": {
+      "en": "Center courtyard, 150 metres past the North Arch Gate."
+    },
+    "tags": ["admin", "office"],
+    "timings": {
+      "weekly": {
+        "mon": [["09:00", "17:00"]],
+        "tue": [["09:00", "17:00"]],
+        "wed": [["09:00", "17:00"]],
+        "thu": [["09:00", "17:00"]],
+        "fri": [["09:00", "17:00"]],
+        "sat": [],
+        "sun": []
+      }
+    },
+    "open24x7": false,
+    "contacts": [
+      {
+        "label": {
+          "en": "Reception Desk"
+        },
+        "phone": "+91-00000-11113"
+      }
+    ],
+    "documents": [],
+    "nearbyIds": ["GATE-MAIN"],
+    "reviewedBy": {
+      "en": "Sample College Administration"
+    },
+    "updatedAt": "2026-01-10T10:00:00.000Z",
+    "deleted": false
+  }
+]

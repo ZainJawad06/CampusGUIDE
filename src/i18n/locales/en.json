@@ -1,0 +1,86 @@
+{
+  "app": {
+    "name": "CampusGuide",
+    "demoBanner": "Demo data — information shown here is fictional and for preview only.",
+    "skipToContent": "Skip to main content",
+    "loading": "Loading campus data...",
+    "dataUpdated": "Data updated: {{date}}",
+    "dataSource": "Source: {{source}}",
+    "privacyNote": "Privacy note",
+    "privacyPlaceholder": "Privacy note details will be added in a later milestone.",
+    "languageLabel": "Language",
+    "switchLanguage": "Switch language"
+  },
+  "nav": {
+    "home": "Home",
+    "search": "Search",
+    "checklist": "Checklist",
+    "emergency": "Emergency",
+    "admin": "Admin"
+  },
+  "home": {
+    "title": "Campus Locations",
+    "subtitle": "Select a place to view directions, timings, and contact details.",
+    "noLocations": "No locations available in this dataset.",
+    "viewDetails": "View details"
+  },
+  "location": {
+    "categoryLabel": "Category",
+    "whereLabel": "Where to find it",
+    "descriptionLabel": "About",
+    "timingsLabel": "Timings",
+    "open24x7": "Open 24×7",
+    "timingsPlaceholder": "Live open/closed status coming in prompt 4.",
+    "contactsLabel": "Contacts",
+    "documentsLabel": "Documents to carry",
+    "nearbyLabel": "Nearby places",
+    "backToHome": "Back to all places",
+    "categories": {
+      "academic": "Academic",
+      "admin": "Administration",
+      "food": "Food & Dining",
+      "medical": "Medical",
+      "hostel": "Hostel",
+      "gate": "Gate & Entry",
+      "sports": "Sports",
+      "transport": "Transport",
+      "facility": "Facility",
+      "other": "Other"
+    }
+  },
+  "checklist": {
+    "title": "First-Day Checklist",
+    "subtitle": "Select your role to prepare for your campus visit.",
+    "placeholder": "Interactive checklist and journey steps coming in prompt 4.",
+    "roles": {
+      "student": "Student",
+      "parent": "Parent",
+      "visitor": "Visitor",
+      "applicant": "Applicant"
+    }
+  },
+  "search": {
+    "title": "Search Campus",
+    "subtitle": "Find buildings, offices, and common campus needs.",
+    "placeholder": "Search and voice input coming in prompt 4.",
+    "inputPlaceholder": "Search locations or services..."
+  },
+  "emergency": {
+    "title": "Emergency Contacts",
+    "subtitle": "Immediate campus help and safety numbers.",
+    "buttonLabel": "Emergency",
+    "placeholder": "Full emergency panel coming in prompt 4.",
+    "call": "Call"
+  },
+  "errors": {
+    "datasetNotFoundTitle": "Campus dataset not found",
+    "datasetNotFoundBody": "We could not find a published campus guide for \"{{datasetId}}\".",
+    "datasetDraftBody": "This campus guide is currently in draft mode and is not publicly available.",
+    "locationNotFoundTitle": "Location not found",
+    "locationNotFoundBody": "We could not find location \"{{locationId}}\" in this campus guide.",
+    "genericTitle": "Something went wrong",
+    "genericBody": "Unable to load campus information right now. Please try again.",
+    "goHome": "Go to campus home",
+    "goDefault": "Go to default campus"
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "id": "sample-college",
+  "name": {
+    "en": "Sample Engineering College"
+  },
+  "isDemo": false,
+  "status": "active",
+  "languages": ["en"],
+  "defaultLanguage": "en",
+  "timezone": "Asia/Kolkata",
+  "supervisor": {
+    "name": "Sample College Admin",
+    "role": "Campus Coordinator",
+    "email": "admin@sample-college.example.invalid",
+    "phone": "+91-00000-11111"
+  },
+  "qrBaseUrl": "https://campusguide.example.invalid/c/sample-college/l/"
+}

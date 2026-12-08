@@ -1,0 +1,341 @@
+[
+  {
+    "id": "GATE-MAIN",
+    "category": "gate",
+    "name": {
+      "en": "Demo Main Gate",
+      "kn": "ಡೆಮೊ ಮುಖ್ಯ ದ್ವಾರ",
+      "hi": "डेमो मुख्य द्वार",
+      "ta": "டெமோ முதன்மை நுழைவாயில்",
+      "te": "డెమో ప్రధాన ద్వారం"
+    },
+    "altNames": {
+      "en": ["Main Entrance", "Security Gate 1"],
+      "roman": ["mukhya dwara", "main gate"]
+    },
+    "description": {
+      "en": "Primary pedestrian and vehicle entry point for the fictional demo campus."
+    },
+    "whereText": {
+      "en": "At the south-west corner facing University Avenue; visitor pass desk is on the left.",
+      "kn": "ಯೂನಿವರ್ಸಿಟಿ ಅವೆನ್ಯೂ ಎದುರು ನೈಋತ್ಯ ಮೂಲೆಯಲ್ಲಿ; ಸಂದರ್ಶಕರ ಪಾಸ್ ಡೆಸ್ಕ್ ಎಡಭಾಗದಲ್ಲಿದೆ.",
+      "hi": "यूनिवर्सिटी एवेन्यू के सामने दक्षिण-पश्चिम कोने पर; आगंतुक पास डेस्क बाईं ओर है।"
+    },
+    "tags": ["entry", "security", "visitor-pass"],
+    "timings": {
+      "weekly": {
+        "mon": [["00:00", "23:59"]],
+        "tue": [["00:00", "23:59"]],
+        "wed": [["00:00", "23:59"]],
+        "thu": [["00:00", "23:59"]],
+        "fri": [["00:00", "23:59"]],
+        "sat": [["00:00", "23:59"]],
+        "sun": [["00:00", "23:59"]]
+      }
+    },
+    "open24x7": true,
+    "contacts": [
+      {
+        "label": {
+          "en": "Main Gate Security Desk"
+        },
+        "phone": "+91-00000-00001"
+      }
+    ],
+    "documents": [
+      {
+        "label": {
+          "en": "Government Photo ID"
+        },
+        "note": {
+          "en": "Required for visitors to receive a day pass."
+        }
+      }
+    ],
+    "nearbyIds": ["ADM-OFFICE", "CANTEEN-SOUTH"],
+    "reviewedBy": {
+      "en": "Demo Security Office"
+    },
+    "verifiedAt": "2026-01-15T09:00:00.000Z",
+    "verifiedBy": "Demo Admin",
+    "updatedAt": "2026-01-15T09:00:00.000Z",
+    "deleted": false
+  },
+  {
+    "id": "ADM-OFFICE",
+    "category": "admin",
+    "name": {
+      "en": "Admission Office",
+      "kn": "ಪ್ರವೇಶ ಕಚೇರಿ",
+      "hi": "प्रवेश कार्यालय",
+      "ta": "சேர்க்கை அலுவலகம்",
+      "te": "ప్రవేశ కార్యాలయం"
+    },
+    "altNames": {
+      "en": ["Admissions", "Enrollment Desk"],
+      "roman": ["pravesha kacheri", "admission"]
+    },
+    "description": {
+      "en": "Handles new student inquiries, counselling verification, and onboarding."
+    },
+    "whereText": {
+      "en": "Ground Floor, Block A, 100 metres straight from Main Gate.",
+      "kn": "ನೆಲ ಮಹಡಿ, ಬ್ಲಾಕ್ ಎ, ಮುಖ್ಯ ದ್ವಾರದಿಂದ ನೇರವಾಗಿ 100 ಮೀಟರ್.",
+      "hi": "भूतल, ब्लॉक ए, मुख्य द्वार से सीधे 100 मीटर।"
+    },
+    "tags": ["admissions", "counselling", "documents"],
+    "timings": {
+      "weekly": {
+        "mon": [["09:00", "17:00"]],
+        "tue": [["09:00", "17:00"]],
+        "wed": [["09:00", "17:00"]],
+        "thu": [["09:00", "17:00"]],
+        "fri": [["09:00", "17:00"]],
+        "sat": [["09:00", "13:00"]],
+        "sun": []
+      }
+    },
+    "open24x7": false,
+    "contacts": [
+      {
+        "label": {
+          "en": "Admissions Helpdesk"
+        },
+        "phone": "+91-00000-00002",
+        "email": "admissions-demo@example.invalid"
+      }
+    ],
+    "documents": [
+      {
+        "label": {
+          "en": "Admission Offer Letter"
+        }
+      },
+      {
+        "label": {
+          "en": "Original Marks Cards & Transfer Certificate"
+        },
+        "note": {
+          "en": "Carry 2 photocopy sets along with originals."
+        }
+      },
+      {
+        "label": {
+          "en": "Passport-size Photographs (4 copies)"
+        }
+      }
+    ],
+    "nearbyIds": ["GATE-MAIN", "FEE-COUNTER"],
+    "reviewedBy": {
+      "en": "Demo Admissions Team"
+    },
+    "verifiedAt": "2026-01-15T09:00:00.000Z",
+    "verifiedBy": "Demo Admin",
+    "updatedAt": "2026-01-15T09:00:00.000Z",
+    "deleted": false
+  },
+  {
+    "id": "FEE-COUNTER",
+    "category": "admin",
+    "name": {
+      "en": "Fee Counter",
+      "kn": "ಶುಲ್ಕ ಕೌಂಟರ್",
+      "hi": "शुल्क काउंटर",
+      "ta": "கட்டண கவுண்டர்",
+      "te": "ఫీజు కౌంటర్"
+    },
+    "altNames": {
+      "en": ["Accounts Office", "Challan Desk"],
+      "roman": ["fees", "accounts"]
+    },
+    "description": {
+      "en": "Tuition fee receipts, challan verification, and scholarship desk."
+    },
+    "whereText": {
+      "en": "First Floor, Block A, right beside the main staircase above Admission Office.",
+      "kn": "ಮೊದಲ ಮಹಡಿ, ಬ್ಲಾಕ್ ಎ, ಪ್ರವೇಶ ಕಚೇರಿಯ ಮೇಲಿನ ಮುಖ್ಯ ಮೆಟ್ಟಿಲುಗಳ ಪಕ್ಕದಲ್ಲಿ."
+    },
+    "tags": ["fees", "finance", "receipts"],
+    "timings": {
+      "weekly": {
+        "mon": [["09:30", "16:30"]],
+        "tue": [["09:30", "16:30"]],
+        "wed": [["09:30", "16:30"]],
+        "thu": [["09:30", "16:30"]],
+        "fri": [["09:30", "16:30"]],
+        "sat": [["09:30", "12:30"]],
+        "sun": []
+      }
+    },
+    "open24x7": false,
+    "contacts": [
+      {
+        "label": {
+          "en": "Accounts Counter"
+        },
+        "phone": "+91-00000-00003"
+      }
+    ],
+    "documents": [
+      {
+        "label": {
+          "en": "Fee Challan or Payment Reference"
+        }
+      }
+    ],
+    "nearbyIds": ["ADM-OFFICE", "LIB-CENTRAL"],
+    "reviewedBy": {
+      "en": "Demo Finance Office"
+    },
+    "updatedAt": "2026-01-15T09:00:00.000Z",
+    "deleted": false
+  },
+  {
+    "id": "LIB-CENTRAL",
+    "category": "academic",
+    "name": {
+      "en": "Central Library",
+      "kn": "ಕೇಂದ್ರ ಗ್ರಂಥಾಲಯ",
+      "hi": "केंद्रीय पुस्तकालय",
+      "ta": "மைய நூலகம்",
+      "te": "కేంద్ర గ్రంథాలయం"
+    },
+    "altNames": {
+      "en": ["Library", "Reading Hall"],
+      "roman": ["pustakalaya", "granthalaya"]
+    },
+    "description": {
+      "en": "Books, reference journals, digital terminals, and quiet reading spaces."
+    },
+    "whereText": {
+      "en": "Knowledge Block, behind the central quadrangle fountain.",
+      "kn": "ನಾಲೆಡ್ಜ್ ಬ್ಲಾಕ್, ಕೇಂದ್ರ ಅಂಗಳದ ಕಾರಂಜಿಯ ಹಿಂದೆ."
+    },
+    "tags": ["books", "study", "id-card"],
+    "timings": {
+      "weekly": {
+        "mon": [["08:00", "20:00"]],
+        "tue": [["08:00", "20:00"]],
+        "wed": [["08:00", "20:00"]],
+        "thu": [["08:00", "20:00"]],
+        "fri": [["08:00", "20:00"]],
+        "sat": [["09:00", "17:00"]],
+        "sun": []
+      }
+    },
+    "open24x7": false,
+    "contacts": [
+      {
+        "label": {
+          "en": "Library Circulation Desk"
+        },
+        "phone": "+91-00000-00004"
+      }
+    ],
+    "documents": [
+      {
+        "label": {
+          "en": "Student or Visitor ID Card"
+        }
+      }
+    ],
+    "nearbyIds": ["FEE-COUNTER", "CANTEEN-MAIN"],
+    "reviewedBy": {
+      "en": "Demo Library Staff"
+    },
+    "updatedAt": "2026-01-15T09:00:00.000Z",
+    "deleted": false
+  },
+  {
+    "id": "CANTEEN-MAIN",
+    "category": "food",
+    "name": {
+      "en": "Main Canteen",
+      "kn": "ಮುಖ್ಯ ಕ್ಯಾಂಟೀನ್",
+      "hi": "मुख्य कैंटीन",
+      "ta": "முதன்மை உணவகம்",
+      "te": "ప్రధాన క్యాంటీన్"
+    },
+    "altNames": {
+      "en": ["North Canteen", "Dining Hall"],
+      "roman": ["canteen", "tiffins", "lunch"]
+    },
+    "description": {
+      "en": "Full meals, breakfast, and hot beverages with indoor seating."
+    },
+    "whereText": {
+      "en": "North Courtyard, next to the Central Library lawn.",
+      "kn": "ಉತ್ತರ ಅಂಗಳ, ಕೇಂದ್ರ ಗ್ರಂಥಾಲಯದ ಹುಲ್ಲುಹಾಸಿನ ಪಕ್ಕದಲ್ಲಿ."
+    },
+    "tags": ["food", "lunch", "snacks"],
+    "timings": {
+      "weekly": {
+        "mon": [["07:30", "19:30"]],
+        "tue": [["07:30", "19:30"]],
+        "wed": [["07:30", "19:30"]],
+        "thu": [["07:30", "19:30"]],
+        "fri": [["07:30", "19:30"]],
+        "sat": [["08:00", "16:00"]],
+        "sun": []
+      }
+    },
+    "open24x7": false,
+    "contacts": [
+      {
+        "label": {
+          "en": "Canteen Supervisor"
+        },
+        "phone": "+91-00000-00005"
+      }
+    ],
+    "documents": [],
+    "nearbyIds": ["LIB-CENTRAL", "CANTEEN-SOUTH"],
+    "reviewedBy": {
+      "en": "Demo Campus Services"
+    },
+    "updatedAt": "2026-01-15T09:00:00.000Z",
+    "deleted": false
+  },
+  {
+    "id": "CANTEEN-SOUTH",
+    "category": "food",
+    "name": {
+      "en": "South Coffee Kiosk",
+      "kn": "ದಕ್ಷಿಣ ಕಾಫಿ ಕಿಯೋಸ್ಕ್",
+      "hi": "साउथ कॉफी कियोस्क",
+      "ta": "தெற்கு காபி கடை",
+      "te": "దక్షిణ కాఫీ కియోస్క్"
+    },
+    "altNames": {
+      "en": ["South Canteen", "Tea Stall"],
+      "roman": ["coffee", "tea", "snacks"]
+    },
+    "description": {
+      "en": "Quick tea, coffee, bottled water, and light snacks near the entry gate."
+    },
+    "whereText": {
+      "en": "Near the Main Gate garden pathway, opposite the visitor waiting area."
+    },
+    "tags": ["food", "coffee", "snacks"],
+    "timings": {
+      "weekly": {
+        "mon": [["08:00", "18:00"]],
+        "tue": [["08:00", "18:00"]],
+        "wed": [["08:00", "18:00"]],
+        "thu": [["08:00", "18:00"]],
+        "fri": [["08:00", "18:00"]],
+        "sat": [["08:00", "14:00"]],
+        "sun": []
+      }
+    },
+    "open24x7": false,
+    "contacts": [],
+    "documents": [],
+    "nearbyIds": ["GATE-MAIN", "CANTEEN-MAIN"],
+    "reviewedBy": {
+      "en": "Demo Campus Services"
+    },
+    "updatedAt": "2026-01-15T09:00:00.000Z",
+    "deleted": false
+  }
+]

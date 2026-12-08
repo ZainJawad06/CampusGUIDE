@@ -1,0 +1,12 @@
+[
+  {
+    "id": "NOT-ORIENTATION",
+    "text": {
+      "en": "Demo notice: New student orientation desk is open at Block A from 09:00 to 13:00."
+    },
+    "startAt": "2026-01-01T00:00:00.000Z",
+    "endAt": "2026-12-31T23:59:59.000Z",
+    "severity": "info",
+    "locationId": "ADM-OFFICE"
+  }
+]

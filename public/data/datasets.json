@@ -1,0 +1,12 @@
+[
+  {
+    "id": "demo",
+    "status": "active",
+    "isDemo": true
+  },
+  {
+    "id": "sample-college",
+    "status": "active",
+    "isDemo": false
+  }
+]

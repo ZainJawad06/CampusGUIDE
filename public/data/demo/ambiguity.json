@@ -1,0 +1,23 @@
+[
+  {
+    "id": "AMB-CANTEEN",
+    "terms": {
+      "en": ["canteen", "cafeteria"],
+      "roman": ["canteen", "snacks"]
+    },
+    "options": [
+      {
+        "locationId": "CANTEEN-MAIN",
+        "difference": {
+          "en": "Full hot meals and indoor dining hall near Central Library."
+        }
+      },
+      {
+        "locationId": "CANTEEN-SOUTH",
+        "difference": {
+          "en": "Quick tea, coffee, and packaged snacks near the Main Gate."
+        }
+      }
+    ]
+  }
+]

@@ -1,0 +1,32 @@
+[
+  {
+    "id": "SIT-ADMISSION-DOCS",
+    "phrases": {
+      "en": ["submit admission documents", "where to verify certificates"],
+      "roman": ["admission documents", "document verification"]
+    },
+    "tags": ["admission", "documents"],
+    "locationIds": ["ADM-OFFICE", "FEE-COUNTER"],
+    "isEmergency": false
+  },
+  {
+    "id": "SIT-PAY-FEES",
+    "phrases": {
+      "en": ["pay tuition fees", "get fee receipt", "fee challan"],
+      "roman": ["fees", "challan"]
+    },
+    "tags": ["fees", "accounts"],
+    "locationIds": ["FEE-COUNTER"],
+    "isEmergency": false
+  },
+  {
+    "id": "SIT-LUNCH-BREAK",
+    "phrases": {
+      "en": ["where to eat lunch", "coffee or snacks"],
+      "roman": ["food", "canteen", "lunch"]
+    },
+    "tags": ["food", "canteen"],
+    "locationIds": ["CANTEEN-MAIN", "CANTEEN-SOUTH"],
+    "isEmergency": false
+  }
+]

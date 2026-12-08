@@ -1,0 +1,11 @@
+[
+  {
+    "id": "OVR-REPUBLIC-DAY",
+    "date": "2026-01-26",
+    "scope": "all",
+    "type": "closed",
+    "reason": {
+      "en": "Demo holiday closure: all academic and admin offices closed."
+    }
+  }
+]

@@ -1,0 +1,99 @@
+[
+  {
+    "role": "student",
+    "title": {
+      "en": "New Student Day-One Steps"
+    },
+    "steps": [
+      {
+        "order": 1,
+        "locationId": "GATE-MAIN",
+        "note": {
+          "en": "Show admission letter at the gate for campus entry."
+        }
+      },
+      {
+        "order": 2,
+        "locationId": "ADM-OFFICE",
+        "note": {
+          "en": "Complete document verification."
+        }
+      },
+      {
+        "order": 3,
+        "locationId": "FEE-COUNTER",
+        "note": {
+          "en": "Collect stamped fee receipt."
+        }
+      }
+    ]
+  },
+  {
+    "role": "parent",
+    "title": {
+      "en": "Parent Visit Overview"
+    },
+    "steps": [
+      {
+        "order": 1,
+        "locationId": "GATE-MAIN",
+        "note": {
+          "en": "Sign in at the visitor desk."
+        }
+      },
+      {
+        "order": 2,
+        "locationId": "ADM-OFFICE"
+      },
+      {
+        "order": 3,
+        "locationId": "CANTEEN-SOUTH",
+        "note": {
+          "en": "Refreshments and shaded waiting seating."
+        }
+      }
+    ]
+  },
+  {
+    "role": "visitor",
+    "title": {
+      "en": "Campus Visitor Entry"
+    },
+    "steps": [
+      {
+        "order": 1,
+        "locationId": "GATE-MAIN",
+        "note": {
+          "en": "Present photo ID for a visitor badge."
+        }
+      },
+      {
+        "order": 2,
+        "locationId": "LIB-CENTRAL"
+      }
+    ]
+  },
+  {
+    "role": "applicant",
+    "title": {
+      "en": "Applicant Counselling Route"
+    },
+    "steps": [
+      {
+        "order": 1,
+        "locationId": "GATE-MAIN"
+      },
+      {
+        "order": 2,
+        "locationId": "ADM-OFFICE",
+        "note": {
+          "en": "Bring original certificates and photocopies."
+        }
+      },
+      {
+        "order": 3,
+        "locationId": "FEE-COUNTER"
+      }
+    ]
+  }
+]

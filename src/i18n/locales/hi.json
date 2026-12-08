@@ -1,0 +1,86 @@
+{
+  "app": {
+    "name": "CampusGuide",
+    "demoBanner": "डेमो डेटा — यहाँ दी गई जानकारी काल्पनिक है और केवल पूर्वावलोकन के लिए है।",
+    "skipToContent": "मुख्य सामग्री पर जाएं",
+    "loading": "कैंपस जानकारी लोड हो रही है...",
+    "dataUpdated": "डेटा अपडेट: {{date}}",
+    "dataSource": "स्रोत: {{source}}",
+    "privacyNote": "गोपनीयता सूचना",
+    "privacyPlaceholder": "गोपनीयता सूचना का विवरण अगले चरण में जोड़ा जाएगा।",
+    "languageLabel": "भाषा",
+    "switchLanguage": "भाषा बदलें"
+  },
+  "nav": {
+    "home": "होम",
+    "search": "खोजें",
+    "checklist": "चेकलिस्ट",
+    "emergency": "आपातकाल",
+    "admin": "एडमिन"
+  },
+  "home": {
+    "title": "कैंपस स्थान",
+    "subtitle": "दिशा, समय और संपर्क विवरण देखने के लिए एक स्थान चुनें।",
+    "noLocations": "इस डेटासेट में कोई स्थान उपलब्ध नहीं है।",
+    "viewDetails": "विवरण देखें"
+  },
+  "location": {
+    "categoryLabel": "श्रेणी",
+    "whereLabel": "कहाँ स्थित है",
+    "descriptionLabel": "विवरण",
+    "timingsLabel": "समय",
+    "open24x7": "24×7 खुला",
+    "timingsPlaceholder": "लाइव खुला/बंद स्थिति प्रॉम्प्ट 4 में आएगी।",
+    "contactsLabel": "संपर्क",
+    "documentsLabel": "साथ लाने वाले दस्तावेज़",
+    "nearbyLabel": "आस-पास के स्थान",
+    "backToHome": "सभी स्थानों पर वापस जाएं",
+    "categories": {
+      "academic": "शैक्षणिक",
+      "admin": "प्रशासन",
+      "food": "भोजन",
+      "medical": "चिकित्सा",
+      "hostel": "छात्रावास",
+      "gate": "प्रवेश द्वार",
+      "sports": "खेल",
+      "transport": "परिवहन",
+      "facility": "सुविधा",
+      "other": "अन्य"
+    }
+  },
+  "checklist": {
+    "title": "पहले दिन की चेकलिस्ट",
+    "subtitle": "अपनी कैंपस यात्रा की तैयारी के लिए अपनी भूमिका चुनें।",
+    "placeholder": "इंटरैक्टिव चेकलिस्ट और चरण प्रॉम्प्ट 4 में आएंगे।",
+    "roles": {
+      "student": "छात्र",
+      "parent": "अभिभावक",
+      "visitor": "आगंतुक",
+      "applicant": "आवेदक"
+    }
+  },
+  "search": {
+    "title": "कैंपस खोजें",
+    "subtitle": "भवन, कार्यालय और सामान्य कैंपस सेवाएं खोजें।",
+    "placeholder": "खोज और वॉयस इनपुट प्रॉम्प्ट 4 में आएगा।",
+    "inputPlaceholder": "स्थान या सेवाएं खोजें..."
+  },
+  "emergency": {
+    "title": "आपातकालीन संपर्क",
+    "subtitle": "तत्काल कैंपस सहायता और सुरक्षा नंबर।",
+    "buttonLabel": "आपातकाल",
+    "placeholder": "पूर्ण आपातकालीन पैनल प्रॉम्प्ट 4 में आएगा।",
+    "call": "कॉल करें"
+  },
+  "errors": {
+    "datasetNotFoundTitle": "कैंपस डेटासेट नहीं मिला",
+    "datasetNotFoundBody": "\"{{datasetId}}\" के लिए कोई प्रकाशित कैंपस गाइड नहीं मिला।",
+    "datasetDraftBody": "यह कैंपस गाइड अभी ड्राफ्ट स्थिति में है और सार्वजनिक रूप से उपलब्ध नहीं है।",
+    "locationNotFoundTitle": "स्थान नहीं मिला",
+    "locationNotFoundBody": "इस कैंपस गाइड में \"{{locationId}}\" स्थान नहीं मिला।",
+    "genericTitle": "कुछ गलत हो गया",
+    "genericBody": "अभी कैंपस जानकारी लोड नहीं हो सकी। कृपया पुनः प्रयास करें।",
+    "goHome": "कैंपस होम पर जाएं",
+    "goDefault": "डिफ़ॉल्ट कैंपस पर जाएं"
+  }
+}
