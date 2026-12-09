@@ -15,6 +15,8 @@ export const DatasetMetaSchema = z.object({
   source: DatasetSourceSchema,
   version: z.string().min(1),
   updatedAt: IsoDateTimeSchema,
+  publishedAt: IsoDateTimeSchema.optional(),
+  bundleVersions: z.record(z.string(), z.number().int().min(0)).optional(),
 });
 
 export const DatasetDataSchema = z.object({

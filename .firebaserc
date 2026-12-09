@@ -1,0 +1,6 @@
+{
+  "projects": {
+    "default": "demo-campusguide",
+    "prod": "campusguide-demo-be450"
+  }
+}

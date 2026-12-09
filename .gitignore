@@ -22,3 +22,14 @@ Thumbs.db
 
 # Coverage
 coverage/
+
+# Firebase emulator & tool caches
+.firebase/
+firebase-debug.log*
+firestore-debug.log*
+ui-debug.log*
+
+# Snapshot export output & local keys
+snapshot-out/
+*serviceAccount*.json
+*-firebase-adminsdk-*.json

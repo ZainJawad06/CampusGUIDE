@@ -1,7 +1,262 @@
-// Placeholder security rules — real Firestore rules arrive in prompt 3.
 rules_version = '2';
+
 service cloud.firestore {
   match /databases/{database}/documents {
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function adminExists() {
+      return exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+    }
+
+    function adminDoc() {
+      return get(/databases/$(database)/documents/admins/$(request.auth.uid));
+    }
+
+    function isActiveAdmin() {
+      return isSignedIn() && adminExists() && adminDoc().data.active == true;
+    }
+
+    function isPlatformOwner() {
+      return isActiveAdmin() && adminDoc().data.isPlatformOwner == true;
+    }
+
+    function memberExists(ds) {
+      return exists(/databases/$(database)/documents/datasets/$(ds)/members/$(request.auth.uid));
+    }
+
+    function memberDoc(ds) {
+      return get(/databases/$(database)/documents/datasets/$(ds)/members/$(request.auth.uid));
+    }
+
+    function isMemberActive(ds) {
+      return isActiveAdmin() && memberExists(ds) && memberDoc(ds).data.active == true;
+    }
+
+    function isSupervisor(ds) {
+      return isPlatformOwner()
+        || (isMemberActive(ds) && memberDoc(ds).data.role == 'supervisor');
+    }
+
+    function isEditorOrAbove(ds) {
+      return isPlatformOwner()
+        || (isMemberActive(ds) && memberDoc(ds).data.role in ['editor', 'supervisor']);
+    }
+
+    function datasetExists(ds) {
+      return exists(/databases/$(database)/documents/datasets/$(ds));
+    }
+
+    function isValidDatasetId(ds) {
+      return ds.matches('^[a-z0-9][a-z0-9-]{1,28}[a-z0-9]$')
+        && !(ds in ['admin', 'c', 'l', 'api', 'platform', 'assets', 'data', 'static']);
+    }
+
+    function isValidLang(lang) {
+      return lang in ['en', 'kn', 'hi', 'ta', 'te'];
+    }
+
+    function isValidDraftPayload(docId) {
+      return request.resource.data.id == docId
+        && !('verifiedAt' in request.resource.data)
+        && !('verifiedBy' in request.resource.data)
+        && (!('deleted' in request.resource.data) || request.resource.data.deleted is bool);
+    }
+
+    // Collection-group read so signed-in active admins can list their dataset memberships.
+    match /{path=**}/members/{uid} {
+      allow read: if isActiveAdmin() && resource.data.uid == request.auth.uid;
+    }
+
+    match /admins/{uid} {
+      allow read: if (isSignedIn() && request.auth.uid == uid) || isPlatformOwner();
+      allow create: if (isPlatformOwner()
+          && request.resource.data.active is bool
+          && request.resource.data.isPlatformOwner is bool
+          && request.resource.data.name is string
+          && request.resource.data.email is string)
+        || (isActiveAdmin()
+          && request.resource.data.isPlatformOwner == false
+          && request.resource.data.active == true
+          && request.resource.data.name is string
+          && request.resource.data.name.size() > 0
+          && request.resource.data.name.size() <= 120
+          && request.resource.data.email is string
+          && request.resource.data.email.size() > 0
+          && request.resource.data.email.size() <= 200
+          && request.resource.data.createdForDataset is string
+          && isSupervisor(request.resource.data.createdForDataset));
+      allow update, delete: if isPlatformOwner();
+    }
+
+    match /datasets/{ds} {
+      allow read: if true;
+      allow create: if isPlatformOwner()
+        && isValidDatasetId(ds)
+        && request.resource.data.id == ds
+        && request.resource.data.isDemo is bool
+        && request.resource.data.status in ['draft', 'active']
+        && request.resource.data.languages is list
+        && 'en' in request.resource.data.languages
+        && request.resource.data.defaultLanguage in request.resource.data.languages;
+      allow update: if isPlatformOwner()
+        && request.resource.data.id == resource.data.id
+        && request.resource.data.id == ds
+        && request.resource.data.isDemo is bool
+        && request.resource.data.status in ['draft', 'active'];
+      allow delete: if isPlatformOwner();
+
+      match /config/{docId} {
+        allow read: if true;
+        allow create, update: if docId == 'app'
+          && isSupervisor(ds)
+          && request.resource.data.id == ds;
+        allow delete: if false;
+      }
+
+      match /live_bundles/{bundleId} {
+        allow read: if true;
+        allow create: if isSupervisor(ds)
+          && request.resource.data.datasetId == ds
+          && request.resource.data.publishedAt == request.time
+          && request.resource.data.version is int
+          && request.resource.data.version >= 1
+          && request.resource.data.items is list;
+        allow update: if isSupervisor(ds)
+          && request.resource.data.datasetId == ds
+          && request.resource.data.publishedAt == request.time
+          && request.resource.data.version is int
+          && request.resource.data.version > resource.data.version
+          && request.resource.data.items is list;
+        allow delete: if isSupervisor(ds);
+      }
+
+      match /draft_config/{docId} {
+        allow read, write: if docId == 'app' && isEditorOrAbove(ds);
+      }
+
+      match /wizard/{docId} {
+        allow read, write: if docId == 'state' && isEditorOrAbove(ds);
+      }
+
+      match /draft_locations/{docId} {
+        allow read: if isEditorOrAbove(ds);
+        allow create, update: if isEditorOrAbove(ds) && isValidDraftPayload(docId);
+        allow delete: if isSupervisor(ds);
+      }
+
+      match /draft_journeys/{docId} {
+        allow read: if isEditorOrAbove(ds);
+        allow create, update: if isEditorOrAbove(ds)
+          && docId in ['student', 'parent', 'visitor', 'applicant']
+          && request.resource.data.role == docId
+          && !('verifiedAt' in request.resource.data)
+          && !('verifiedBy' in request.resource.data)
+          && (!('deleted' in request.resource.data) || request.resource.data.deleted is bool);
+        allow delete: if isSupervisor(ds);
+      }
+
+      match /draft_situations/{docId} {
+        allow read: if isEditorOrAbove(ds);
+        allow create, update: if isEditorOrAbove(ds) && isValidDraftPayload(docId);
+        allow delete: if isSupervisor(ds);
+      }
+
+      match /draft_ambiguity/{docId} {
+        allow read: if isEditorOrAbove(ds);
+        allow create, update: if isEditorOrAbove(ds) && isValidDraftPayload(docId);
+        allow delete: if isSupervisor(ds);
+      }
+
+      match /draft_notices/{docId} {
+        allow read: if isEditorOrAbove(ds);
+        allow create, update: if isEditorOrAbove(ds) && isValidDraftPayload(docId);
+        allow delete: if isSupervisor(ds);
+      }
+
+      match /draft_emergency/{docId} {
+        allow read: if isEditorOrAbove(ds);
+        allow create, update: if isEditorOrAbove(ds) && isValidDraftPayload(docId);
+        allow delete: if isSupervisor(ds);
+      }
+
+      match /draft_overrides/{docId} {
+        allow read: if isEditorOrAbove(ds);
+        allow create, update: if isEditorOrAbove(ds) && isValidDraftPayload(docId);
+        allow delete: if isSupervisor(ds);
+      }
+
+      match /members/{uid} {
+        allow read: if (isActiveAdmin() && request.auth.uid == uid) || isSupervisor(ds);
+        allow create: if (isPlatformOwner()
+            && request.resource.data.uid == uid
+            && request.resource.data.role in ['editor', 'supervisor']
+            && request.resource.data.active is bool)
+          || (isSupervisor(ds)
+            && uid != request.auth.uid
+            && request.resource.data.uid == uid
+            && request.resource.data.role == 'editor'
+            && request.resource.data.active is bool);
+        allow update: if (isPlatformOwner()
+            && request.resource.data.uid == uid
+            && request.resource.data.role in ['editor', 'supervisor']
+            && request.resource.data.active is bool)
+          || (isSupervisor(ds)
+            && uid != request.auth.uid
+            && request.resource.data.uid == uid
+            && request.resource.data.role == 'editor'
+            && resource.data.role == 'editor'
+            && request.resource.data.active is bool);
+        allow delete: if isPlatformOwner();
+      }
+
+      match /feedback/{autoId} {
+        allow create: if datasetExists(ds)
+          && request.resource.data.keys().hasOnly(['type', 'locationId', 'lang', 'message', 'status', 'createdAt'])
+          && request.resource.data.keys().hasAll(['type', 'lang', 'message', 'status', 'createdAt'])
+          && request.resource.data.type in ['wrong_building', 'wrong_route', 'wrong_timing', 'wrong_translation', 'other']
+          && (!('locationId' in request.resource.data)
+            || (request.resource.data.locationId is string
+              && request.resource.data.locationId.size() >= 1
+              && request.resource.data.locationId.size() <= 40))
+          && isValidLang(request.resource.data.lang)
+          && request.resource.data.message is string
+          && request.resource.data.message.size() >= 1
+          && request.resource.data.message.size() <= 300
+          && request.resource.data.status == 'new'
+          && request.resource.data.createdAt == request.time;
+        allow read: if isEditorOrAbove(ds);
+        allow update: if isEditorOrAbove(ds)
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'statusUpdatedAt', 'statusUpdatedBy'])
+          && request.resource.data.status in ['new', 'reviewed', 'fixed'];
+        allow delete: if isSupervisor(ds);
+      }
+
+      match /search_log/{autoId} {
+        allow create: if datasetExists(ds)
+          && request.resource.data.keys().hasOnly(['query', 'lang', 'createdAt', 'count'])
+          && request.resource.data.keys().hasAll(['query', 'lang', 'createdAt', 'count'])
+          && request.resource.data.query is string
+          && request.resource.data.query.size() >= 1
+          && request.resource.data.query.size() <= 100
+          && isValidLang(request.resource.data.lang)
+          && request.resource.data.createdAt == request.time
+          && request.resource.data.count == 1;
+        allow read: if isEditorOrAbove(ds);
+        allow update: if false;
+        allow delete: if isEditorOrAbove(ds);
+      }
+
+      match /publish_log/{autoId} {
+        allow read: if isEditorOrAbove(ds);
+        allow create: if isSupervisor(ds)
+          && request.resource.data.publishedAt == request.time;
+        allow update, delete: if false;
+      }
+    }
+
+    // Deny everything else explicitly.
     match /{document=**} {
       allow read, write: if false;
     }
