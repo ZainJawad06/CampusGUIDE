@@ -7,6 +7,7 @@ import { AdminLayout } from '../features/admin/AdminLayout';
 import { AdminLoginPage } from '../features/admin/AdminLoginPage';
 import { AdminPlaceholderPage } from '../features/admin/AdminPlaceholderPage';
 import { ADMIN_CHILD_SECTIONS } from '../features/admin/adminRoutesMeta';
+import { LiveCheckPage } from '../features/dev/LiveCheck';
 import { ChecklistPage } from '../features/user/ChecklistPage';
 import { EmergencyPage } from '../features/user/EmergencyPage';
 import { HomePage } from '../features/user/HomePage';
@@ -38,6 +39,14 @@ export function createAppRoutes(): RouteObject[] {
       path: '/admin/login',
       element: <AdminLoginPage />,
     },
+    ...(import.meta.env.DEV
+      ? [
+          {
+            path: '/dev/live/:datasetId',
+            element: <LiveCheckPage />,
+          },
+        ]
+      : []),
     {
       path: '/admin',
       element: <AdminLayout />,
