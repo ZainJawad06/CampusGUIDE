@@ -10,6 +10,11 @@ import {
 import type { DraftContentType } from '../../data/adminService';
 import { DatasetConfigSchema } from '../../data/schemas';
 import type { DatasetConfig } from '../../data/types';
+import {
+  decodeBundleItemsFromFirestore,
+  decodeFirestoreDoc,
+  encodeBundleItemsForFirestore,
+} from '../firebase/firestoreCodec';
 import { buildBundles, summarise } from './buildBundles';
 import { diffAgainstLive } from './diffAgainstLive';
 import {
@@ -64,9 +69,9 @@ export async function loadFreshPublishPreview(
       const snap = await getDocsFromServer(
         collection(db, 'datasets', datasetId, `draft_${type}`),
       );
-      rawCollections[type] = snap.docs.map((d) => ({
-        ...(d.data() as Record<string, unknown>),
-      }));
+      rawCollections[type] = snap.docs.map((d) =>
+        decodeFirestoreDoc(type, d.data() as Record<string, unknown>),
+      );
     }),
   );
 
@@ -77,9 +82,13 @@ export async function loadFreshPublishPreview(
   const docsByType = new Map<DraftContentType, Array<{ docId: string; data: LiveBundleDoc }>>();
 
   for (const d of liveBundlesSnap.docs) {
-    const data = d.data() as LiveBundleDoc;
-    const type = data.type;
+    const rawData = d.data() as LiveBundleDoc;
+    const type = rawData.type;
     if (type) {
+      const data: LiveBundleDoc = {
+        ...rawData,
+        items: decodeBundleItemsFromFirestore(type, rawData.items ?? []),
+      };
       const arr = docsByType.get(type) ?? [];
       arr.push({ docId: d.id, data });
       docsByType.set(type, arr);
@@ -166,7 +175,10 @@ export async function runPublish(
     for (const write of writes) {
       for (const bundleDoc of write.docs) {
         const ref = doc(db, 'datasets', datasetId, 'live_bundles', bundleDoc.docId);
-        tx.set(ref, bundleDoc.data);
+        tx.set(ref, {
+          ...bundleDoc.data,
+          items: encodeBundleItemsForFirestore(write.type, bundleDoc.data.items),
+        });
       }
       for (const staleId of write.staleDocIds) {
         tx.delete(doc(db, 'datasets', datasetId, 'live_bundles', staleId));

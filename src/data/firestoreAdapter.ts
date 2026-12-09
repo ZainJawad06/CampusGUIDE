@@ -17,6 +17,7 @@ import {
   type Timestamp,
 } from 'firebase/firestore';
 import { getFirebaseDb } from '../lib/firebase/client';
+import { decodeBundleItemsFromFirestore } from '../lib/firebase/firestoreCodec';
 import type { DataService } from './dataService';
 import {
   DEFAULT_FALLBACK_TIMEOUT_MS,
@@ -95,7 +96,7 @@ function assembleDatasetFromBundleDocs(
     const entry: BundleChunkDocLike = {
       id: snapDoc.id,
       version: typeof raw.version === 'number' ? raw.version : 0,
-      items: Array.isArray(raw.items) ? raw.items : [],
+      items: Array.isArray(raw.items) ? decodeBundleItemsFromFirestore(type, raw.items) : [],
       parts: Array.isArray(raw.parts) ? (raw.parts as string[]) : undefined,
       publishedAt: timestampToIso(raw.publishedAt),
     };
