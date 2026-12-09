@@ -46,7 +46,7 @@ Multilingual campus information web application for students, parents, visitors,
 - `npm run typecheck` — Run `tsc --noEmit`
 - `npm run lint` — Run ESLint
 - `npm run format` — Format repository with Prettier
-- `npm run test` — Run Vitest unit and component tests (excludes emulator suites)
+- `npm run test` — Run Vitest unit and component tests (excludes emulator suites; covers schemas, publish, adapters, CSV round-trip, completeness, and QR builder)
 - `npm run test:rules` — Run Firestore security rules tests against the Firestore emulator
 - `npm run test:integration` — Run end-to-end Auth + Firestore emulator integration tests
 - `npm run validate:data` — Validate all datasets in `public/data/` against Zod schemas and cross-references
@@ -58,6 +58,8 @@ Multilingual campus information web application for students, parents, visitors,
 ## Project Documentation
 
 - [PROJECT_CONTEXT.md](PROJECT_CONTEXT.md) — Current architecture, folder map, data contracts, dependencies, and decisions
+- [docs/ADMIN_GUIDE.md](docs/ADMIN_GUIDE.md) — Supervisor & editor handbook (roles, account setup, drafts vs publish, CSV/Excel hazards, Setup Wizard weights, QR poster printing)
 - [docs/SETUP_FIREBASE.md](docs/SETUP_FIREBASE.md) — Step-by-step Firebase Console setup checklist (Spark plan)
 - [docs/FIRESTORE_MODEL.md](docs/FIRESTORE_MODEL.md) — Firestore collection layout, chunking, and security design
-- [docs/TESTING_P3.md](docs/TESTING_P3.md) — Manual browser verification checks for offline fallback and live publishing
+- [docs/TESTING_P3.md](docs/TESTING_P3.md) — Manual browser verification checks for offline fallback, live publishing, CSV, and QR sheets
+- [docs/data/ROUNDTRIP_REPORT.md](docs/data/ROUNDTRIP_REPORT.md) — Demo CSV <-> JSON round-trip verification notes for Prompt 2

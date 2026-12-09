@@ -4,7 +4,7 @@
 
 **CampusGuide** (constant `APP_NAME` in `src/app/constants.ts`) is a multilingual campus information web app for students, parents, visitors, and applicants. Visitors can look up campus places, see directions and documents to carry, check timings, and reach emergency contacts. All data is curated and approved by the institution—there is no generative AI at runtime.
 
-This repository currently implements **Prompt 1 (Foundation)**, **Prompt 2 (Campus Content & CSV Specs)**, and **Prompt 3 Session 3A (Firebase Backend, Security Rules, Publish Engine, Firestore Adapter, Fallback Chain, and Admin Editors/Publish/Inbox)**. Session 3B (CSV import/export UI, setup wizard, QR sheet) follows next.
+This repository currently implements **Prompt 1 (Foundation)**, **Prompt 2 (Campus Content & CSV Specs)**, and **Prompt 3 Sessions 3A & 3B (Firebase Backend, Security Rules, Publish Engine, Firestore Adapter, Fallback Chain, Admin Editors/Publish/Inbox, CSV Import/Export, Setup Wizard, Completeness, and Printable QR Sheet)**. Prompt 4 (Search/Hours/Voice) and Prompt 5 (Live Wiring & Visual Polish) follow next.
 
 ## Architecture Summary
 
@@ -30,8 +30,12 @@ One deployment serves multiple completely isolated datasets under `public/data/<
 - `/admin/platform/datasets` — Platform Owner only: create/edit/archive datasets (ID immutable after creation).
 - `/admin/platform/admins` — Platform Owner only: list admins, register by UID, activate/deactivate globally.
 - `/admin/d/:datasetId` — Dataset dashboard (draft counts, pending changes, new feedback count, last publish, warnings) and role-filtered navigation:
-  - Editors+: `locations`, `journeys`, `situations`, `ambiguity`, `notices`, `emergency`, `overrides`, `feedback`, `search-log`, `settings` (draft config), plus 3B placeholders (`setup`, `import`, `export`, `qr-sheet`).
+  - Editors+: `locations`, `journeys`, `situations`, `ambiguity`, `notices`, `emergency`, `overrides`, `feedback`, `search-log`, `settings` (draft config), `setup` (6-step guided wizard + completeness), `import` (CSV preview + draft commit), `export` (Drafts/Published CSV + zip + review sheets), `qr-sheet` (printable A4 QR posters with placeholder domain guard).
   - Supervisors+: `members` (manage Editors by UID; Platform Owner can manage Supervisors), `publish` (fresh validation, diff summary, `TODO-VERIFY` guard, atomic publish transaction, `publish_log`, `.zip` live snapshot export).
+
+### Firebase Environment Recorded
+- **Emulator alias (`default`)**: `demo-campusguide`
+- **Production alias (`prod`)**: `campusguide-demo-be450` (Spark plan, Firestore region `asia-south1`, Email/Password Auth + Hosting enabled; Platform Owner `admins/wqfH6KuNlHR1KyDCgvzliIakhcJ3`, secrets kept strictly in gitignored `.env.local`).
 
 Firestore Scoped Role Model (`docs/FIRESTORE_MODEL.md`):
 - `admins/{uid}`: identity record `{ name, email, active, isPlatformOwner, createdAt, createdBy }`.
@@ -64,10 +68,11 @@ Dependencies added in Prompt 3 (pinned exact versions > 14 days old):
 ├── firestore.rules              # Scoped security rules (owner/supervisor/editor/public)
 ├── firestore.indexes.json       # Composite indexes + members collection-group override
 ├── docs/
+│   ├── ADMIN_GUIDE.md           # Supervisor & Editor operational handbook (3B)
 │   ├── SETUP_FIREBASE.md        # Manual Firebase Console & Spark checklist
 │   ├── FIRESTORE_MODEL.md       # Collection schema, chunking, App Check note
-│   ├── TESTING_P3.md            # Manual offline/fallback/live-update browser tests
-│   └── data/                    # CSV_FORMAT_SPEC.md, TODO_VERIFY.csv, translation reviews
+│   ├── TESTING_P3.md            # Manual offline/fallback/live/CSV/QR browser tests
+│   └── data/                    # CSV_FORMAT_SPEC.md, TODO_VERIFY.csv, ROUNDTRIP_REPORT.md, translation reviews
 ├── public/data/
 │   ├── datasets.json            # Index of bundled datasets
 │   ├── demo/                    # Fictional 5-language demo dataset + csv/
@@ -89,7 +94,9 @@ Dependencies added in Prompt 3 (pinned exact versions > 14 days old):
 │   │   ├── dataService.ts       # Unchanged DataService contract
 │   │   ├── adminService.ts      # AdminService contract
 │   │   ├── firestoreAdapter.ts  # Live listener + fallback + sanitized public writes
-│   │   ├── firestoreAdminService.ts # Draft/member/platform/feedback/search_log CRUD
+│   │   ├── firestoreAdminService.ts # Draft/member/platform/feedback/search_log/wizard CRUD
+│   │   ├── csvImportWriter.ts   # Chunked (<=400) draft-only CSV batch commit
+│   │   ├── csvExportLoader.ts   # Drafts / Published loader for CSV & QR exports
 │   │   ├── fallbackChain.ts     # Pure live -> cache -> bundled + timeout + chunk merge
 │   │   ├── sanitize.ts          # Phone/email stripping, caps, session throttle
 │   │   ├── mockAdapter.ts       # Bundled JSON adapter (still wired to user portal)
@@ -101,13 +108,18 @@ Dependencies added in Prompt 3 (pinned exact versions > 14 days old):
 │   └── lib/
 │       ├── firebase/            # client.ts (SDK + persistent cache + emulators), firestoreCodec.ts
 │       ├── publish/             # Pure publish engine (collect, validate, diff, chunk, build, runPublish)
-│       └── csv/timingGrammar.ts # Shared timing parser/formatter/validator (used by editors & 3B CSV)
+│       ├── completeness/        # Pure computeCompleteness.ts weighted progress + issues
+│       ├── qr/                  # qrSheet.ts URL builder, 4-6cm clamp, placeholder guard, qrcode
+│       └── csv/                 # Pure CSV parser/serializer/mappers/timingGrammar/preview/reviewSheet
 └── tests/
     ├── rules/                   # Firestore security rules emulator tests
     ├── publish/                 # Publish validation, diff, stamping, chunker unit tests
+    ├── csv/                     # CSV library, demo round-trip, import preview, export re-import tests
+    ├── completeness/            # Completeness scoring and issue-link unit tests
+    ├── qr/                      # QR URL builder, domain guard, sizing, QR generation tests
     ├── data/                    # fallbackChain, sanitize, firestoreCodec unit tests
     ├── admin/                   # Admin guards, shared editors, search log, snapshot zip tests
-    └── integration/             # Auth + Firestore emulator live publish propagation test
+    └── integration/             # Auth + Firestore emulator tests (publish, CSV import, wizard)
 ```
 
 ## Additive Interface & Schema Notes

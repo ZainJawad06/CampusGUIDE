@@ -1,6 +1,6 @@
-# Prompt 3 Manual Verification Guide (Session 3A)
+# Prompt 3 Manual Verification Guide (Sessions 3A & 3B)
 
-These manual browser checks complement the automated unit, Firestore rules, and emulator integration tests.
+These manual browser checks complement the automated unit, Firestore rules, CSV round-trip, and emulator integration tests.
 
 ## Prerequisites (Local Emulators)
 
@@ -57,3 +57,19 @@ These manual browser checks complement the automated unit, Firestore rules, and 
 2. Sign in as `sup@example.invalid` and inspect `demo` vs `sample-college`:
    - `demo` allows Publish after checking the `TODO-VERIFY` acknowledgement box.
    - If any field in a non-demo dataset contains `TODO-VERIFY`, Publish is blocked with a red error and disabled button.
+
+## Check 6 — CSV UTF-8 Round-Trip & Excel Hazard Detection (3B)
+
+1. Open **Export** (`/admin/d/demo/export`), select **Published (live bundles)**, click **Prepare Export Files**, and download `locations.csv`.
+2. Open the downloaded file in Microsoft Excel (or LibreOffice Calc) via **Data -> From Text/CSV** with encoding `65001: Unicode (UTF-8)`, make a harmless text edit (keeping Kannada/Hindi/Tamil/Telugu columns intact), and save as **CSV UTF-8 (Comma delimited) (*.csv)**.
+3. Upload the saved file in **CSV Import** (`/admin/d/demo/import`):
+   - Confirm Kannada/Hindi/Tamil/Telugu text previews cleanly without mojibake, and only your edited row shows status `update` while all unmodified rows show `unchanged`.
+4. To verify hazard detection: create a test CSV with a swapped interval like `17:00-09:00` at row 14 or ANSI-corrupted bytes, upload it, and confirm:
+   - Encoding warning appears instead of silent corruption, and row 14 shows `closing time before opening time`.
+
+## Check 7 — Setup Wizard & QR Poster Printing (3B)
+
+1. Open **Setup Wizard** (`/admin/d/demo/setup`): confirm `Setup N% complete` matches the Dashboard percentage, mark an optional step (`overrides` or `situations`) as **not applicable**, reload the page, and confirm the flag persists in `wizard/state`.
+2. Open **QR Sheet** (`/admin/d/demo/qr-sheet`):
+   - While `qrBaseUrl` is `https://example.invalid/...`, confirm the red **"Do not print: the real domain is not set"** banner appears and the Print button is disabled.
+   - Update `qrBaseUrl` in **Settings** to a real HTTPS URL and **Publish**, then return to **QR Sheet**: confirm the Print button enables, QR size stays >= 4.0 cm, and English + Kannada (or chosen local language) captions render clearly in Print Preview / Save as PDF.
