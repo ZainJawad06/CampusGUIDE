@@ -3,3 +3,5 @@ export * from './parse';
 export * from './serialize';
 export * from './timingGrammar';
 export * from './mappers';
+export * from './importPlan';
+export * from './importSession';

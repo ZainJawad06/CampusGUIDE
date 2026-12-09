@@ -7,6 +7,7 @@ import { AdminLayout } from '../features/admin/AdminLayout';
 import { AdminLoginPage } from '../features/admin/AdminLoginPage';
 import { AdminPlaceholderPage } from '../features/admin/AdminPlaceholderPage';
 import { ADMIN_CHILD_SECTIONS } from '../features/admin/adminRoutesMeta';
+import { CsvImportPage } from '../features/admin/CsvImportPage';
 import { AmbiguityEditorPage } from '../features/admin/editors/AmbiguityEditorPage';
 import { EmergencyEditorPage } from '../features/admin/editors/EmergencyEditorPage';
 import { JourneysEditorPage } from '../features/admin/editors/JourneysEditorPage';
@@ -76,6 +77,8 @@ export function createAppRoutes(): RouteObject[] {
             ...ADMIN_CHILD_SECTIONS.map((sec) => {
               const element = (() => {
                 switch (sec.slug) {
+                  case 'import':
+                    return <CsvImportPage />;
                   case 'locations':
                     return <LocationsEditorPage />;
                   case 'journeys':
