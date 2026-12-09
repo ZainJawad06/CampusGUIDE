@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { DEFAULT_DATASET_ID } from '../app/constants';
+import { ArtefactDefs, Envelope } from './artefacts';
 
 export interface NotFoundViewProps {
   title: string;
@@ -15,22 +16,27 @@ export function NotFoundView({ title, message, homeTo, homeLabel }: NotFoundView
   const label = homeLabel ?? t('errors.goDefault');
 
   return (
-    <section
-      aria-labelledby="not-found-title"
-      className="mx-auto my-8 max-w-lg rounded-lg border border-border bg-surface p-6 shadow-xs"
-    >
-      <h1 id="not-found-title" className="text-xl font-bold text-text">
-        {title}
-      </h1>
-      <p className="mt-2 text-sm text-text-muted">{message}</p>
-      <div className="mt-6">
-        <Link
-          to={target}
-          className="inline-flex min-h-[44px] items-center rounded-md bg-primary px-4 py-2 text-sm font-semibold text-white hover:bg-primary-hover"
+    <div className="pi-portal-root">
+      <ArtefactDefs />
+      <div className="pi-column pi-navy-solid justify-center px-4 py-10">
+        <section
+          aria-labelledby="not-found-title"
+          className="pi-card pi-paper-grain pi-paper-surface relative z-[2] mx-auto w-full text-center"
         >
-          {label}
-        </Link>
+          <div className="relative z-[2] flex flex-col items-center gap-3 py-3">
+            <Envelope size={88} />
+            <h1 id="not-found-title" className="pi-serif text-[26px] leading-tight text-[var(--ink)]">
+              {title}
+            </h1>
+            <p className="pi-mono text-[13px] leading-relaxed text-[var(--ink-muted)]">{message}</p>
+            <div className="pt-3 w-full">
+              <Link to={target} className="pi-btn pi-btn--primary w-full">
+                {label}
+              </Link>
+            </div>
+          </div>
+        </section>
       </div>
-    </section>
+    </div>
   );
 }

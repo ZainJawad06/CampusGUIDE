@@ -1,0 +1,305 @@
+import { useEffect, useMemo, useState } from 'react';
+import { useNavigate, useParams } from 'react-router-dom';
+import { useActiveDataset } from '../../app/layout';
+import { Button } from '../../components/Button';
+import { Chip } from '../../components/Chip';
+import { PageHeader } from '../../components/PageHeader';
+import { PaperCard } from '../../components/PaperCard';
+import { StatusStamp } from '../../components/StatusStamp';
+import { TicketDivider } from '../../components/TicketDivider';
+import { getText, USER_ROLES } from '../../data/schemas';
+import type { Location, UserRole } from '../../data/types';
+import { getOpenStatus } from '../../lib/hours';
+import CarryCard from './CarryCard';
+import {
+  getSavedRole,
+  isValidUserRole,
+  saveRole,
+  useChecklistTicks,
+  usePackedTicks,
+} from './hooks/usePortalPrefs';
+import { formatStatusLabel, useUserT } from './hooks/useUserT';
+import { PortalShell } from './PortalShell';
+import { cacheEmergencyContacts } from './services/outbox';
+
+/**
+ * C4. First-day Checklist screen with 4 role chips, live progress bar,
+ * hand-drawn animated tick boxes, expandable What-to-carry accordion, and localStorage persistence.
+ */
+export function Checklist() {
+  const { role: roleParam } = useParams<{ role?: string }>();
+  const dataset = useActiveDataset();
+  const navigate = useNavigate();
+  const { ut, language } = useUserT();
+
+  const datasetId = dataset.config.id;
+  const basePath = `/c/${datasetId}`;
+
+  const activeRole: UserRole = useMemo(() => {
+    if (isValidUserRole(roleParam)) return roleParam;
+    return getSavedRole(datasetId) ?? 'student';
+  }, [roleParam, datasetId]);
+
+  const [expandedStepKey, setExpandedStepKey] = useState<string | null>(null);
+  const [resetToast, setResetToast] = useState(false);
+  const [nowTick, setNowTick] = useState<number>(() => Date.now());
+
+  const { tickedIds, toggleTick, resetTicks } = useChecklistTicks(datasetId, activeRole);
+  const { packedKeys, togglePacked, resetPacked } = usePackedTicks(datasetId, activeRole);
+
+  useEffect(() => {
+    cacheEmergencyContacts(datasetId, dataset.emergency);
+  }, [datasetId, dataset.emergency]);
+
+  useEffect(() => {
+    saveRole(datasetId, activeRole);
+  }, [datasetId, activeRole]);
+
+  useEffect(() => {
+    const id = window.setInterval(() => setNowTick(Date.now()), 30_000);
+    return () => window.clearInterval(id);
+  }, []);
+
+  const nowDate = useMemo(() => new Date(nowTick), [nowTick]);
+
+  const locationMap = useMemo(
+    () => new Map<string, Location>(dataset.locations.filter((l) => !l.deleted).map((l) => [l.id, l])),
+    [dataset.locations],
+  );
+
+  const journey = useMemo(
+    () => dataset.journeys.find((j) => j.role === activeRole) ?? null,
+    [dataset.journeys, activeRole],
+  );
+
+  const sortedSteps = useMemo(() => {
+    if (!journey) return [];
+    return [...journey.steps].sort((a, b) => a.order - b.order);
+  }, [journey]);
+
+  const totalSteps = sortedSteps.length;
+  const doneSteps = sortedSteps.filter((step) =>
+    tickedIds.includes(`${step.order}:${step.locationId}`),
+  ).length;
+  const progressPct = totalSteps > 0 ? Math.round((doneSteps / totalSteps) * 100) : 0;
+
+  const handleRoleSwitch = (nextRole: UserRole) => {
+    saveRole(datasetId, nextRole);
+    setExpandedStepKey(null);
+    setResetToast(false);
+    navigate(`${basePath}/checklist/${nextRole}`, { replace: true });
+  };
+
+  const handleReset = () => {
+    resetTicks();
+    resetPacked();
+    setResetToast(true);
+  };
+
+  return (
+    <PortalShell datasetId={datasetId} activeTab="checklist" backdrop="gradient">
+      <PageHeader
+        backTo={basePath}
+        backLabel={ut('portal.back')}
+        title={ut('portal.checklist.headline')}
+        lowercaseTitle
+        titleId="checklist-title"
+        lang={language}
+      />
+
+      {/* Role switcher: 4 chips on navy */}
+      <div
+        role="group"
+        aria-label={ut('portal.chooseYourRole')}
+        className="mb-4 flex flex-wrap gap-2"
+      >
+        {USER_ROLES.map((r) => (
+          <Chip
+            key={r}
+            surface="navy"
+            active={activeRole === r}
+            lang={language}
+            onClick={() => handleRoleSwitch(r)}
+          >
+            {ut(`checklist.roles.${r}`)}
+          </Chip>
+        ))}
+      </div>
+
+      {/* Main Paper Card with progress bar + steps */}
+      <PaperCard notched as="section" ariaLabelledBy="journey-card-title">
+        <div className="space-y-3 pb-2">
+          <div className="flex flex-wrap items-baseline justify-between gap-2">
+            <h2 id="journey-card-title" lang={language} className="pi-card-title">
+              {journey ? getText(journey.title, language) : ut(`checklist.roles.${activeRole}`)}
+            </h2>
+            <span lang={language} className="pi-card-count pi-en-upper">
+              {ut('portal.checklist.progress', { done: doneSteps, total: totalSteps })}
+            </span>
+          </div>
+
+          {/* Thin ink progress bar on cream paper */}
+          <div
+            role="progressbar"
+            aria-valuenow={doneSteps}
+            aria-valuemin={0}
+            aria-valuemax={totalSteps}
+            aria-label={ut('portal.checklist.progress', { done: doneSteps, total: totalSteps })}
+            className="h-1.5 w-full overflow-hidden rounded-full bg-[var(--paper-edge)]"
+          >
+            <div
+              className="h-full rounded-full bg-[var(--navy-700)] transition-all duration-200"
+              style={{ width: `${progressPct}%` }}
+            />
+          </div>
+        </div>
+
+        <TicketDivider />
+
+        {sortedSteps.length === 0 ? (
+          <p lang={language} className="pi-mono py-6 text-center text-[13px] text-[var(--ink-muted)]">
+            {ut('portal.checklist.empty')}
+          </p>
+        ) : (
+          <ol className="divide-y divide-[var(--paper-edge)]">
+            {sortedSteps.map((step) => {
+              const stepKey = `${step.order}:${step.locationId}`;
+              const loc = locationMap.get(step.locationId);
+              const isDone = tickedIds.includes(stepKey);
+              const isExpanded = expandedStepKey === stepKey;
+              const numFormatted = String(step.order).padStart(2, '0');
+              const status = loc ? getOpenStatus(loc, dataset.overrides, nowDate) : null;
+
+              return (
+                <li key={stepKey} className="py-3.5 first:pt-1 last:pb-1">
+                  <div className="flex items-start gap-3">
+                    {/* Hand-drawn style round tick box */}
+                    <button
+                      type="button"
+                      onClick={() => {
+                        toggleTick(stepKey);
+                        setResetToast(false);
+                      }}
+                      aria-pressed={isDone}
+                      aria-label={
+                        isDone
+                          ? ut('portal.checklist.markUndone', { num: numFormatted })
+                          : ut('portal.checklist.markDone', { num: numFormatted })
+                      }
+                      className="inline-flex min-h-[44px] min-w-[44px] -ml-2 -mt-1.5 shrink-0 cursor-pointer items-center justify-center rounded-full border-none bg-transparent"
+                    >
+                      <span
+                        className={`pi-tick-circle ${isDone ? 'pi-tick-circle--done' : ''}`}
+                        aria-hidden="true"
+                      >
+                        {isDone ? (
+                          <svg width="16" height="16" viewBox="0 0 18 18" fill="none">
+                            <path
+                              d="M4 9.5 L7.5 13 L14.5 5.5"
+                              stroke="currentColor"
+                              strokeWidth="2.2"
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                              className="pi-tick-stroke"
+                            />
+                          </svg>
+                        ) : null}
+                      </span>
+                    </button>
+
+                    {/* Expandable accordion trigger */}
+                    <button
+                      type="button"
+                      aria-expanded={isExpanded}
+                      onClick={() => setExpandedStepKey(isExpanded ? null : stepKey)}
+                      className="min-w-0 flex-1 cursor-pointer border-none bg-transparent p-0 text-left"
+                    >
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <span className="pi-mono text-[12px] font-bold text-[var(--terracotta-ink)]">
+                          {numFormatted}
+                        </span>
+                        {status ? (
+                          <StatusStamp
+                            state={status.state}
+                            label={formatStatusLabel(status, ut, language, 'compact')}
+                            lang={language}
+                          />
+                        ) : null}
+                      </div>
+
+                      <p
+                        lang={language}
+                        className={`pi-serif mt-0.5 text-[21px] leading-snug break-words ${
+                          isDone ? 'text-[var(--ink-muted)] line-through' : 'text-[var(--ink)]'
+                        }`}
+                      >
+                        {loc ? getText(loc.name, language) : step.locationId}
+                      </p>
+
+                      {step.note ? (
+                        <p
+                          lang={language}
+                          className="pi-mono mt-1 text-[13px] leading-relaxed text-[var(--ink-muted)] break-words"
+                        >
+                          {getText(step.note, language)}
+                        </p>
+                      ) : null}
+
+                      <span className="pi-mono mt-1.5 inline-block text-[11px] text-[var(--navy-700)] underline underline-offset-2">
+                        {isExpanded
+                          ? ut('portal.checklist.collapseStep')
+                          : ut('portal.checklist.expandStep')}
+                      </span>
+                    </button>
+                  </div>
+
+                  {/* Expanded accordion: What to carry (interactive packed ticks) + Open details */}
+                  {isExpanded && loc ? (
+                    <div className="mt-3 space-y-3 pl-9">
+                      <CarryCard
+                        embedded
+                        interactive
+                        documents={loc.documents}
+                        itemKeyPrefix={stepKey}
+                        packedKeys={packedKeys}
+                        onTogglePacked={togglePacked}
+                      />
+
+                      <Button
+                        to={`${basePath}/l/${loc.id}`}
+                        variant="primary"
+                        fullWidth
+                      >
+                        {ut('portal.checklist.openDetails')}
+                      </Button>
+                    </div>
+                  ) : null}
+                </li>
+              );
+            })}
+          </ol>
+        )}
+
+        {totalSteps > 0 ? (
+          <div className="mt-4 border-t border-[var(--paper-edge)] pt-3 text-center">
+            <button
+              type="button"
+              onClick={handleReset}
+              lang={language}
+              className="pi-mono inline-flex min-h-[44px] cursor-pointer items-center border-none bg-transparent px-3 text-[13px] text-[var(--ink-muted)] underline underline-offset-4 hover:text-[var(--terracotta-ink)]"
+            >
+              {ut('portal.checklist.reset')}
+            </button>
+            {resetToast ? (
+              <p role="status" className="pi-mono mt-1 text-[12px] text-[var(--olive-ink)]">
+                {ut('portal.checklist.resetConfirm')}
+              </p>
+            ) : null}
+          </div>
+        ) : null}
+      </PaperCard>
+    </PortalShell>
+  );
+}
+
+export default Checklist;

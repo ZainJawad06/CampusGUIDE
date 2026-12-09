@@ -1,0 +1,91 @@
+/* Paper & Ink Design System — Core Tokens
+ * All visual tokens live here as CSS custom properties so components never hardcode colours.
+ * Contrast-verified to WCAG AA (4.5:1+) on navy, paper, and taupe surfaces.
+ */
+
+:root {
+  /* Navy linen (top of screen background) */
+  --navy-900: #0e1f33;
+  --navy-800: #13273d;
+  --navy-700: #1b2a4a; /* selected chip fill, section labels */
+
+  /* Gradient taupe (lower part of background, behind the artefact row) */
+  --taupe-300: #b9b3a5;
+  --taupe-200: #cfc8b8;
+
+  /* Warm cream paper surfaces */
+  --paper: #efe8d9; /* primary cards */
+  --paper-soft: #f3ede0; /* bottom nav, search strip, thumbnails */
+  --paper-edge: #d9d0bc; /* hairlines, chip borders, dividers */
+  --paper-highlight: rgba(255, 255, 255, 0.52);
+
+  /* Ink & foregrounds */
+  --ink: #1c2233; /* primary text on paper */
+  --ink-muted: #5b554a; /* mono timestamps, counts (5.9:1 on --paper) */
+  --ink-on-taupe: #2e2b26; /* caption text directly on taupe gradient (6.8:1 on --taupe-300) */
+  --cream-text: #f3ebdd; /* serif headlines & wordmark on navy */
+  --cream-muted: #c8c1b4; /* muted mono copy on navy (9.1:1 on --navy-900) */
+
+  /* Accents & semantic states */
+  --terracotta: #c4543a; /* fills, badges, wax seal, borders */
+  --terracotta-ink: #a63d26; /* terracotta text on paper (6.1:1 on --paper) */
+  --terracotta-on-navy: #e07b62; /* date line & highlights on navy (4.9:1 on --navy-900) */
+  --terracotta-hover: #a9432b;
+  --ticket: #d96b3c; /* orange tram-ticket artefact */
+  --brass: #b08a3e;
+  --brass-light: #d7b66b;
+  --olive: #6f7f2a; /* ginkgo green, open badge border */
+  --olive-ink: #4a5718; /* open status text on paper (6.2:1 on --paper) */
+  --ochre: #b9852b; /* closing soon border */
+  --ochre-ink: #82570e; /* closing soon text on paper (5.4:1 on --paper) */
+  --blossom: #d98c8c; /* pressed flower */
+
+  /* Elevation & radii */
+  --shadow: 0 6px 18px rgba(8, 16, 28, 0.28);
+  --shadow-soft: 0 3px 10px rgba(8, 16, 28, 0.2);
+  --shadow-seal: 0 6px 16px rgba(8, 16, 28, 0.42);
+  --radius-card: 14px;
+  --radius-input: 12px;
+  --radius-thumb: 4px;
+  --radius-pill: 9999px;
+
+  /* Typography families */
+  --font-serif: 'Newsreader', Georgia, 'Times New Roman', serif;
+  --font-mono: 'Courier Prime', 'Courier New', Courier, monospace;
+
+  /* Layout geometry */
+  --portal-max-width: 430px;
+  --bottom-nav-height: 84px;
+  --touch-min: 44px;
+
+  /* Motion */
+  --ease-paper: cubic-bezier(0.16, 1, 0.3, 1);
+  --dur-card: 220ms;
+  --dur-page: 150ms;
+  --dur-press: 120ms;
+}
+
+/* Multilingual script-safe font roles & typography overrides */
+:root[lang='kn'],
+[lang='kn'] {
+  --font-serif: 'Noto Serif Kannada', 'Noto Sans Kannada', Georgia, serif;
+  --font-mono: 'Noto Sans Kannada', 'Noto Sans', system-ui, sans-serif;
+}
+
+:root[lang='hi'],
+[lang='hi'] {
+  --font-serif: 'Noto Serif Devanagari', 'Noto Sans Devanagari', Georgia, serif;
+  --font-mono: 'Noto Sans Devanagari', 'Noto Sans', system-ui, sans-serif;
+}
+
+:root[lang='ta'],
+[lang='ta'] {
+  --font-serif: 'Noto Serif Tamil', 'Noto Sans Tamil', Georgia, serif;
+  --font-mono: 'Noto Sans Tamil', 'Noto Sans', system-ui, sans-serif;
+}
+
+:root[lang='te'],
+[lang='te'] {
+  --font-serif: 'Noto Serif Telugu', 'Noto Sans Telugu', Georgia, serif;
+  --font-mono: 'Noto Sans Telugu', 'Noto Sans', system-ui, sans-serif;
+}

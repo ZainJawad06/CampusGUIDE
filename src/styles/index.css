@@ -1,4 +1,8 @@
+@import './fonts.css';
 @import 'tailwindcss';
+@import './theme.css';
+@import './grain.css';
+@import './components.css';
 
 @import '@fontsource/noto-sans/400.css';
 @import '@fontsource/noto-sans/500.css';
