@@ -22,6 +22,7 @@ import { MembersPage } from '../features/admin/MembersPage';
 import { PlatformAdminsPage } from '../features/admin/PlatformAdminsPage';
 import { PlatformDatasetsPage } from '../features/admin/PlatformDatasetsPage';
 import { PublishPage } from '../features/admin/PublishPage';
+import { QrSheetPage } from '../features/admin/QrSheetPage';
 import { SearchLogPage } from '../features/admin/SearchLogPage';
 import { SetupWizardPage } from '../features/admin/SetupWizardPage';
 import { LiveCheckPage } from '../features/dev/LiveCheck';
@@ -109,6 +110,8 @@ export function createAppRoutes(): RouteObject[] {
                     return <PublishPage />;
                   case 'members':
                     return <MembersPage />;
+                  case 'qr-sheet':
+                    return <QrSheetPage />;
                   default:
                     return <AdminPlaceholderPage title={sec.title} promptNumber={3} />;
                 }

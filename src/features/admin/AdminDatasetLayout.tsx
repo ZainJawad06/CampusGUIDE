@@ -11,7 +11,7 @@ export function AdminDatasetLayout() {
   return (
     <RequireDatasetRole min="editor">
       <div className="space-y-6">
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-3">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-3 print:hidden">
           <div>
             <Link to="/admin" className="text-xs font-medium text-primary hover:underline">
               ← All Datasets
@@ -27,8 +27,8 @@ export function AdminDatasetLayout() {
           </div>
         </div>
 
-        <div className="grid gap-6 md:grid-cols-[220px_1fr]">
-          <nav aria-label="Dataset admin sections" className="flex flex-col gap-1">
+        <div className="grid gap-6 md:grid-cols-[220px_1fr] print:block">
+          <nav aria-label="Dataset admin sections" className="flex flex-col gap-1 print:hidden">
             <Link
               to={`/admin/d/${datasetId}`}
               className="inline-flex min-h-[44px] items-center rounded-md px-3 py-2 text-sm font-medium hover:bg-surface"
@@ -48,7 +48,7 @@ export function AdminDatasetLayout() {
             ))}
           </nav>
 
-          <div className="rounded-lg border border-border bg-surface p-6">
+          <div className="rounded-lg border border-border bg-surface p-6 print:border-none print:p-0">
             <Outlet />
           </div>
         </div>

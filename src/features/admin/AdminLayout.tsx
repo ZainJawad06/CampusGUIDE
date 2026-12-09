@@ -8,8 +8,8 @@ export function AdminLayout() {
 
   return (
     <RequireAuth>
-      <div className="flex min-h-screen flex-col bg-surface-muted text-text">
-        <header className="border-b border-border bg-surface">
+      <div className="flex min-h-screen flex-col bg-surface-muted text-text print:bg-white">
+        <header className="border-b border-border bg-surface print:hidden">
           <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3">
             <div className="flex flex-wrap items-center gap-4">
               <Link to="/admin" className="text-lg font-bold text-primary hover:underline">
