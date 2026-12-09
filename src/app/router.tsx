@@ -23,6 +23,7 @@ import { PlatformAdminsPage } from '../features/admin/PlatformAdminsPage';
 import { PlatformDatasetsPage } from '../features/admin/PlatformDatasetsPage';
 import { PublishPage } from '../features/admin/PublishPage';
 import { SearchLogPage } from '../features/admin/SearchLogPage';
+import { SetupWizardPage } from '../features/admin/SetupWizardPage';
 import { LiveCheckPage } from '../features/dev/LiveCheck';
 import { ChecklistPage } from '../features/user/ChecklistPage';
 import { EmergencyPage } from '../features/user/EmergencyPage';
@@ -78,6 +79,8 @@ export function createAppRoutes(): RouteObject[] {
             ...ADMIN_CHILD_SECTIONS.map((sec) => {
               const element = (() => {
                 switch (sec.slug) {
+                  case 'setup':
+                    return <SetupWizardPage />;
                   case 'import':
                     return <CsvImportPage />;
                   case 'export':
