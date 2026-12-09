@@ -7,6 +7,14 @@ import { AdminLayout } from '../features/admin/AdminLayout';
 import { AdminLoginPage } from '../features/admin/AdminLoginPage';
 import { AdminPlaceholderPage } from '../features/admin/AdminPlaceholderPage';
 import { ADMIN_CHILD_SECTIONS } from '../features/admin/adminRoutesMeta';
+import { AmbiguityEditorPage } from '../features/admin/editors/AmbiguityEditorPage';
+import { EmergencyEditorPage } from '../features/admin/editors/EmergencyEditorPage';
+import { JourneysEditorPage } from '../features/admin/editors/JourneysEditorPage';
+import { LocationsEditorPage } from '../features/admin/editors/LocationsEditorPage';
+import { NoticesEditorPage } from '../features/admin/editors/NoticesEditorPage';
+import { OverridesEditorPage } from '../features/admin/editors/OverridesEditorPage';
+import { SettingsEditorPage } from '../features/admin/editors/SettingsEditorPage';
+import { SituationsEditorPage } from '../features/admin/editors/SituationsEditorPage';
 import { MembersPage } from '../features/admin/MembersPage';
 import { PlatformAdminsPage } from '../features/admin/PlatformAdminsPage';
 import { PlatformDatasetsPage } from '../features/admin/PlatformDatasetsPage';
@@ -62,18 +70,33 @@ export function createAppRoutes(): RouteObject[] {
           element: <AdminDatasetLayout />,
           children: [
             { index: true, element: <AdminDashboardPage /> },
-            ...ADMIN_CHILD_SECTIONS.map((sec) => ({
-              path: sec.slug,
-              element:
-                sec.slug === 'members' ? (
-                  <MembersPage />
-                ) : (
-                  <AdminPlaceholderPage
-                    title={sec.title}
-                    promptNumber={sec.phase === '3B' ? 3 : 3}
-                  />
-                ),
-            })),
+            ...ADMIN_CHILD_SECTIONS.map((sec) => {
+              const element = (() => {
+                switch (sec.slug) {
+                  case 'locations':
+                    return <LocationsEditorPage />;
+                  case 'journeys':
+                    return <JourneysEditorPage />;
+                  case 'situations':
+                    return <SituationsEditorPage />;
+                  case 'ambiguity':
+                    return <AmbiguityEditorPage />;
+                  case 'notices':
+                    return <NoticesEditorPage />;
+                  case 'emergency':
+                    return <EmergencyEditorPage />;
+                  case 'overrides':
+                    return <OverridesEditorPage />;
+                  case 'settings':
+                    return <SettingsEditorPage />;
+                  case 'members':
+                    return <MembersPage />;
+                  default:
+                    return <AdminPlaceholderPage title={sec.title} promptNumber={3} />;
+                }
+              })();
+              return { path: sec.slug, element };
+            }),
           ],
         },
       ],

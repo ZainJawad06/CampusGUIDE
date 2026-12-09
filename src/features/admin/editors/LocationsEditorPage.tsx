@@ -1,0 +1,634 @@
+import { useMemo, useState, type FormEvent } from 'react';
+import { useParams } from 'react-router-dom';
+import { createFirestoreAdminService } from '../../../data/firestoreAdminService';
+import {
+  LOCATION_CATEGORIES,
+  LocationIdSchema,
+  LocationSchema,
+} from '../../../data/schemas';
+import type {
+  AmbiguityGroup,
+  Journey,
+  Location,
+  Notice,
+  Override,
+  Situation,
+} from '../../../data/types';
+import type { LanguageCode } from '../../../i18n/languages';
+import { roleMeetsMinimum, useAdminContext } from '../AdminContext';
+import { ConcurrencyBanner } from './components/ConcurrencyBanner';
+import { ContactsEditor } from './components/ContactsEditor';
+import { DocumentsEditor } from './components/DocumentsEditor';
+import { IdPicker } from './components/IdPicker';
+import { L10nField } from './components/L10nField';
+import { ListField } from './components/ListField';
+import { findLocationReferences, type LocationReferenceHit } from './components/referenceCheck';
+import { TermMapField } from './components/TermMapField';
+import { TimingsEditor } from './components/TimingsEditor';
+import { useDraftCollection } from './useDraftCollection';
+
+const PAGE_SIZE = 15;
+
+function makeEmptyLocation(): Location {
+  return {
+    id: '',
+    category: 'academic',
+    name: { en: '' },
+    altNames: {},
+    whereText: { en: '' },
+    tags: [],
+    timings: {
+      weekly: { mon: [], tue: [], wed: [], thu: [], fri: [], sat: [], sun: [] },
+    },
+    open24x7: false,
+    contacts: [],
+    documents: [],
+    nearbyIds: [],
+    reviewedBy: {},
+    updatedAt: new Date().toISOString(),
+    deleted: false,
+  };
+}
+
+export function LocationsEditorPage() {
+  const { datasetId = '' } = useParams<{ datasetId: string }>();
+  const { admin, getDatasetRole } = useAdminContext();
+  const isSupervisor = roleMeetsMinimum(getDatasetRole(datasetId), 'supervisor');
+  const { config, items, loading, error: loadError, refresh } = useDraftCollection(
+    datasetId,
+    'locations',
+  );
+
+  const languages: readonly LanguageCode[] = config?.languages ?? ['en'];
+
+  const [search, setSearch] = useState('');
+  const [categoryFilter, setCategoryFilter] = useState<string>('all');
+  const [showDeleted, setShowDeleted] = useState(false);
+  const [page, setPage] = useState(0);
+
+  const [editing, setEditing] = useState<Location | null>(null);
+  const [isCreating, setIsCreating] = useState(false);
+  const [loadedUpdatedAt, setLoadedUpdatedAt] = useState<string | undefined>(undefined);
+  const [saving, setSaving] = useState(false);
+  const [formError, setFormError] = useState<string | null>(null);
+  const [conflictMsg, setConflictMsg] = useState<string | null>(null);
+  const [statusMsg, setStatusMsg] = useState<string | null>(null);
+
+  const [deleteCandidate, setDeleteCandidate] = useState<{
+    loc: Location;
+    refs: LocationReferenceHit[];
+  } | null>(null);
+
+  const allLocations = useMemo(
+    () => items.map((w) => w.data as unknown as Location),
+    [items],
+  );
+
+  const filtered = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    return items.filter((w) => {
+      const loc = w.data as unknown as Location;
+      if (!showDeleted && w.deleted) return false;
+      if (categoryFilter !== 'all' && loc.category !== categoryFilter) return false;
+      if (!q) return true;
+      return (
+        loc.id.toLowerCase().includes(q) ||
+        Object.values(loc.name ?? {}).some(
+          (v) => typeof v === 'string' && v.toLowerCase().includes(q),
+        )
+      );
+    });
+  }, [items, showDeleted, categoryFilter, search]);
+
+  const pageCount = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+  const paged = filtered.slice(page * PAGE_SIZE, (page + 1) * PAGE_SIZE);
+
+  const startCreate = () => {
+    setEditing(makeEmptyLocation());
+    setIsCreating(true);
+    setLoadedUpdatedAt(undefined);
+    setFormError(null);
+    setConflictMsg(null);
+    setStatusMsg(null);
+  };
+
+  const startEdit = (loc: Location, updatedAt?: string) => {
+    setEditing(structuredClone(loc));
+    setIsCreating(false);
+    setLoadedUpdatedAt(updatedAt ?? loc.updatedAt);
+    setFormError(null);
+    setConflictMsg(null);
+    setStatusMsg(null);
+  };
+
+  const saveLocation = async (forceOverwrite = false) => {
+    if (!editing) return;
+    setFormError(null);
+    setConflictMsg(null);
+    setStatusMsg(null);
+
+    const candidate: Location = {
+      ...editing,
+      id: editing.id.trim().toUpperCase(),
+      updatedAt: new Date().toISOString(),
+    };
+
+    if (isCreating) {
+      if (!LocationIdSchema.safeParse(candidate.id).success) {
+        setFormError('Invalid ID: use uppercase letters, digits, and hyphens (e.g. LIB-MAIN).');
+        return;
+      }
+      if (allLocations.some((l) => l.id === candidate.id)) {
+        setFormError(`A draft location with ID "${candidate.id}" already exists.`);
+        return;
+      }
+    }
+
+    const parsed = LocationSchema.safeParse(candidate);
+    if (!parsed.success) {
+      setFormError(parsed.error.issues.map((i) => `${i.path.join('.')}: ${i.message}`).join('; '));
+      return;
+    }
+
+    setSaving(true);
+    try {
+      const savedUpdatedAt = await createFirestoreAdminService().saveDraftDoc(
+        datasetId,
+        'locations',
+        parsed.data as unknown as Record<string, unknown>,
+        admin?.uid ?? 'admin',
+        { expectedUpdatedAt: loadedUpdatedAt, forceOverwrite },
+      );
+      setLoadedUpdatedAt(savedUpdatedAt);
+      setIsCreating(false);
+      setEditing(parsed.data);
+      setStatusMsg(`Saved draft "${parsed.data.id}". Remember: a Supervisor must Publish for visitors to see changes.`);
+      await refresh();
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : 'Save failed.';
+      if (msg.startsWith('CONFLICT:')) {
+        setConflictMsg(msg);
+      } else {
+        setFormError(msg);
+      }
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handleSubmit = (e: FormEvent) => {
+    e.preventDefault();
+    void saveLocation(false);
+  };
+
+  const initiateSoftDelete = async (loc: Location) => {
+    setFormError(null);
+    const svc = createFirestoreAdminService();
+    const [journeys, situations, ambiguity, notices, overrides] = await Promise.all([
+      svc.listDraftDocs(datasetId, 'journeys'),
+      svc.listDraftDocs(datasetId, 'situations'),
+      svc.listDraftDocs(datasetId, 'ambiguity'),
+      svc.listDraftDocs(datasetId, 'notices'),
+      svc.listDraftDocs(datasetId, 'overrides'),
+    ]);
+
+    const refs = findLocationReferences(loc.id, {
+      locations: allLocations,
+      journeys: journeys.filter((x) => !x.deleted).map((x) => x.data as unknown as Journey),
+      situations: situations.filter((x) => !x.deleted).map((x) => x.data as unknown as Situation),
+      ambiguity: ambiguity.filter((x) => !x.deleted).map((x) => x.data as unknown as AmbiguityGroup),
+      notices: notices.filter((x) => !x.deleted).map((x) => x.data as unknown as Notice),
+      overrides: overrides.filter((x) => !x.deleted).map((x) => x.data as unknown as Override),
+    });
+
+    setDeleteCandidate({ loc, refs });
+  };
+
+  const confirmSoftDelete = async () => {
+    if (!deleteCandidate) return;
+    await createFirestoreAdminService().setDraftDeleted(
+      datasetId,
+      'locations',
+      deleteCandidate.loc.id,
+      true,
+      admin?.uid ?? 'admin',
+    );
+    setStatusMsg(`Soft-deleted "${deleteCandidate.loc.id}".`);
+    setDeleteCandidate(null);
+    if (editing?.id === deleteCandidate.loc.id) setEditing(null);
+    await refresh();
+  };
+
+  const restoreLocation = async (id: string) => {
+    await createFirestoreAdminService().setDraftDeleted(
+      datasetId,
+      'locations',
+      id,
+      false,
+      admin?.uid ?? 'admin',
+    );
+    setStatusMsg(`Restored "${id}".`);
+    await refresh();
+  };
+
+  const purgeLocation = async (id: string) => {
+    await createFirestoreAdminService().purgeDeletedDraft(datasetId, 'locations', id);
+    setStatusMsg(`Permanently purged "${id}" from drafts.`);
+    await refresh();
+  };
+
+  return (
+    <div className="space-y-5">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h1 className="text-xl font-bold text-text">Locations (Drafts)</h1>
+          <p className="text-xs text-text-muted">
+            Edits save to drafts only. Non-deleted drafts are validated and published by a
+            Supervisor.
+          </p>
+        </div>
+        <div className="flex gap-2">
+          <button
+            type="button"
+            onClick={() => void refresh()}
+            className="min-h-[36px] rounded border border-border px-3 py-1.5 text-xs font-medium hover:bg-surface-muted"
+          >
+            Refresh
+          </button>
+          <button
+            type="button"
+            onClick={startCreate}
+            className="min-h-[36px] rounded bg-primary px-3 py-1.5 text-xs font-semibold text-white hover:bg-primary-hover"
+          >
+            + New Location
+          </button>
+        </div>
+      </div>
+
+      {loadError && (
+        <div role="alert" className="rounded border border-danger/40 bg-red-50 p-3 text-sm text-danger">
+          {loadError}
+        </div>
+      )}
+      {statusMsg && (
+        <div role="status" className="rounded border border-success/40 bg-green-50 p-3 text-sm text-success">
+          {statusMsg}
+        </div>
+      )}
+
+      {deleteCandidate && (
+        <div className="space-y-3 rounded-md border border-danger/50 bg-red-50 p-4">
+          <h2 className="text-sm font-bold text-danger">
+            Soft-delete {deleteCandidate.loc.name.en} ({deleteCandidate.loc.id})?
+          </h2>
+          {deleteCandidate.refs.length === 0 ? (
+            <p className="text-xs text-text">No other active draft items reference this location.</p>
+          ) : (
+            <div className="space-y-1">
+              <p className="text-xs font-semibold text-danger">
+                Where is this used ({deleteCandidate.refs.length} reference(s)) — Publish will
+                block until these references are updated:
+              </p>
+              <ul className="list-disc pl-5 text-xs text-text">
+                {deleteCandidate.refs.map((r, i) => (
+                  <li key={i}>{r.detail}</li>
+                ))}
+              </ul>
+            </div>
+          )}
+          <div className="flex gap-2">
+            <button
+              type="button"
+              onClick={() => void confirmSoftDelete()}
+              className="rounded bg-danger px-3 py-1.5 text-xs font-semibold text-white"
+            >
+              Confirm Soft Delete
+            </button>
+            <button
+              type="button"
+              onClick={() => setDeleteCandidate(null)}
+              className="rounded border border-border bg-surface px-3 py-1.5 text-xs"
+            >
+              Cancel
+            </button>
+          </div>
+        </div>
+      )}
+
+      <div className="grid gap-6 lg:grid-cols-[320px_1fr]">
+        <div className="space-y-3">
+          <input
+            type="search"
+            value={search}
+            onChange={(e) => {
+              setSearch(e.target.value);
+              setPage(0);
+            }}
+            placeholder="Search ID or name..."
+            className="w-full rounded border border-border px-3 py-2 text-sm"
+          />
+          <div className="flex items-center justify-between gap-2">
+            <select
+              value={categoryFilter}
+              onChange={(e) => {
+                setCategoryFilter(e.target.value);
+                setPage(0);
+              }}
+              className="rounded border border-border px-2 py-1.5 text-xs"
+            >
+              <option value="all">All categories</option>
+              {LOCATION_CATEGORIES.map((cat) => (
+                <option key={cat} value={cat}>
+                  {cat}
+                </option>
+              ))}
+            </select>
+            <label className="inline-flex items-center gap-1.5 text-xs">
+              <input
+                type="checkbox"
+                checked={showDeleted}
+                onChange={(e) => {
+                  setShowDeleted(e.target.checked);
+                  setPage(0);
+                }}
+              />
+              <span>Show deleted</span>
+            </label>
+          </div>
+
+          {loading ? (
+            <p className="text-xs text-text-muted">Loading locations...</p>
+          ) : paged.length === 0 ? (
+            <p className="text-xs text-text-muted">No matching locations.</p>
+          ) : (
+            <ul className="space-y-1.5">
+              {paged.map((w) => {
+                const loc = w.data as unknown as Location;
+                const active = editing?.id === loc.id && !isCreating;
+                return (
+                  <li
+                    key={w.docId}
+                    className={`rounded border p-2.5 text-xs ${
+                      active ? 'border-primary bg-blue-50/40' : 'border-border bg-surface'
+                    }`}
+                  >
+                    <div className="flex items-start justify-between gap-2">
+                      <button
+                        type="button"
+                        onClick={() => startEdit(loc, w.updatedAt)}
+                        className="text-left"
+                      >
+                        <div className="font-semibold text-text">
+                          {loc.name.en}
+                          {w.deleted && (
+                            <span className="ml-1.5 rounded bg-red-100 px-1.5 py-0.5 text-[10px] text-danger">
+                              deleted
+                            </span>
+                          )}
+                        </div>
+                        <div className="text-text-muted">
+                          <code>{loc.id}</code> · {loc.category}
+                        </div>
+                      </button>
+
+                      <div className="flex flex-col items-end gap-1">
+                        {w.deleted ? (
+                          <>
+                            <button
+                              type="button"
+                              onClick={() => void restoreLocation(loc.id)}
+                              className="text-[11px] font-medium text-primary hover:underline"
+                            >
+                              Restore
+                            </button>
+                            {isSupervisor && (
+                              <button
+                                type="button"
+                                onClick={() => void purgeLocation(loc.id)}
+                                className="text-[11px] font-medium text-danger hover:underline"
+                              >
+                                Purge
+                              </button>
+                            )}
+                          </>
+                        ) : (
+                          <button
+                            type="button"
+                            onClick={() => void initiateSoftDelete(loc)}
+                            className="text-[11px] text-danger hover:underline"
+                          >
+                            Delete
+                          </button>
+                        )}
+                      </div>
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+
+          {pageCount > 1 && (
+            <div className="flex items-center justify-between text-xs">
+              <button
+                type="button"
+                disabled={page === 0}
+                onClick={() => setPage((p) => p - 1)}
+                className="rounded border border-border px-2 py-1 disabled:opacity-40"
+              >
+                Prev
+              </button>
+              <span>
+                Page {page + 1} / {pageCount}
+              </span>
+              <button
+                type="button"
+                disabled={page + 1 >= pageCount}
+                onClick={() => setPage((p) => p + 1)}
+                className="rounded border border-border px-2 py-1 disabled:opacity-40"
+              >
+                Next
+              </button>
+            </div>
+          )}
+        </div>
+
+        <div>
+          {!editing ? (
+            <div className="rounded border border-border bg-surface-muted p-6 text-sm text-text-muted">
+              Select a location from the list or click <strong>+ New Location</strong>.
+            </div>
+          ) : (
+            <form onSubmit={handleSubmit} className="space-y-4">
+              {conflictMsg && (
+                <ConcurrencyBanner
+                  message={conflictMsg}
+                  onReload={() => void refresh().then(() => setConflictMsg(null))}
+                  onOverwrite={() => void saveLocation(true)}
+                />
+              )}
+              {formError && (
+                <div role="alert" className="rounded border border-danger/40 bg-red-50 p-3 text-xs text-danger">
+                  {formError}
+                </div>
+              )}
+
+              <div className="grid gap-3 sm:grid-cols-2">
+                <div>
+                  <label className="block text-xs font-semibold text-text">Location ID *</label>
+                  <input
+                    type="text"
+                    required
+                    disabled={!isCreating}
+                    value={editing.id}
+                    onChange={(e) => setEditing({ ...editing, id: e.target.value.toUpperCase() })}
+                    placeholder="LIB-MAIN"
+                    className="mt-1 w-full rounded border border-border px-3 py-2 text-sm disabled:bg-surface-muted"
+                  />
+                  <p className="mt-1 text-[11px] text-text-muted">
+                    IDs are printed in QR codes and can never change; edit the display name instead.
+                  </p>
+                </div>
+
+                <div>
+                  <label className="block text-xs font-semibold text-text">Category *</label>
+                  <select
+                    value={editing.category}
+                    onChange={(e) =>
+                      setEditing({
+                        ...editing,
+                        category: e.target.value as Location['category'],
+                      })
+                    }
+                    className="mt-1 w-full rounded border border-border px-3 py-2 text-sm"
+                  >
+                    {LOCATION_CATEGORIES.map((cat) => (
+                      <option key={cat} value={cat}>
+                        {cat}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+
+              <L10nField
+                label="Display Name"
+                value={editing.name}
+                languages={languages}
+                required
+                onChange={(name) => setEditing({ ...editing, name })}
+              />
+
+              <L10nField
+                label="Where / Directions (block, floor, landmark)"
+                value={editing.whereText}
+                languages={languages}
+                required
+                multiline
+                onChange={(whereText) => setEditing({ ...editing, whereText })}
+              />
+
+              <L10nField
+                label="Description (optional)"
+                value={editing.description}
+                languages={languages}
+                multiline
+                onChange={(description) => {
+                  const hasAny = Object.values(description).some(
+                    (v) => typeof v === 'string' && v.trim(),
+                  );
+                  setEditing({ ...editing, description: hasAny ? description : undefined });
+                }}
+              />
+
+              <TermMapField
+                label="Alternative Names / Search Synonyms"
+                value={editing.altNames}
+                languages={languages}
+                onChange={(altNames) => setEditing({ ...editing, altNames })}
+              />
+
+              <ListField
+                label="Tags (search keywords)"
+                items={editing.tags}
+                onChange={(tags) => setEditing({ ...editing, tags })}
+                placeholder="e.g. books, study, membership"
+              />
+
+              <TimingsEditor
+                open24x7={editing.open24x7}
+                timings={editing.timings}
+                onChange={({ open24x7, timings }) => setEditing({ ...editing, open24x7, timings })}
+              />
+
+              <ContactsEditor
+                contacts={editing.contacts}
+                languages={languages}
+                onChange={(contacts) => setEditing({ ...editing, contacts })}
+              />
+
+              <DocumentsEditor
+                documents={editing.documents}
+                languages={languages}
+                onChange={(documents) => setEditing({ ...editing, documents })}
+              />
+
+              <IdPicker
+                label="Nearby Locations"
+                locations={allLocations}
+                value={editing.nearbyIds}
+                multiple
+                excludeId={editing.id}
+                onChange={(next) => setEditing({ ...editing, nearbyIds: next as string[] })}
+              />
+
+              <div className="space-y-2 rounded-md border border-border bg-surface p-3">
+                <span className="block text-xs font-semibold text-text">
+                  Translation Reviewed By (department/reviewer name per language)
+                </span>
+                <div className="grid gap-2 sm:grid-cols-2">
+                  {languages.map((lang) => (
+                    <div key={lang}>
+                      <label className="block text-[11px] text-text-muted">
+                        reviewedBy ({lang.toUpperCase()})
+                      </label>
+                      <input
+                        type="text"
+                        value={editing.reviewedBy[lang] ?? ''}
+                        onChange={(e) => {
+                          const next = { ...editing.reviewedBy };
+                          const val = e.target.value.trim();
+                          if (val) next[lang] = val;
+                          else delete next[lang];
+                          setEditing({ ...editing, reviewedBy: next });
+                        }}
+                        className="mt-0.5 w-full rounded border border-border px-2 py-1 text-xs"
+                      />
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              <div className="flex gap-2">
+                <button
+                  type="submit"
+                  disabled={saving}
+                  className="min-h-[44px] rounded bg-primary px-5 py-2 text-sm font-semibold text-white hover:bg-primary-hover disabled:opacity-60"
+                >
+                  {saving ? 'Saving Draft...' : 'Save Draft'}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setEditing(null)}
+                  className="min-h-[44px] rounded border border-border px-4 py-2 text-sm"
+                >
+                  Close
+                </button>
+              </div>
+            </form>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
