@@ -1,5 +1,5 @@
 import { useMemo, useState, type FormEvent } from 'react';
-import { useParams } from 'react-router-dom';
+import { useParams, useSearchParams } from 'react-router-dom';
 import { createFirestoreAdminService } from '../../../data/firestoreAdminService';
 import {
   LOCATION_CATEGORIES,
@@ -52,6 +52,8 @@ function makeEmptyLocation(): Location {
 
 export function LocationsEditorPage() {
   const { datasetId = '' } = useParams<{ datasetId: string }>();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const issueFilter = searchParams.get('filter') ?? '';
   const { admin, getDatasetRole } = useAdminContext();
   const isSupervisor = roleMeetsMinimum(getDatasetRole(datasetId), 'supervisor');
   const { config, items, loading, error: loadError, refresh } = useDraftCollection(
@@ -90,6 +92,20 @@ export function LocationsEditorPage() {
       const loc = w.data as unknown as Location;
       if (!showDeleted && w.deleted) return false;
       if (categoryFilter !== 'all' && loc.category !== categoryFilter) return false;
+      if (issueFilter === 'missing-timings') {
+        const hasTimings =
+          loc.open24x7 ||
+          Object.values(loc.timings?.weekly ?? {}).some(
+            (arr) => Array.isArray(arr) && arr.length > 0,
+          );
+        if (hasTimings) return false;
+      } else if (issueFilter.startsWith('missing-name-')) {
+        const lang = issueFilter.replace('missing-name-', '') as LanguageCode;
+        if (loc.name?.[lang]?.trim()) return false;
+      } else if (issueFilter.startsWith('missing-where-')) {
+        const lang = issueFilter.replace('missing-where-', '') as LanguageCode;
+        if (loc.whereText?.[lang]?.trim()) return false;
+      }
       if (!q) return true;
       return (
         loc.id.toLowerCase().includes(q) ||
@@ -98,7 +114,7 @@ export function LocationsEditorPage() {
         )
       );
     });
-  }, [items, showDeleted, categoryFilter, search]);
+  }, [items, showDeleted, categoryFilter, search, issueFilter]);
 
   const pageCount = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
   const paged = filtered.slice(page * PAGE_SIZE, (page + 1) * PAGE_SIZE);
@@ -327,6 +343,25 @@ export function LocationsEditorPage() {
             placeholder="Search ID or name..."
             className="w-full rounded border border-border px-3 py-2 text-sm"
           />
+          {issueFilter && (
+            <div className="flex items-center justify-between rounded border border-amber-300 bg-amber-50 px-2.5 py-1.5 text-xs text-amber-950">
+              <span>
+                Filter: <code>{issueFilter}</code>
+              </span>
+              <button
+                type="button"
+                onClick={() => {
+                  const next = new URLSearchParams(searchParams);
+                  next.delete('filter');
+                  setSearchParams(next);
+                  setPage(0);
+                }}
+                className="font-semibold underline"
+              >
+                Clear
+              </button>
+            </div>
+          )}
           <div className="flex items-center justify-between gap-2">
             <select
               value={categoryFilter}

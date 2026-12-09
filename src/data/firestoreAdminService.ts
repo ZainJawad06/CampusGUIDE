@@ -16,6 +16,7 @@ import {
   type Firestore,
   type Timestamp,
 } from 'firebase/firestore';
+import type { WizardState } from '../lib/completeness/computeCompleteness';
 import { getFirebaseDb } from '../lib/firebase/client';
 import { decodeFirestoreDoc, encodeFirestoreDoc } from '../lib/firebase/firestoreCodec';
 import { getDraftItemId } from '../lib/publish';
@@ -512,6 +513,40 @@ export function createFirestoreAdminService(injectedDb?: Firestore) {
           },
           publishedAt: toIso(raw.publishedAt),
         };
+      });
+    },
+
+    // Wizard state (skipped steps + last visited step; never stores %)
+    async getWizardState(datasetId: string): Promise<WizardState> {
+      const snap = await getDocFromServer(doc(db(), 'datasets', datasetId, 'wizard', 'state'));
+      if (!snap.exists()) {
+        return { skippedSteps: {} };
+      }
+      const raw = snap.data() as Record<string, unknown>;
+      return {
+        skippedSteps:
+          raw.skippedSteps && typeof raw.skippedSteps === 'object'
+            ? (raw.skippedSteps as WizardState['skippedSteps'])
+            : {},
+        lastStep:
+          typeof raw.lastStep === 'string'
+            ? (raw.lastStep as WizardState['lastStep'])
+            : undefined,
+        updatedAt: typeof raw.updatedAt === 'string' ? raw.updatedAt : undefined,
+        updatedBy: typeof raw.updatedBy === 'string' ? raw.updatedBy : undefined,
+      };
+    },
+
+    async saveWizardState(
+      datasetId: string,
+      state: WizardState,
+      actorUid: string,
+    ): Promise<void> {
+      await setDoc(doc(db(), 'datasets', datasetId, 'wizard', 'state'), {
+        skippedSteps: state.skippedSteps ?? {},
+        ...(state.lastStep ? { lastStep: state.lastStep } : {}),
+        updatedAt: new Date().toISOString(),
+        updatedBy: actorUid,
       });
     },
   };

@@ -4,6 +4,10 @@ import {
   createFirestoreAdminService,
   type PublishLogRecord,
 } from '../../data/firestoreAdminService';
+import {
+  computeCompleteness,
+  type CompletenessResult,
+} from '../../lib/completeness/computeCompleteness';
 import { getFirebaseDb } from '../../lib/firebase/client';
 import { BUNDLE_TYPES, loadFreshPublishPreview, type PublishSummary } from '../../lib/publish';
 import { roleMeetsMinimum, useAdminContext } from './AdminContext';
@@ -14,6 +18,7 @@ interface DashboardMetrics {
   summary: PublishSummary | null;
   lastPublish: PublishLogRecord | null;
   newFeedbackCount: number;
+  completeness: CompletenessResult | null;
 }
 
 export function AdminDashboardPage() {
@@ -35,13 +40,28 @@ export function AdminDashboardPage() {
       loadFreshPublishPreview(getFirebaseDb(), datasetId).catch(() => null),
       svc.listPublishLogs(datasetId).catch(() => []),
       svc.listFeedback(datasetId).catch(() => []),
-    ]).then(([preview, logs, feedback]) => {
+      svc.getWizardState(datasetId).catch(() => ({ skippedSteps: {} })),
+    ]).then(([preview, logs, feedback, wizardState]) => {
       if (!active) return;
+      const completeness = preview
+        ? computeCompleteness({
+            datasetId,
+            config: preview.draftConfig,
+            locations: preview.collected.active.locations,
+            emergency: preview.collected.active.emergency,
+            overrides: preview.collected.active.overrides,
+            journeys: preview.collected.active.journeys,
+            situations: preview.collected.active.situations,
+            ambiguity: preview.collected.active.ambiguity,
+            skippedSteps: wizardState.skippedSteps,
+          })
+        : null;
       setMetrics({
         datasetId,
         summary: preview?.summary ?? null,
         lastPublish: logs[0] ?? null,
         newFeedbackCount: feedback.filter((f) => f.status === 'new').length,
+        completeness,
       });
     });
 
@@ -99,6 +119,59 @@ export function AdminDashboardPage() {
         <div className="rounded border border-border bg-surface-muted p-3 text-xs">
           <strong>Active Draft Counts:</strong>{' '}
           {BUNDLE_TYPES.map((t) => `${t}: ${current.summary!.counts[t]}`).join(' · ')}
+        </div>
+      )}
+
+      {current?.completeness && (
+        <div className="rounded border border-border p-4 space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 className="text-sm font-bold text-text">
+                Setup {current.completeness.percent}% complete
+              </h2>
+              <p className="text-xs text-text-muted">
+                {current.completeness.steps
+                  .map((s) => `${s.label}: ${s.status.replace('_', ' ')}`)
+                  .join(' · ')}
+              </p>
+            </div>
+            <Link
+              to={`/admin/d/${datasetId}/setup`}
+              className="rounded bg-primary px-3 py-1.5 text-xs font-semibold text-white"
+            >
+              Open Setup Wizard
+            </Link>
+          </div>
+          <div
+            role="progressbar"
+            aria-valuenow={current.completeness.percent}
+            aria-valuemin={0}
+            aria-valuemax={100}
+            className="h-2.5 w-full overflow-hidden rounded bg-surface-muted"
+          >
+            <div
+              className="h-full bg-primary transition-all"
+              style={{ width: `${current.completeness.percent}%` }}
+            />
+          </div>
+          {current.completeness.issues.length > 0 && (
+            <ul className="space-y-1 text-xs">
+              {current.completeness.issues.map((issue, idx) => (
+                <li key={idx} className="flex items-center justify-between gap-2">
+                  <span
+                    className={
+                      issue.severity === 'error' ? 'text-red-700 font-medium' : 'text-amber-800'
+                    }
+                  >
+                    {issue.message}
+                  </span>
+                  <Link to={issue.link} className="shrink-0 text-primary hover:underline">
+                    Fix &rarr;
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          )}
         </div>
       )}
 
