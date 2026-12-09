@@ -15,9 +15,12 @@ import { NoticesEditorPage } from '../features/admin/editors/NoticesEditorPage';
 import { OverridesEditorPage } from '../features/admin/editors/OverridesEditorPage';
 import { SettingsEditorPage } from '../features/admin/editors/SettingsEditorPage';
 import { SituationsEditorPage } from '../features/admin/editors/SituationsEditorPage';
+import { FeedbackPage } from '../features/admin/FeedbackPage';
 import { MembersPage } from '../features/admin/MembersPage';
 import { PlatformAdminsPage } from '../features/admin/PlatformAdminsPage';
 import { PlatformDatasetsPage } from '../features/admin/PlatformDatasetsPage';
+import { PublishPage } from '../features/admin/PublishPage';
+import { SearchLogPage } from '../features/admin/SearchLogPage';
 import { LiveCheckPage } from '../features/dev/LiveCheck';
 import { ChecklistPage } from '../features/user/ChecklistPage';
 import { EmergencyPage } from '../features/user/EmergencyPage';
@@ -89,6 +92,12 @@ export function createAppRoutes(): RouteObject[] {
                     return <OverridesEditorPage />;
                   case 'settings':
                     return <SettingsEditorPage />;
+                  case 'feedback':
+                    return <FeedbackPage />;
+                  case 'search-log':
+                    return <SearchLogPage />;
+                  case 'publish':
+                    return <PublishPage />;
                   case 'members':
                     return <MembersPage />;
                   default:
