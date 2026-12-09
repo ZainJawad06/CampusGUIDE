@@ -7,6 +7,9 @@ import { AdminLayout } from '../features/admin/AdminLayout';
 import { AdminLoginPage } from '../features/admin/AdminLoginPage';
 import { AdminPlaceholderPage } from '../features/admin/AdminPlaceholderPage';
 import { ADMIN_CHILD_SECTIONS } from '../features/admin/adminRoutesMeta';
+import { MembersPage } from '../features/admin/MembersPage';
+import { PlatformAdminsPage } from '../features/admin/PlatformAdminsPage';
+import { PlatformDatasetsPage } from '../features/admin/PlatformDatasetsPage';
 import { LiveCheckPage } from '../features/dev/LiveCheck';
 import { ChecklistPage } from '../features/user/ChecklistPage';
 import { EmergencyPage } from '../features/user/EmergencyPage';
@@ -52,6 +55,8 @@ export function createAppRoutes(): RouteObject[] {
       element: <AdminLayout />,
       children: [
         { index: true, element: <AdminDatasetsPage /> },
+        { path: 'platform/datasets', element: <PlatformDatasetsPage /> },
+        { path: 'platform/admins', element: <PlatformAdminsPage /> },
         {
           path: 'd/:datasetId',
           element: <AdminDatasetLayout />,
@@ -59,7 +64,15 @@ export function createAppRoutes(): RouteObject[] {
             { index: true, element: <AdminDashboardPage /> },
             ...ADMIN_CHILD_SECTIONS.map((sec) => ({
               path: sec.slug,
-              element: <AdminPlaceholderPage title={sec.title} promptNumber={3} />,
+              element:
+                sec.slug === 'members' ? (
+                  <MembersPage />
+                ) : (
+                  <AdminPlaceholderPage
+                    title={sec.title}
+                    promptNumber={sec.phase === '3B' ? 3 : 3}
+                  />
+                ),
             })),
           ],
         },

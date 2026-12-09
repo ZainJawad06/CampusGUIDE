@@ -1,4 +1,5 @@
 export type {
+  AdminRecord,
   AdminRole,
   AdminUser,
   AmbiguityGroup,
@@ -6,6 +7,8 @@ export type {
   DatasetConfig,
   DatasetData,
   DatasetIndexEntry,
+  DatasetMember,
+  DatasetMemberRole,
   DatasetMeta,
   DatasetSource,
   DatasetStatus,
