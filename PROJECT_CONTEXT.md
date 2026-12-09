@@ -4,143 +4,122 @@
 
 **CampusGuide** (constant `APP_NAME` in `src/app/constants.ts`) is a multilingual campus information web app for students, parents, visitors, and applicants. Visitors can look up campus places, see directions and documents to carry, check timings, and reach emergency contacts. All data is curated and approved by the institution—there is no generative AI at runtime.
 
-This repository currently implements **Prompt 1 (Foundation Only)**: directory structure, Zod schemas, `DataService` / `AdminService` contracts, dataset validation CLI, self-hosted fonts, i18n, route guards, and a walking skeleton proving JSON data flows from `public/data/` to the UI.
+This repository currently implements **Prompt 1 (Foundation)**, **Prompt 2 (Campus Content & CSV Specs)**, and **Prompt 3 Session 3A (Firebase Backend, Security Rules, Publish Engine, Firestore Adapter, Fallback Chain, and Admin Editors/Publish/Inbox)**. Session 3B (CSV import/export UI, setup wizard, QR sheet) follows next.
 
 ## Architecture Summary
 
 ### Multi-Dataset Isolation
 
-One deployment serves multiple completely isolated datasets under `public/data/<datasetId>/` (and later Firestore).
+One deployment serves multiple completely isolated datasets under `public/data/<datasetId>/` (`demo`, `sample-college`, listed in `public/data/datasets.json`) and in Firestore under `datasets/{datasetId}/...`. Note: `public/data/library/` holds starter reference CSVs from Prompt 2 and is not a dataset.
 
 - `/` redirects to `/c/${VITE_DEFAULT_DATASET}` (default `demo`).
-- `/c/:datasetId` — Campus home (lists non-deleted locations).
+- `/c/:datasetId` — Campus home (still powered by `mockAdapter` in user portal until Prompt 5).
 - `/c/:datasetId/l/:locationId` — QR landing location card (`locationId` normalized to uppercase).
 - `/c/:datasetId/checklist/:role?` — First-day checklist (`student`, `parent`, `visitor`, `applicant`).
-- `/c/:datasetId/search` — Search page (placeholder; Fuse.js logic arrives in prompt 4).
+- `/c/:datasetId/search` — Search page (placeholder; Fuse.js logic arrives in Prompt 4).
 - `/c/:datasetId/emergency` — Emergency contacts panel (placeholder).
 - `/c/:datasetId/privacy` — Privacy note placeholder.
+- `/dev/live/:datasetId` — **DEV-only** live Firestore listener check page (`import.meta.env.DEV` only).
 - Datasets with `isDemo: true` display a demo banner on every user route.
 - Datasets with `status: "draft"` are rejected from public `DataService` reads.
 
-### Admin Portal & Roles
+### Admin Portal & Scoped Roles
 
-- `/admin/login` — Dev-only fake role picker when `!import.meta.env.PROD && VITE_DEV_FAKE_AUTH === 'true'`; disabled in production builds.
-- `/admin` — Managed dataset list (filtered by role and `datasetIds`).
-- `/admin/d/:datasetId` — Dataset dashboard with 15 placeholder child routes (`setup`, `import`, `export`, `locations`, `journeys`, `situations`, `ambiguity`, `notices`, `emergency`, `overrides`, `feedback`, `search-log`, `settings`, `qr-sheet`, `publish`), all marked `"Coming in prompt 3"`.
+- `/admin/login` — Firebase Email/Password sign-in + password reset (`sendPasswordResetEmail`), plus dev-only fake role picker when `!import.meta.env.PROD && VITE_DEV_FAKE_AUTH === 'true'`.
+- `/admin` — Scoped dataset picker (collection-group query on `members` where `uid == auth.uid`, or all datasets for Platform Owner) with role badges.
+- `/admin/platform/datasets` — Platform Owner only: create/edit/archive datasets (ID immutable after creation).
+- `/admin/platform/admins` — Platform Owner only: list admins, register by UID, activate/deactivate globally.
+- `/admin/d/:datasetId` — Dataset dashboard (draft counts, pending changes, new feedback count, last publish, warnings) and role-filtered navigation:
+  - Editors+: `locations`, `journeys`, `situations`, `ambiguity`, `notices`, `emergency`, `overrides`, `feedback`, `search-log`, `settings` (draft config), plus 3B placeholders (`setup`, `import`, `export`, `qr-sheet`).
+  - Supervisors+: `members` (manage Editors by UID; Platform Owner can manage Supervisors), `publish` (fresh validation, diff summary, `TODO-VERIFY` guard, atomic publish transaction, `publish_log`, `.zip` live snapshot export).
 
-Roles (`AdminUser.role`):
+Firestore Scoped Role Model (`docs/FIRESTORE_MODEL.md`):
+- `admins/{uid}`: identity record `{ name, email, active, isPlatformOwner, createdAt, createdBy }`.
+- `datasets/{datasetId}/members/{uid}`: `{ uid, role: "editor" | "supervisor", name, email, active, createdAt, createdBy }`. A user can hold different roles across different datasets.
+- `AdminUser` in `src/data/schemas/admin.ts` is preserved for dev fake auth and `tests/guards.test.tsx`.
 
-- `owner`: platform-level; can access all datasets and create new datasets.
-- `supervisor`: scoped to `datasetIds`; can edit and publish those datasets.
-- `editor`: scoped to `datasetIds`; drafts only.
+## Tech Stack & Added Dependencies (Pinned Versions)
 
-## Tech Stack (Installed Versions)
-
-- **Node**: v24.21.0 (Node 20+ required)
-- **React / React DOM**: `18.3.1`
-- **Vite**: `8.4.2` (`@vitejs/plugin-react` `6.3.1`)
-- **TypeScript**: `6.0.3` (strict mode + `noUncheckedIndexedAccess`)
-- **Tailwind CSS**: `4.3.5` (`@tailwindcss/vite` `4.3.5`)
-- **React Router DOM**: `7.18.7` (`createBrowserRouter`)
-- **i18next / react-i18next**: `27.2.11` / `18.0.3`
-- **Zod**: `4.6.7`
-- **Fuse.js**: `7.5.0` (installed only; search implemented in prompt 4)
-- **Vitest / Testing Library**: `5.1.2` / `@testing-library/react` `16.3.3` / `@testing-library/jest-dom` `8.0.0` / `jsdom` `31.0.1`
-- **ESLint / Prettier / tsx**: `10.16.0` / `3.10.2` / `4.23.15`
+- **Node**: v24.x (Node 20+ required); **Java**: JDK 27 (JDK 21+ required for Firestore emulator)
+- **React / React DOM**: `18.3.1` | **Vite**: `8.4.2` | **TypeScript**: `6.0.3` (strict + `noUncheckedIndexedAccess`)
+- **Tailwind CSS**: `4.3.5` | **React Router DOM**: `7.18.7` | **Zod**: `4.6.7`
+- **i18next / react-i18next**: `27.2.11` / `18.0.3` | **Fuse.js**: `7.5.0`
 - **Self-hosted Fonts**: `@fontsource/noto-sans` (`5.3.1`), `@fontsource/noto-sans-kannada` (`5.3.1`), `@fontsource/noto-sans-devanagari` (`5.3.2`), `@fontsource/noto-sans-tamil` (`5.3.1`), `@fontsource/noto-sans-telugu` (`5.3.1`)
+
+Dependencies added in Prompt 3 (pinned exact versions > 14 days old):
+- `firebase` (`13.4.0`) — Modular Auth and Firestore SDK with persistent multi-tab cache and emulator support.
+- `fflate` (`0.7.5`) — Client-side `.zip` generation for live dataset snapshot export.
+- `papaparse` (`5.7.1`) + `@types/papaparse` (`5.5.2`) — RFC 4180 CSV parser/serializer (used in Session 3B).
+- `qrcode` (`1.5.4`) + `@types/qrcode` (`1.5.6`) — Client-side QR rendering (used in Session 3B).
+- `react-hook-form` (`7.92.0`) + `@hookform/resolvers` (`7.0.9`) — Form/schema tooling.
+- Dev-only: `@firebase/rules-unit-testing` (`6.0.0`), `firebase-tools` (`15.37.0`), `firebase-admin` (`14.5.1`) (restricted strictly to `scripts/` and `tests/`).
 
 ## Folder Map
 
 ```text
 .
-├── .env.example                 # VITE_DEFAULT_DATASET, VITE_DEV_FAKE_AUTH
-├── .gitignore
-├── .prettierrc
-├── eslint.config.js
-├── firebase.json                # Minimal SPA rewrite placeholder
-├── firestore.rules              # Deny-all placeholder until prompt 3
-├── index.html
-├── package.json
-├── tsconfig.json
-├── vite.config.ts
-├── PROJECT_CONTEXT.md
-├── README.md
+├── .env.example / .env.emulator # Env templates & emulator defaults (no secrets)
+├── .firebaserc                  # Default project alias (demo-campusguide)
+├── firebase.json                # Hosting SPA rewrite + fixed emulator ports
+├── firestore.rules              # Scoped security rules (owner/supervisor/editor/public)
+├── firestore.indexes.json       # Composite indexes + members collection-group override
+├── docs/
+│   ├── SETUP_FIREBASE.md        # Manual Firebase Console & Spark checklist
+│   ├── FIRESTORE_MODEL.md       # Collection schema, chunking, App Check note
+│   ├── TESTING_P3.md            # Manual offline/fallback/live-update browser tests
+│   └── data/                    # CSV_FORMAT_SPEC.md, TODO_VERIFY.csv, translation reviews
 ├── public/data/
-│   ├── README.md
 │   ├── datasets.json            # Index of bundled datasets
-│   ├── demo/                    # Fictional multilingual demo dataset (6 locations)
-│   └── sample-college/          # Minimal English-only dataset with overlapping GATE-MAIN id
+│   ├── demo/                    # Fictional 5-language demo dataset + csv/
+│   ├── sample-college/          # Minimal English-only dataset
+│   ├── library/                 # Starter reference CSVs (not a dataset)
+│   └── templates/               # Empty CSV templates
 ├── scripts/
-│   └── validate-data.ts         # Schema + cross-reference + language coverage validator
+│   ├── validate-data.ts         # Bundled JSON schema + cross-ref validator
+│   ├── firebaseAdminHelper.ts   # Emulator-first Admin SDK init with --prod guard
+│   ├── seed-firestore.ts        # Seeds drafts + publishes via shared publish engine
+│   ├── bootstrap-owner.ts       # Creates/updates Platform Owner admins/{uid}
+│   ├── create-admin.ts          # Creates emulator Auth user + admins + member docs
+│   └── export-snapshot.ts       # Exports live Firestore bundles to snapshot-out/<id>/
 ├── src/
-│   ├── main.tsx                 # App entry point
-│   ├── app/
-│   │   ├── constants.ts         # APP_NAME, DEFAULT_DATASET_ID
-│   │   ├── auth.tsx             # AuthContext + dev-only preset users
-│   │   ├── guards.ts            # Role, dataset scope, and prod fake-auth lock guards
-│   │   ├── layout.tsx           # UserLayout shell (header, demo banner, emergency bar, footer)
-│   │   ├── providers.tsx        # AppProviders (i18n, auth, data)
-│   │   └── router.tsx           # createBrowserRouter & createAppRoutes
-│   ├── components/              # Shared UI (LanguageSwitcher, DemoBanner, EmergencyBar, NotFoundView)
+│   ├── app/                     # auth.tsx (Firebase + dev fake), guards.ts, router.tsx, layout.tsx, providers.tsx
+│   ├── components/              # Shared UI
 │   ├── data/
-│   │   ├── schemas/             # Zod schemas + L10n helpers (getText, missingLanguages)
-│   │   ├── types.ts             # Re-exported inferred TypeScript types
-│   │   ├── dataService.ts       # Public DataService interface
-│   │   ├── adminService.ts      # AdminService interface signatures (no impl yet)
-│   │   ├── mockAdapter.ts       # Fetch-based bundled JSON adapter + in-memory logs
-│   │   ├── fallbackChain.ts     # Documented live -> cache -> bundled skeleton
-│   │   └── provider.tsx         # DataProvider, useDataset, useLanguage, useDatasetLanguages
+│   │   ├── schemas/             # Zod schemas + additive AdminRecord / DatasetMember / DatasetMeta fields
+│   │   ├── dataService.ts       # Unchanged DataService contract
+│   │   ├── adminService.ts      # AdminService contract
+│   │   ├── firestoreAdapter.ts  # Live listener + fallback + sanitized public writes
+│   │   ├── firestoreAdminService.ts # Draft/member/platform/feedback/search_log CRUD
+│   │   ├── fallbackChain.ts     # Pure live -> cache -> bundled + timeout + chunk merge
+│   │   ├── sanitize.ts          # Phone/email stripping, caps, session throttle
+│   │   ├── mockAdapter.ts       # Bundled JSON adapter (still wired to user portal)
+│   │   └── provider.tsx         # DataProvider hooks
 │   ├── features/
-│   │   ├── user/                # HomePage, LocationPage, ChecklistPage, SearchPage, EmergencyPage, PrivacyPage
-│   │   └── admin/               # AdminLoginPage, AdminLayout, AdminDatasetsPage, AdminDatasetLayout, placeholders
-│   ├── i18n/
-│   │   ├── languages.ts         # Single source of truth for supported languages (en, kn, hi, ta, te)
-│   │   ├── index.ts             # i18next config, storage key cg.lang, html lang + font class sync
-│   │   ├── locales/             # en.json, kn.json, hi.json, ta.json, te.json
-│   │   └── REVIEW_NEEDED.md     # Machine-drafted translation review notice
-│   ├── lib/
-│   │   ├── hours/               # Placeholder for prompt 4
-│   │   ├── search/              # Placeholder for prompt 4
-│   │   ├── voice/               # Placeholder for prompt 4
-│   │   └── qr/                  # Placeholder for prompt 4
-│   └── styles/
-│       └── index.css            # Tailwind v4 @theme tokens & @fontsource imports
-└── tests/                       # Vitest unit and integration tests
+│   │   ├── user/                # Untouched user portal (Prompt 4/5 territory)
+│   │   ├── dev/LiveCheck.tsx    # DEV-only /dev/live/:datasetId monitor
+│   │   └── admin/               # AdminContext, Guards, Platform pages, Members, Editors, Publish, Feedback, SearchLog
+│   └── lib/
+│       ├── firebase/            # client.ts (SDK + persistent cache + emulators), firestoreCodec.ts
+│       ├── publish/             # Pure publish engine (collect, validate, diff, chunk, build, runPublish)
+│       └── csv/timingGrammar.ts # Shared timing parser/formatter/validator (used by editors & 3B CSV)
+└── tests/
+    ├── rules/                   # Firestore security rules emulator tests
+    ├── publish/                 # Publish validation, diff, stamping, chunker unit tests
+    ├── data/                    # fallbackChain, sanitize, firestoreCodec unit tests
+    ├── admin/                   # Admin guards, shared editors, search log, snapshot zip tests
+    └── integration/             # Auth + Firestore emulator live publish propagation test
 ```
 
-## Data Model Summary
+## Additive Interface & Schema Notes
 
-Defined with Zod in `src/data/schemas/`:
-
-- **L10n**: `{ en: string (non-empty), kn?, hi?, ta?, te? }`. `getText(l10n, lang)` falls back to `en`. `missingLanguages(item, requiredLangs)` recursively checks all `L10n` fields in an item.
-- **DatasetConfig**: `id` (slug, 3–30 chars), `name` (L10n), `isDemo`, `status` (`draft | active`), `languages` (always includes `en`), `defaultLanguage`, `timezone` (`Asia/Kolkata`), `supervisor`, `qrBaseUrl`.
-- **Location**: `id` (`^[A-Z0-9]+(-[A-Z0-9]+)*$`), `category`, `name`, `altNames`, `description?`, `whereText`, `tags`, `timings`, `open24x7`, `contacts`, `documents`, `nearbyIds`, `reviewedBy`, `verifiedAt?`, `verifiedBy?`, `updatedAt`, `deleted`.
-- **Timings**: `{ weekly: { mon..sun: [open "HH:MM", close "HH:MM"][] } }` with `open !== close`.
-- **Journey**: `role` (`student | parent | visitor | applicant`), `title`, `steps` (`order`, `locationId`, `note?`).
-- **Situation**: `id`, `phrases`, `tags`, `locationIds`, `isEmergency`.
-- **AmbiguityGroup**: `id`, `terms`, `options` (minimum 2 `{ locationId, difference }`).
-- **Notice**: `id`, `text`, `startAt`, `endAt`, `severity` (`info | warning`), `locationId?`.
-- **EmergencyContact**: `id`, `label`, `phone`, `order`, `icon`.
-- **Override**: `id`, `date` (`YYYY-MM-DD`), `scope` (`"all"` or `locationId`), `type` (`closed | special`), `hours?`, `reason`.
-- **Feedback** & **SearchLogEntry**: typed validation schemas for visitor reports and search logs.
-- **AdminUser**: `{ uid, name, email, role, datasetIds, active }`.
-- **DatasetData**: full dataset bundle + `meta: { source, version, updatedAt }`.
-
-## DataService Contract
-
-All UI components interact with data solely through `DataProvider` (`useDataService`, `useDataset`, `useLanguage`, `useDatasetLanguages`):
-
-- `listDatasets(): Promise<DatasetConfig[]>` — public (`active`) datasets only.
-- `getDataset(datasetId): Promise<DatasetData | null>` — returns `null` for missing or `draft` datasets.
-- `subscribeDataset(datasetId, onData, onError): () => void` — subscription abstraction for live updates in prompt 3.
-- `submitFeedback(datasetId, feedback): Promise<void>` — in-memory mock in prompt 1.
-- `logSearch(datasetId, entry): Promise<void>` — in-memory mock in prompt 1.
+1. **`DatasetMeta` (`src/data/schemas/bundle.ts`)**: Added optional `publishedAt?: string` and `bundleVersions?: Record<string, number>` so `firestoreAdapter` exposes per-type versions and publish timestamps without breaking existing consumers.
+2. **`src/data/schemas/admin.ts`**: Preserved `AdminRoleSchema` and `AdminUserSchema`; additively added `AdminRecordSchema`, `DatasetMemberSchema`, `DatasetMemberRoleSchema`, `RESERVED_DATASET_IDS`, and `isValidNewDatasetId`.
+3. **Firestore nested-array codec (`src/lib/firebase/firestoreCodec.ts`)**: Firestore forbids nested arrays (`TimePair[]` inside `Location.timings.weekly` and `Override.hours`). The codec transparently encodes `[["09:00","13:00"]]` <-> `[{ open: "09:00", close: "13:00" }]` at the Firestore boundary while keeping all Zod schemas, JSON files, and UI types unchanged.
+4. **Schema-wins conflicts**: Kept `DatasetConfig` field names (`isDemo`, `name`, `status: 'draft' | 'active'`, 3–30 char ID regex) and `Journey` keyed by `role` (no `id` field), handling `draft_journeys/{role}` in `firestore.rules` and `publish`.
 
 ## Decisions
 
-1. **Repository root placement**: The workspace `D:\CDS REVA\CampusGUIDE` already contained `.git`, so files were scaffolded directly at the repository root rather than creating a nested `campusguide/` directory.
-2. **Tailwind CSS v4**: Installed `tailwindcss` `4.3.5` with `@tailwindcss/vite` and `@theme` CSS tokens in `src/styles/index.css` instead of a legacy `tailwind.config.js`.
-3. **Demo canteen ambiguity**: Added a 6th demo location (`CANTEEN-SOUTH`) alongside `CANTEEN-MAIN` so the required canteen `AmbiguityGroup` (minimum 2 options) passes strict cross-reference validation against `locations.json`.
-4. **React Router v7 data router**: Used `react-router-dom` `7.18.7` with `createBrowserRouter` in `src/main.tsx` and exported `createAppRoutes()` so Vitest tests can mount the identical route tree via `createMemoryRouter`.
-5. **Active dataset language resolution**: `DataProvider` resolves the active language from `localStorage` (`cg.lang`) -> browser language (if enabled in the active dataset) -> dataset `defaultLanguage`, without overwriting `cg.lang` when a user temporarily visits an English-only dataset like `sample-college`.
-6. **Testable `validate:data`**: `scripts/validate-data.ts` exports `validateDataDirectory(dataRoot)` so Vitest can test fixture directories directly without spawning a subprocess.
+1–6. *(From Prompt 1 — unchanged)*
+7. **Dataset folder layout**: Bundled datasets remain at `public/data/<datasetId>/` (matching Prompt 1) rather than `public/data/datasets/<id>/`; `public/data/library/` is ignored by `datasets.json`.
+8. **Shared timing grammar placement**: Implemented `src/lib/csv/timingGrammar.ts` so editors (3A) and CSV import/export (3B) share one timing parser/validator without modifying `src/lib/hours/` (reserved for Prompt 4).
+9. **Supervisor `admins/{uid}` creation guard**: Supervisors creating a new Editor record pass `createdForDataset: datasetId` on `admins/{uid}` creation so `firestore.rules` can verify caller Supervisor status in a single rule evaluation without needing Cloud Functions.
