@@ -11,41 +11,6 @@ import type { AdminRecord, AdminUser, DatasetMember, DatasetMemberRole } from '.
 import { hasFirebaseConfig } from '../lib/firebase/env';
 import { assertDevFakeAuthAllowed, isDevFakeAuthEnabled } from './guards';
 
-export const DEV_PRESET_USERS: readonly AdminUser[] = [
-  {
-    uid: 'dev-owner',
-    name: 'Platform Owner (Dev)',
-    email: 'owner@campusguide.local',
-    role: 'owner',
-    datasetIds: [],
-    active: true,
-  },
-  {
-    uid: 'dev-supervisor-demo',
-    name: 'Demo Supervisor (Dev)',
-    email: 'supervisor-demo@campusguide.local',
-    role: 'supervisor',
-    datasetIds: ['demo'],
-    active: true,
-  },
-  {
-    uid: 'dev-editor-demo',
-    name: 'Demo Editor (Dev)',
-    email: 'editor-demo@campusguide.local',
-    role: 'editor',
-    datasetIds: ['demo'],
-    active: true,
-  },
-  {
-    uid: 'dev-editor-sample',
-    name: 'Sample College Editor (Dev)',
-    email: 'editor-sample@campusguide.local',
-    role: 'editor',
-    datasetIds: ['sample-college'],
-    active: true,
-  },
-];
-
 export type ScopedAdminRole = 'owner' | DatasetMemberRole;
 
 export interface AuthContextValue {

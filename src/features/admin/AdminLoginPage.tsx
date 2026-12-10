@@ -1,11 +1,49 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { Link, Navigate, useNavigate } from 'react-router-dom';
-import { DEV_PRESET_USERS, useAuth } from '../../app/auth';
+import { useAuth } from '../../app/auth';
 import { APP_NAME, DEFAULT_DATASET_ID } from '../../app/constants';
 import { ArtefactDefs, BrassBook } from '../../components/artefacts';
 import { Button } from '../../components/Button';
 import { PaperCard } from '../../components/PaperCard';
 import { TicketDivider } from '../../components/TicketDivider';
+import type { AdminUser } from '../../data/types';
+
+const DEV_PRESET_USERS: readonly AdminUser[] = import.meta.env.DEV
+  ? [
+      {
+        uid: 'dev-owner',
+        name: 'Platform Owner (Dev)',
+        email: 'owner@campusguide.local',
+        role: 'owner',
+        datasetIds: [],
+        active: true,
+      },
+      {
+        uid: 'dev-supervisor-demo',
+        name: 'Demo Supervisor (Dev)',
+        email: 'supervisor-demo@campusguide.local',
+        role: 'supervisor',
+        datasetIds: ['demo'],
+        active: true,
+      },
+      {
+        uid: 'dev-editor-demo',
+        name: 'Demo Editor (Dev)',
+        email: 'editor-demo@campusguide.local',
+        role: 'editor',
+        datasetIds: ['demo'],
+        active: true,
+      },
+      {
+        uid: 'dev-editor-sample',
+        name: 'Sample College Editor (Dev)',
+        email: 'editor-sample@campusguide.local',
+        role: 'editor',
+        datasetIds: ['sample-college'],
+        active: true,
+      },
+    ]
+  : [];
 
 export function AdminLoginPage() {
   const {
