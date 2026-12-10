@@ -1,4 +1,5 @@
 import { Link, Outlet, useLocation, useParams } from 'react-router-dom';
+import { AppErrorBoundary } from '../../components/AppErrorBoundary';
 import { PaperCard } from '../../components/PaperCard';
 import { roleMeetsMinimum, useAdminContext } from './AdminContext';
 import { RequireDatasetRole } from './AdminGuards';
@@ -83,7 +84,9 @@ export function AdminDatasetLayout() {
           </aside>
 
           <PaperCard className="print:border-none print:bg-white print:p-0 print:shadow-none">
-            <Outlet />
+            <AppErrorBoundary variant="route" datasetId={datasetId} resetKey={pathname}>
+              <Outlet />
+            </AppErrorBoundary>
           </PaperCard>
         </div>
       </div>

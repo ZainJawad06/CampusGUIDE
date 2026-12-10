@@ -151,7 +151,7 @@ export function createSearchIndex(dataset: DatasetData): CampusSearchIndex {
 
     const names = collectL10nValues(loc.name);
     const altNames = collectTermMapValues(loc.altNames);
-    const tags = loc.tags.map((t) => normalizeQuery(t)).filter(Boolean);
+    const tags = (loc.tags ?? []).map((t) => normalizeQuery(t)).filter(Boolean);
     const descriptions = collectL10nValues(loc.description);
     const whereTexts = collectL10nValues(loc.whereText);
 
@@ -174,7 +174,7 @@ export function createSearchIndex(dataset: DatasetData): CampusSearchIndex {
     .map((group) => ({
       group,
       normalizedTerms: collectTermMapValues(group.terms),
-      activeOptions: group.options.filter((opt) => locationMap.has(opt.locationId)),
+      activeOptions: (group.options ?? []).filter((opt) => locationMap.has(opt.locationId)),
     }))
     .filter((entry) => entry.activeOptions.length > 0);
 
@@ -182,9 +182,9 @@ export function createSearchIndex(dataset: DatasetData): CampusSearchIndex {
     .map((situation) => ({
       situation,
       phrases: collectTermMapValues(situation.phrases),
-      tags: situation.tags.map((t) => normalizeQuery(t)).filter(Boolean),
+      tags: (situation.tags ?? []).map((t) => normalizeQuery(t)).filter(Boolean),
     }))
-    .filter((entry) => entry.situation.locationIds.some((id) => locationMap.has(id)));
+    .filter((entry) => (entry.situation.locationIds ?? []).some((id) => locationMap.has(id)));
 
   const situationFuse = new Fuse(situationEntries, {
     includeScore: true,

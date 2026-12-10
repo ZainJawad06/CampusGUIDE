@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Navigate, Outlet, useLocation, useOutletContext, useParams } from 'react-router-dom';
+import { AppErrorBoundary } from '../components/AppErrorBoundary';
 import { DemoBanner } from '../components/DemoBanner';
 import { NotFoundView } from '../components/NotFoundView';
 import { PwaUpdateToast } from '../components/PwaUpdateToast';
@@ -94,7 +95,9 @@ export function UserLayout() {
       {data.config.isDemo && <DemoBanner />}
 
       <main id="main-content">
-        <Outlet context={data} />
+        <AppErrorBoundary variant="route" datasetId={data.config.id} resetKey={pathname}>
+          <Outlet context={data} />
+        </AppErrorBoundary>
       </main>
 
       <PwaUpdateToast />
