@@ -897,3 +897,73 @@
     transform: none !important;
   }
 }
+
+/* =====================================================================
+ * Paper & Ink Admin Portal Scope
+ * Maps Tailwind theme tokens inside .pi-admin-root to Paper & Ink palette
+ * so every admin editor, table, card, and modal shares the same visual DNA.
+ * ===================================================================== */
+.pi-admin-shell {
+  min-height: 100dvh;
+  background-color: var(--navy-900);
+  background-image:
+    radial-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 0),
+    linear-gradient(180deg, var(--navy-900) 0%, var(--navy-800) 100%);
+  background-size: 18px 18px, 100% 100%;
+  color: var(--ink);
+}
+
+.pi-admin-root {
+  --color-surface: var(--paper);
+  --color-surface-muted: var(--paper-soft);
+  --color-text: var(--ink);
+  --color-text-muted: var(--ink-muted);
+  --color-border: var(--paper-edge);
+  --color-primary: var(--terracotta);
+  --color-primary-hover: var(--terracotta-hover);
+  --color-danger: var(--terracotta-ink);
+  --color-warning: var(--ochre-ink);
+  --color-success: var(--olive-ink);
+
+  font-family: var(--font-mono);
+  color: var(--ink);
+}
+
+.pi-admin-root h1,
+.pi-admin-root h2,
+.pi-admin-root h3 {
+  font-family: var(--font-serif);
+  letter-spacing: -0.015em;
+}
+
+.pi-admin-root input:not([type='checkbox']):not([type='radio']),
+.pi-admin-root select,
+.pi-admin-root textarea {
+  background-color: var(--paper-soft);
+  border-color: var(--paper-edge);
+  color: var(--ink);
+}
+
+.pi-admin-root input:focus-visible,
+.pi-admin-root select:focus-visible,
+.pi-admin-root textarea:focus-visible,
+.pi-admin-root button:focus-visible,
+.pi-admin-root a:focus-visible {
+  outline: 2px solid var(--navy-700);
+  outline-offset: 2px;
+}
+
+.pi-admin-header a:focus-visible,
+.pi-admin-header button:focus-visible {
+  outline: 2px solid var(--cream-text);
+  outline-offset: 2px;
+}
+
+@media print {
+  .pi-admin-shell,
+  .pi-admin-root {
+    background: #ffffff !important;
+    background-image: none !important;
+    color: #000000 !important;
+  }
+}

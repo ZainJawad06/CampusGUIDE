@@ -1,4 +1,4 @@
-import { useMemo, useState, type FormEvent } from 'react';
+import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import { useParams, useSearchParams } from 'react-router-dom';
 import { createFirestoreAdminService } from '../../../data/firestoreAdminService';
 import {
@@ -25,6 +25,7 @@ import { ListField } from './components/ListField';
 import { findLocationReferences, type LocationReferenceHit } from './components/referenceCheck';
 import { TermMapField } from './components/TermMapField';
 import { TimingsEditor } from './components/TimingsEditor';
+import { countMissingL10nFields } from './components/translationAudit';
 import { useDraftCollection } from './useDraftCollection';
 
 const PAGE_SIZE = 15;
@@ -69,12 +70,30 @@ export function LocationsEditorPage() {
   const [page, setPage] = useState(0);
 
   const [editing, setEditing] = useState<Location | null>(null);
+  const [baselineSnapshot, setBaselineSnapshot] = useState<string>('');
   const [isCreating, setIsCreating] = useState(false);
   const [loadedUpdatedAt, setLoadedUpdatedAt] = useState<string | undefined>(undefined);
   const [saving, setSaving] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
   const [conflictMsg, setConflictMsg] = useState<string | null>(null);
   const [statusMsg, setStatusMsg] = useState<string | null>(null);
+
+  const isDirty = Boolean(editing && JSON.stringify(editing) !== baselineSnapshot);
+
+  useEffect(() => {
+    if (!isDirty) return;
+    const onBeforeUnload = (e: BeforeUnloadEvent) => {
+      e.preventDefault();
+      e.returnValue = '';
+    };
+    window.addEventListener('beforeunload', onBeforeUnload);
+    return () => window.removeEventListener('beforeunload', onBeforeUnload);
+  }, [isDirty]);
+
+  const confirmDiscardUnsaved = (): boolean => {
+    if (!isDirty) return true;
+    return window.confirm('You have unsaved draft changes. Discard them and continue?');
+  };
 
   const [deleteCandidate, setDeleteCandidate] = useState<{
     loc: Location;
@@ -120,7 +139,10 @@ export function LocationsEditorPage() {
   const paged = filtered.slice(page * PAGE_SIZE, (page + 1) * PAGE_SIZE);
 
   const startCreate = () => {
-    setEditing(makeEmptyLocation());
+    if (!confirmDiscardUnsaved()) return;
+    const empty = makeEmptyLocation();
+    setEditing(empty);
+    setBaselineSnapshot(JSON.stringify(empty));
     setIsCreating(true);
     setLoadedUpdatedAt(undefined);
     setFormError(null);
@@ -129,7 +151,10 @@ export function LocationsEditorPage() {
   };
 
   const startEdit = (loc: Location, updatedAt?: string) => {
-    setEditing(structuredClone(loc));
+    if (!confirmDiscardUnsaved()) return;
+    const clone = structuredClone(loc);
+    setEditing(clone);
+    setBaselineSnapshot(JSON.stringify(clone));
     setIsCreating(false);
     setLoadedUpdatedAt(updatedAt ?? loc.updatedAt);
     setFormError(null);
@@ -178,6 +203,7 @@ export function LocationsEditorPage() {
       setLoadedUpdatedAt(savedUpdatedAt);
       setIsCreating(false);
       setEditing(parsed.data);
+      setBaselineSnapshot(JSON.stringify(parsed.data));
       setStatusMsg(`Saved draft "${parsed.data.id}". Remember: a Supervisor must Publish for visitors to see changes.`);
       await refresh();
     } catch (err) {
@@ -400,29 +426,53 @@ export function LocationsEditorPage() {
               {paged.map((w) => {
                 const loc = w.data as unknown as Location;
                 const active = editing?.id === loc.id && !isCreating;
+                const locAudit = countMissingL10nFields(
+                  [
+                    loc.name,
+                    loc.whereText,
+                    ...(loc.description ? [loc.description] : []),
+                    ...loc.contacts.map((c) => c.label),
+                    ...loc.documents.map((d) => d.label),
+                  ],
+                  languages,
+                );
                 return (
                   <li
                     key={w.docId}
-                    className={`rounded border p-2.5 text-xs ${
-                      active ? 'border-primary bg-blue-50/40' : 'border-border bg-surface'
+                    className={`rounded-[10px] border p-2.5 text-xs ${
+                      active
+                        ? 'border-[var(--terracotta)] bg-[var(--paper-soft)]'
+                        : 'border-[var(--paper-edge)] bg-[var(--paper)]'
                     }`}
                   >
                     <div className="flex items-start justify-between gap-2">
                       <button
                         type="button"
                         onClick={() => startEdit(loc, w.updatedAt)}
-                        className="text-left"
+                        className="cursor-pointer border-none bg-transparent p-0 text-left"
                       >
-                        <div className="font-semibold text-text">
+                        <div className="font-bold text-[var(--ink)]">
                           {loc.name.en}
                           {w.deleted && (
-                            <span className="ml-1.5 rounded bg-red-100 px-1.5 py-0.5 text-[10px] text-danger">
+                            <span className="ml-1.5 rounded bg-[var(--terracotta)]/15 px-1.5 py-0.5 text-[10px] text-[var(--terracotta-ink)]">
                               deleted
                             </span>
                           )}
                         </div>
-                        <div className="text-text-muted">
+                        <div className="text-[var(--ink-muted)]">
                           <code>{loc.id}</code> · {loc.category}
+                        </div>
+                        <div className="mt-1 flex flex-wrap gap-1">
+                          {locAudit.totalMissingFields > 0 && (
+                            <span className="rounded bg-[var(--ochre)]/15 px-1.5 py-0.5 text-[10px] font-bold text-[var(--ochre-ink)]">
+                              {locAudit.totalMissingFields} translation missing
+                            </span>
+                          )}
+                          {loc.verifiedAt ? (
+                            <span className="rounded bg-[var(--olive)]/15 px-1.5 py-0.5 text-[10px] text-[var(--olive-ink)]">
+                              Verified {loc.verifiedAt.slice(0, 10)}
+                            </span>
+                          ) : null}
                         </div>
                       </button>
 
@@ -495,6 +545,46 @@ export function LocationsEditorPage() {
             </div>
           ) : (
             <form onSubmit={handleSubmit} className="space-y-4">
+              {(() => {
+                const editAudit = countMissingL10nFields(
+                  [
+                    editing.name,
+                    editing.whereText,
+                    ...(editing.description ? [editing.description] : []),
+                    ...editing.contacts.map((c) => c.label),
+                    ...editing.documents.map((d) => d.label),
+                  ],
+                  languages,
+                );
+                return (
+                  <div className="flex flex-wrap items-center justify-between gap-2 rounded-[10px] border border-[var(--paper-edge)] bg-[var(--paper-soft)] p-3 text-xs">
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <span className="font-bold text-[var(--ink)]">Translation status:</span>
+                      {languages.map((lang) => {
+                        const miss = editAudit.byLang[lang];
+                        return (
+                          <span
+                            key={lang}
+                            className={`rounded px-2 py-0.5 font-bold uppercase ${
+                              miss > 0
+                                ? 'bg-[var(--ochre)]/20 text-[var(--ochre-ink)]'
+                                : 'bg-[var(--olive)]/15 text-[var(--olive-ink)]'
+                            }`}
+                          >
+                            {lang}: {miss > 0 ? `${miss} missing` : 'ok'}
+                          </span>
+                        );
+                      })}
+                    </div>
+                    <div className="text-[11px] text-[var(--ink-muted)]">
+                      {editing.verifiedAt
+                        ? `Last verified: ${editing.verifiedAt.slice(0, 10)}${editing.verifiedBy ? ` by ${editing.verifiedBy}` : ''}`
+                        : 'Not yet verified (stamped on Publish)'}
+                      {isDirty ? ' · Unsaved changes' : ''}
+                    </div>
+                  </div>
+                );
+              })()}
               {conflictMsg && (
                 <ConcurrencyBanner
                   message={conflictMsg}
@@ -654,7 +744,9 @@ export function LocationsEditorPage() {
                 </button>
                 <button
                   type="button"
-                  onClick={() => setEditing(null)}
+                  onClick={() => {
+                    if (confirmDiscardUnsaved()) setEditing(null);
+                  }}
                   className="min-h-[44px] rounded border border-border px-4 py-2 text-sm"
                 >
                   Close

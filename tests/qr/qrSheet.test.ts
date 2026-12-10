@@ -6,6 +6,7 @@ import {
   clampQrSizeCm,
   generateQrDataUrl,
   generateQrSvg,
+  isLocalOrDevQrDomain,
   isPlaceholderQrDomain,
   pickDefaultLocalLanguage,
 } from '../../src/lib/qr/qrSheet';
@@ -29,6 +30,10 @@ describe('QR Sheet URL builder, validation & generator (3B-6)', () => {
     expect(isPlaceholderQrDomain('')).toBe(true);
     expect(isPlaceholderQrDomain('not-a-url')).toBe(true);
     expect(isPlaceholderQrDomain('https://campusguide-demo-be450.web.app')).toBe(false);
+
+    expect(isLocalOrDevQrDomain('http://localhost:5173')).toBe(true);
+    expect(isLocalOrDevQrDomain('http://127.0.0.1:5000')).toBe(true);
+    expect(isLocalOrDevQrDomain('https://campusguide-demo-be450.web.app')).toBe(false);
   });
 
   it('clamps QR poster size strictly between 4 cm and 6 cm', () => {

@@ -1,25 +1,35 @@
-import { Link, Outlet, useParams } from 'react-router-dom';
+import { Link, Outlet, useLocation, useParams } from 'react-router-dom';
+import { PaperCard } from '../../components/PaperCard';
 import { roleMeetsMinimum, useAdminContext } from './AdminContext';
 import { RequireDatasetRole } from './AdminGuards';
 import { ADMIN_CHILD_SECTIONS } from './adminRoutesMeta';
 
 export function AdminDatasetLayout() {
   const { datasetId = '' } = useParams<{ datasetId: string }>();
+  const { pathname } = useLocation();
   const { getDatasetRole } = useAdminContext();
   const role = getDatasetRole(datasetId);
+  const isSupervisor = roleMeetsMinimum(role, 'supervisor');
+
+  const basePath = `/admin/d/${datasetId}`;
 
   return (
     <RequireDatasetRole min="editor">
-      <div className="space-y-6">
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-3 print:hidden">
+      <div className="space-y-5">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/15 pb-3 print:hidden">
           <div>
-            <Link to="/admin" className="text-xs font-medium text-primary hover:underline">
+            <Link
+              to="/admin"
+              className="pi-mono inline-flex min-h-[32px] items-center text-[12px] font-bold text-[var(--terracotta-on-navy)] hover:underline"
+            >
               ← All Datasets
             </Link>
-            <div className="flex items-center gap-2">
-              <h2 className="text-lg font-bold text-text">Dataset: {datasetId}</h2>
+            <div className="flex flex-wrap items-center gap-2.5">
+              <h2 className="pi-serif text-[26px] leading-tight text-[var(--cream-text)]">
+                Dataset: {datasetId}
+              </h2>
               {role && (
-                <span className="rounded bg-blue-50 px-2 py-0.5 text-xs font-semibold text-primary">
+                <span className="pi-mono rounded-full border border-[var(--paper-edge)]/40 bg-[var(--paper)] px-2.5 py-0.5 text-[11px] font-bold uppercase text-[var(--navy-700)]">
                   Role: {role}
                 </span>
               )}
@@ -27,30 +37,54 @@ export function AdminDatasetLayout() {
           </div>
         </div>
 
-        <div className="grid gap-6 md:grid-cols-[220px_1fr] print:block">
-          <nav aria-label="Dataset admin sections" className="flex flex-col gap-1 print:hidden">
-            <Link
-              to={`/admin/d/${datasetId}`}
-              className="inline-flex min-h-[44px] items-center rounded-md px-3 py-2 text-sm font-medium hover:bg-surface"
-            >
-              Dashboard
-            </Link>
-            {ADMIN_CHILD_SECTIONS.filter((sec) =>
-              roleMeetsMinimum(role, sec.minRole ?? 'editor'),
-            ).map((sec) => (
-              <Link
-                key={sec.slug}
-                to={`/admin/d/${datasetId}/${sec.slug}`}
-                className="inline-flex min-h-[44px] items-center rounded-md px-3 py-2 text-sm text-text-muted hover:bg-surface hover:text-text"
-              >
-                {sec.title}
-              </Link>
-            ))}
-          </nav>
+        <div className="grid gap-6 md:grid-cols-[230px_1fr] print:block">
+          <aside className="print:hidden">
+            <PaperCard className="p-3">
+              <nav aria-label="Dataset admin sections" className="flex flex-col gap-1">
+                <Link
+                  to={basePath}
+                  className={`inline-flex min-h-[40px] items-center rounded-[9px] px-3 py-1.5 pi-mono text-[13px] no-underline transition-colors ${
+                    pathname === basePath
+                      ? 'bg-[var(--navy-700)] font-bold text-[var(--paper-soft)]'
+                      : 'text-[var(--ink)] hover:bg-[var(--paper-soft)]'
+                  }`}
+                >
+                  Dashboard
+                </Link>
+                {ADMIN_CHILD_SECTIONS.filter((sec) =>
+                  roleMeetsMinimum(role, sec.minRole ?? 'editor'),
+                ).map((sec) => {
+                  const target = `${basePath}/${sec.slug}`;
+                  const active = pathname === target;
+                  return (
+                    <Link
+                      key={sec.slug}
+                      to={target}
+                      className={`inline-flex min-h-[40px] items-center rounded-[9px] px-3 py-1.5 pi-mono text-[13px] no-underline transition-colors ${
+                        active
+                          ? 'bg-[var(--navy-700)] font-bold text-[var(--paper-soft)]'
+                          : 'text-[var(--ink-muted)] hover:bg-[var(--paper-soft)] hover:text-[var(--ink)]'
+                      }`}
+                    >
+                      {sec.title}
+                    </Link>
+                  );
+                })}
+              </nav>
 
-          <div className="rounded-lg border border-border bg-surface p-6 print:border-none print:p-0">
+              {!isSupervisor && (
+                <div className="mt-3 rounded-[10px] border border-[var(--paper-edge)] bg-[var(--paper-soft)] p-2.5 pi-mono text-[11px] leading-snug text-[var(--ink-muted)]">
+                  <strong className="block text-[var(--ink)]">Editor Access</strong>
+                  Publish and Members are locked to Supervisors. Your edits save as drafts for
+                  Supervisor review.
+                </div>
+              )}
+            </PaperCard>
+          </aside>
+
+          <PaperCard className="print:border-none print:bg-white print:p-0 print:shadow-none">
             <Outlet />
-          </div>
+          </PaperCard>
         </div>
       </div>
     </RequireDatasetRole>

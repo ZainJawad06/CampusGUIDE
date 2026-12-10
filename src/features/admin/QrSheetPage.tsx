@@ -8,6 +8,7 @@ import {
   buildQrLocationUrl,
   clampQrSizeCm,
   generateQrDataUrl,
+  isLocalOrDevQrDomain,
   isPlaceholderQrDomain,
   pickDefaultLocalLanguage,
 } from '../../lib/qr/qrSheet';
@@ -90,6 +91,7 @@ export function QrSheetPage() {
 
   const qrBaseUrl = liveConfig?.qrBaseUrl ?? '';
   const placeholderBlocked = isPlaceholderQrDomain(qrBaseUrl);
+  const localOrDevWarn = !placeholderBlocked && isLocalOrDevQrDomain(qrBaseUrl);
   const clampedCm = clampQrSizeCm(qrSizeCm);
 
   useEffect(() => {
@@ -181,6 +183,20 @@ export function QrSheetPage() {
               Settings &rarr; qrBaseUrl
             </Link>{' '}
             and Publish before printing QR posters.
+          </div>
+        )}
+
+        {localOrDevWarn && (
+          <div
+            role="alert"
+            className="rounded border-2 border-[var(--ochre)] bg-[var(--paper-soft)] p-3 text-sm font-semibold text-[var(--ochre-ink)]"
+          >
+            Warning: <code>qrBaseUrl</code> points to a localhost or non-HTTPS dev domain (
+            <code>{qrBaseUrl}</code>). Set the final production domain in{' '}
+            <Link to={`/admin/d/${datasetId}/settings`} className="underline">
+              Settings &rarr; qrBaseUrl
+            </Link>{' '}
+            before printing physical stickers.
           </div>
         )}
 
