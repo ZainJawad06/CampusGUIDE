@@ -69,8 +69,7 @@ export function PortalShell({
     {
       id: 'more',
       label: ut('portal.nav.more'),
-      // Uses existing /privacy route until Prompt 5 registers /more alias (both render More screen)
-      to: `${basePath}/privacy`,
+      to: `${basePath}/more`,
       icon: <BrassTag size={38} />,
       active: activeTab === 'more',
     },

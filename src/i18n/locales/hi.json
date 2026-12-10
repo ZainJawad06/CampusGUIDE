@@ -1,39 +1,21 @@
 {
   "app": {
-    "name": "CampusGuide",
     "demoBanner": "डेमो डेटा — यहाँ दी गई जानकारी काल्पनिक है और केवल पूर्वावलोकन के लिए है।",
     "skipToContent": "मुख्य सामग्री पर जाएं",
     "loading": "कैंपस जानकारी लोड हो रही है...",
-    "dataUpdated": "डेटा अपडेट: {{date}}",
-    "dataSource": "स्रोत: {{source}}",
     "privacyNote": "गोपनीयता सूचना",
-    "privacyPlaceholder": "गोपनीयता सूचना का विवरण अगले चरण में जोड़ा जाएगा।",
-    "languageLabel": "भाषा",
-    "switchLanguage": "भाषा बदलें"
+    "languageLabel": "भाषा"
   },
   "nav": {
-    "home": "होम",
     "search": "खोजें",
-    "checklist": "चेकलिस्ट",
-    "emergency": "आपातकाल",
     "admin": "एडमिन"
   },
   "home": {
-    "title": "कैंपस स्थान",
-    "subtitle": "दिशा, समय और संपर्क विवरण देखने के लिए एक स्थान चुनें।",
-    "noLocations": "इस डेटासेट में कोई स्थान उपलब्ध नहीं है।",
-    "viewDetails": "विवरण देखें"
+    "noLocations": "इस डेटासेट में कोई स्थान उपलब्ध नहीं है।"
   },
   "location": {
     "categoryLabel": "श्रेणी",
-    "whereLabel": "कहाँ स्थित है",
-    "descriptionLabel": "विवरण",
     "timingsLabel": "समय",
-    "open24x7": "24×7 खुला",
-    "timingsPlaceholder": "लाइव खुला/बंद स्थिति प्रॉम्प्ट 4 में आएगी।",
-    "contactsLabel": "संपर्क",
-    "documentsLabel": "साथ लाने वाले दस्तावेज़",
-    "nearbyLabel": "आस-पास के स्थान",
     "backToHome": "सभी स्थानों पर वापस जाएं",
     "categories": {
       "academic": "शैक्षणिक",
@@ -49,9 +31,6 @@
     }
   },
   "checklist": {
-    "title": "पहले दिन की चेकलिस्ट",
-    "subtitle": "अपनी कैंपस यात्रा की तैयारी के लिए अपनी भूमिका चुनें।",
-    "placeholder": "इंटरैक्टिव चेकलिस्ट और चरण प्रॉम्प्ट 4 में आएंगे।",
     "roles": {
       "student": "छात्र",
       "parent": "अभिभावक",
@@ -60,27 +39,171 @@
     }
   },
   "search": {
-    "title": "कैंपस खोजें",
-    "subtitle": "भवन, कार्यालय और सामान्य कैंपस सेवाएं खोजें।",
-    "placeholder": "खोज और वॉयस इनपुट प्रॉम्प्ट 4 में आएगा।",
-    "inputPlaceholder": "स्थान या सेवाएं खोजें..."
+    "title": "कैंपस खोजें"
   },
   "emergency": {
     "title": "आपातकालीन संपर्क",
-    "subtitle": "तत्काल कैंपस सहायता और सुरक्षा नंबर।",
     "buttonLabel": "आपातकाल",
-    "placeholder": "पूर्ण आपातकालीन पैनल प्रॉम्प्ट 4 में आएगा।",
     "call": "कॉल करें"
   },
   "errors": {
     "datasetNotFoundTitle": "कैंपस डेटासेट नहीं मिला",
     "datasetNotFoundBody": "\"{{datasetId}}\" के लिए कोई प्रकाशित कैंपस गाइड नहीं मिला।",
-    "datasetDraftBody": "यह कैंपस गाइड अभी ड्राफ्ट स्थिति में है और सार्वजनिक रूप से उपलब्ध नहीं है।",
     "locationNotFoundTitle": "स्थान नहीं मिला",
     "locationNotFoundBody": "इस कैंपस गाइड में \"{{locationId}}\" स्थान नहीं मिला।",
     "genericTitle": "कुछ गलत हो गया",
     "genericBody": "अभी कैंपस जानकारी लोड नहीं हो सकी। कृपया पुनः प्रयास करें।",
-    "goHome": "कैंपस होम पर जाएं",
     "goDefault": "डिफ़ॉल्ट कैंपस पर जाएं"
+  },
+  "portal": {
+    "chooseLanguage": "अपनी भाषा चुनें",
+    "chooseLanguageSub": "आप कभी भी और से भाषा बदल सकते हैं।",
+    "homeHeadline": "आपको कहाँ जाना है?",
+    "searchPlaceholder": "जो चाहिए लिखें, जैसे आईडी खो गई",
+    "searchSubmit": "खोजें",
+    "todayOnCampus": "आज कैंपस में",
+    "openCount": "{{count}} खुले हैं",
+    "allChip": "सभी",
+    "seeAllPlaces": "सभी स्थान देखें",
+    "yourFirstDay": "आपका पहला दिन",
+    "seeAll": "सभी देखें",
+    "chooseYourRole": "अपनी भूमिका चुनें",
+    "offlineCopy": "ऑफ़लाइन प्रति",
+    "dataUpdatedShort": "अपडेट {{date}}",
+    "back": "पीछे",
+    "close": "बंद करें",
+    "retry": "फिर से कोशिश करें",
+    "nav": {
+      "home": "होम",
+      "checklist": "चेकलिस्ट",
+      "search": "खोजें",
+      "more": "और",
+      "aria": "मुख्य नेविगेशन"
+    },
+    "roles": {
+      "studentSub": "पहले दिन के चरण",
+      "parentSub": "कैंपस यात्रा",
+      "visitorSub": "प्रवेश व डेस्क",
+      "applicantSub": "काउंसलिंग"
+    },
+    "status": {
+      "open": "खुला है",
+      "open24x7": "24×7 खुला है",
+      "openUntil": "खुला · {{time}} तक",
+      "closingSoon": "{{time}} पर बंद",
+      "closingSoonMin": "{{mins}} मि में बंद",
+      "closed": "बंद है",
+      "closedNextToday": "{{time}} पर खुलेगा",
+      "closedNextTomorrow": "कल {{time}} पर खुलेगा",
+      "closedNextWeekday": "{{day}} {{time}} पर खुलेगा",
+      "overrideClosed": "आज बंद है",
+      "noTimings": "समय उपलब्ध नहीं"
+    },
+    "weekdays": {
+      "mon": "सोम",
+      "tue": "मंगल",
+      "wed": "बुध",
+      "thu": "गुरु",
+      "fri": "शुक्र",
+      "sat": "शनि",
+      "sun": "रवि"
+    },
+    "search": {
+      "headline": "हम कैसे मदद करें?",
+      "urgentTitle": "तुरंत मदद चाहिए?",
+      "situationTitle": "आपकी स्थिति के अनुसार स्थान",
+      "resultsTitle": "मिलते-जुलते स्थान",
+      "didYouMean": "क्या आपका मतलब यह था?",
+      "didYouMeanSub": "अपनी जरूरत के अनुसार सही स्थान चुनें।",
+      "noResultTitle": "यह जानकारी अभी नहीं मिली",
+      "noResultBody": "इन सामान्य खोजों को आज़माएं या कैंपस टीम को छूटी जानकारी बताएं।",
+      "reportMissing": "छूटी जानकारी रिपोर्ट करें",
+      "suggestionsLabel": "सामान्य खोजें",
+      "suggestions": [
+        "शुल्क काउंटर",
+        "पुस्तकालय",
+        "कैंटीन",
+        "आईडी कार्ड",
+        "हॉस्टल"
+      ],
+      "idlePrompt": "स्थान का नाम, भवन या अपनी जरूरत लिखें।",
+      "errorTitle": "अभी खोज नहीं हो सकी",
+      "errorBody": "कृपया थोड़ी देर बाद फिर प्रयास करें।"
+    },
+    "voice": {
+      "start": "वॉइस खोज शुरू करें",
+      "stop": "सुनना बंद करें",
+      "listening": "सुन रहे हैं...",
+      "disclaimer": "वॉइस खोज हर ब्राउज़र या भाषा में काम नहीं कर सकती।",
+      "errPermission": "माइक्रोफ़ोन की अनुमति नहीं मिली।",
+      "errNoSpeech": "आवाज़ सुनाई नहीं दी। फिर से बोलें।",
+      "errNetwork": "वॉइस पहचान के लिए इंटरनेट चाहिए।",
+      "errGeneric": "वॉइस इनपुट रुक गया। आप टाइप करके खोज सकते हैं।"
+    },
+    "checklist": {
+      "headline": "आपका पहला दिन",
+      "progress": "{{total}} में से {{done}} पूरे",
+      "openDetails": "विवरण खोलें",
+      "reset": "चेकलिस्ट रीसेट करें",
+      "resetConfirm": "इस भूमिका की चेकलिस्ट रीसेट हो गई।",
+      "empty": "इस भूमिका के लिए अभी कोई चरण प्रकाशित नहीं हैं।",
+      "markDone": "चरण {{num}} पूरा करें",
+      "markUndone": "चरण {{num}} अपूर्ण करें",
+      "expandStep": "दस्तावेज़ और विवरण दिखाएं",
+      "collapseStep": "दस्तावेज़ और विवरण छिपाएं"
+    },
+    "carry": {
+      "title": "साथ क्या ले जाएं",
+      "empty": "किसी विशेष दस्तावेज़ की आवश्यकता नहीं।",
+      "packedLabel": "{{item}} पैक किया गया"
+    },
+    "location": {
+      "verifiedOn": "सत्यापित {{date}} · {{by}}",
+      "verifiedFallback": "सत्यापित {{date}}",
+      "reviewedBy": "समीक्षा: {{dept}}",
+      "contacts": "संपर्क",
+      "call": "कॉल करें",
+      "about": "इस स्थान के बारे में",
+      "nearby": "आस-पास",
+      "reportProblem": "इस कार्ड की समस्या रिपोर्ट करें",
+      "notFoundSuggestions": "कैंपस में किसी अन्य स्थान को खोजें।"
+    },
+    "emergency": {
+      "headline": "अभी मदद चाहिए?",
+      "worksOffline": "ऑफ़लाइन काम करता है · सीधे कॉल करने के लिए टैप करें",
+      "empty": "इस कैंपस के लिए आपातकालीन नंबर अभी उपलब्ध नहीं हैं।",
+      "callNow": "{{phone}} पर कॉल करें"
+    },
+    "more": {
+      "headline": "और",
+      "language": "भाषा",
+      "changeLanguage": "बदलें",
+      "reportProblem": "समस्या रिपोर्ट करें",
+      "reportSub": "गलत भवन, समय या अनुवाद",
+      "supervisor": "ऐप पर्यवेक्षक",
+      "privacyTitle": "गोपनीयता नोट",
+      "privacyBody": "कोई खाता या ट्रैकिंग नहीं। आपकी प्रतिक्रिया गुमनाम है और बिना परिणाम वाली खोजें बिना किसी व्यक्तिगत पहचान के सहेजी जाती हैं।",
+      "version": "ऐप संस्करण"
+    },
+    "feedback": {
+      "title": "समस्या रिपोर्ट करें",
+      "subtitle": "कैंपस टीम को गुमनाम रूप से भेजा जाता है।",
+      "typeLabel": "क्या सुधारना है?",
+      "types": {
+        "wrong_building": "गलत भवन",
+        "wrong_route": "गलत रास्ता",
+        "wrong_timing": "गलत समय",
+        "wrong_translation": "गलत अनुवाद",
+        "other": "अन्य / छूटी जानकारी"
+      },
+      "messageLabel": "विवरण (फ़ोन या ईमेल न लिखें)",
+      "messagePlaceholder": "बताएं क्या अपडेट करना है...",
+      "submit": "रिपोर्ट भेजें",
+      "cancel": "रद्द करें",
+      "thanksTitle": "धन्यवाद",
+      "thanksBody": "आपकी रिपोर्ट समीक्षा के लिए सहेज ली गई है।",
+      "done": "पूर्ण",
+      "emptyError": "भेजने से पहले कृपया संक्षिप्त विवरण लिखें।"
+    }
   }
 }

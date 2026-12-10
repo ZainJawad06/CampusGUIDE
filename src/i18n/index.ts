@@ -72,6 +72,29 @@ export function resolveInitialLanguage(
   return 'en';
 }
 
+const loadedFontLangs = new Set<LanguageCode>();
+
+export function ensureLanguageFontsLoaded(lang: LanguageCode): void {
+  if (typeof document === 'undefined' || loadedFontLangs.has(lang)) return;
+  loadedFontLangs.add(lang);
+  switch (lang) {
+    case 'kn':
+      void import('../styles/fonts-kn.css');
+      break;
+    case 'hi':
+      void import('../styles/fonts-hi.css');
+      break;
+    case 'ta':
+      void import('../styles/fonts-ta.css');
+      break;
+    case 'te':
+      void import('../styles/fonts-te.css');
+      break;
+    default:
+      break;
+  }
+}
+
 export function applyDocumentLanguage(lang: LanguageCode): void {
   if (typeof document === 'undefined') return;
   const html = document.documentElement;
@@ -82,6 +105,7 @@ export function applyDocumentLanguage(lang: LanguageCode): void {
   );
   html.classList.remove(...allFontClasses);
   html.classList.add(getLanguageMeta(lang).fontFamilyClass);
+  ensureLanguageFontsLoaded(lang);
 }
 
 export function initI18n(): typeof i18n {

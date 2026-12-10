@@ -1,39 +1,21 @@
 {
   "app": {
-    "name": "CampusGuide",
     "demoBanner": "Demo data — information shown here is fictional and for preview only.",
     "skipToContent": "Skip to main content",
     "loading": "Loading campus data...",
-    "dataUpdated": "Data updated: {{date}}",
-    "dataSource": "Source: {{source}}",
     "privacyNote": "Privacy note",
-    "privacyPlaceholder": "Privacy note details will be added in a later milestone.",
-    "languageLabel": "Language",
-    "switchLanguage": "Switch language"
+    "languageLabel": "Language"
   },
   "nav": {
-    "home": "Home",
     "search": "Search",
-    "checklist": "Checklist",
-    "emergency": "Emergency",
     "admin": "Admin"
   },
   "home": {
-    "title": "Campus Locations",
-    "subtitle": "Select a place to view directions, timings, and contact details.",
-    "noLocations": "No locations available in this dataset.",
-    "viewDetails": "View details"
+    "noLocations": "No locations available in this dataset."
   },
   "location": {
     "categoryLabel": "Category",
-    "whereLabel": "Where to find it",
-    "descriptionLabel": "About",
     "timingsLabel": "Timings",
-    "open24x7": "Open 24×7",
-    "timingsPlaceholder": "Live open/closed status coming in prompt 4.",
-    "contactsLabel": "Contacts",
-    "documentsLabel": "Documents to carry",
-    "nearbyLabel": "Nearby places",
     "backToHome": "Back to all places",
     "categories": {
       "academic": "Academic",
@@ -49,9 +31,6 @@
     }
   },
   "checklist": {
-    "title": "First-Day Checklist",
-    "subtitle": "Select your role to prepare for your campus visit.",
-    "placeholder": "Interactive checklist and journey steps coming in prompt 4.",
     "roles": {
       "student": "Student",
       "parent": "Parent",
@@ -60,27 +39,171 @@
     }
   },
   "search": {
-    "title": "Search Campus",
-    "subtitle": "Find buildings, offices, and common campus needs.",
-    "placeholder": "Search and voice input coming in prompt 4.",
-    "inputPlaceholder": "Search locations or services..."
+    "title": "Search Campus"
   },
   "emergency": {
     "title": "Emergency Contacts",
-    "subtitle": "Immediate campus help and safety numbers.",
     "buttonLabel": "Emergency",
-    "placeholder": "Full emergency panel coming in prompt 4.",
     "call": "Call"
   },
   "errors": {
     "datasetNotFoundTitle": "Campus dataset not found",
     "datasetNotFoundBody": "We could not find a published campus guide for \"{{datasetId}}\".",
-    "datasetDraftBody": "This campus guide is currently in draft mode and is not publicly available.",
     "locationNotFoundTitle": "Location not found",
     "locationNotFoundBody": "We could not find location \"{{locationId}}\" in this campus guide.",
     "genericTitle": "Something went wrong",
     "genericBody": "Unable to load campus information right now. Please try again.",
-    "goHome": "Go to campus home",
     "goDefault": "Go to default campus"
+  },
+  "portal": {
+    "chooseLanguage": "choose your language",
+    "chooseLanguageSub": "You can switch anytime from More.",
+    "homeHeadline": "where do you need to go?",
+    "searchPlaceholder": "type what you need, e.g. lost my id",
+    "searchSubmit": "Search",
+    "todayOnCampus": "Today, on campus",
+    "openCount": "{{count}} open",
+    "allChip": "all",
+    "seeAllPlaces": "see all places",
+    "yourFirstDay": "your first day",
+    "seeAll": "see all",
+    "chooseYourRole": "choose your role",
+    "offlineCopy": "Offline copy",
+    "dataUpdatedShort": "Updated {{date}}",
+    "back": "Back",
+    "close": "Close",
+    "retry": "Try again",
+    "nav": {
+      "home": "Home",
+      "checklist": "Checklist",
+      "search": "Search",
+      "more": "More",
+      "aria": "Main navigation"
+    },
+    "roles": {
+      "studentSub": "Day-one steps",
+      "parentSub": "Campus visit",
+      "visitorSub": "Entry & desk",
+      "applicantSub": "Counselling"
+    },
+    "status": {
+      "open": "Open",
+      "open24x7": "Open 24×7",
+      "openUntil": "Open · until {{time}}",
+      "closingSoon": "Closes {{time}}",
+      "closingSoonMin": "Closes in {{mins}}m",
+      "closed": "Closed",
+      "closedNextToday": "Opens {{time}}",
+      "closedNextTomorrow": "Opens tomorrow {{time}}",
+      "closedNextWeekday": "Opens {{day}} {{time}}",
+      "overrideClosed": "Closed today",
+      "noTimings": "Timings not available"
+    },
+    "weekdays": {
+      "mon": "Mon",
+      "tue": "Tue",
+      "wed": "Wed",
+      "thu": "Thu",
+      "fri": "Fri",
+      "sat": "Sat",
+      "sun": "Sun"
+    },
+    "search": {
+      "headline": "what can we help with?",
+      "urgentTitle": "Need urgent help?",
+      "situationTitle": "Recommended for your situation",
+      "resultsTitle": "Matching places",
+      "didYouMean": "did you mean...?",
+      "didYouMeanSub": "Pick the place that matches what you need.",
+      "noResultTitle": "we couldn't find that yet",
+      "noResultBody": "Try one of these common campus searches, or let the campus team know what is missing.",
+      "reportMissing": "Report missing info",
+      "suggestionsLabel": "Common searches",
+      "suggestions": [
+        "fee counter",
+        "library",
+        "canteen",
+        "lost my id",
+        "hostel"
+      ],
+      "idlePrompt": "Search by place name, building, or describe what you need.",
+      "errorTitle": "Couldn't search right now",
+      "errorBody": "Something interrupted the search. Please try again."
+    },
+    "voice": {
+      "start": "Start voice search",
+      "stop": "Stop listening",
+      "listening": "Listening...",
+      "disclaimer": "Voice search may not work in every browser or language.",
+      "errPermission": "Microphone permission was denied.",
+      "errNoSpeech": "We didn't catch any speech. Try speaking again.",
+      "errNetwork": "Voice recognition needs a connection right now.",
+      "errGeneric": "Voice input stopped. You can type your search instead."
+    },
+    "checklist": {
+      "headline": "your first day",
+      "progress": "{{done}} of {{total}} done",
+      "openDetails": "Open details",
+      "reset": "Reset checklist",
+      "resetConfirm": "Checklist cleared for this role.",
+      "empty": "No checklist steps are published for this role yet.",
+      "markDone": "Mark step {{num}} complete",
+      "markUndone": "Mark step {{num}} incomplete",
+      "expandStep": "Show documents and details",
+      "collapseStep": "Hide documents and details"
+    },
+    "carry": {
+      "title": "what to carry",
+      "empty": "No special documents required.",
+      "packedLabel": "Mark {{item}} packed"
+    },
+    "location": {
+      "verifiedOn": "Verified on {{date}} · by {{by}}",
+      "verifiedFallback": "Verified on {{date}}",
+      "reviewedBy": "Reviewed by {{dept}}",
+      "contacts": "Contacts",
+      "call": "Call",
+      "about": "About this place",
+      "nearby": "Nearby",
+      "reportProblem": "Report a problem with this card",
+      "notFoundSuggestions": "Try searching for another place on campus."
+    },
+    "emergency": {
+      "headline": "need help right now?",
+      "worksOffline": "Works offline · tap any number to call directly",
+      "empty": "Emergency numbers are not available for this campus yet.",
+      "callNow": "Call {{phone}}"
+    },
+    "more": {
+      "headline": "more",
+      "language": "Language",
+      "changeLanguage": "Change",
+      "reportProblem": "Report a problem",
+      "reportSub": "Wrong building, timings, or translation",
+      "supervisor": "App supervisor",
+      "privacyTitle": "Privacy note",
+      "privacyBody": "No accounts and no tracking. Feedback you send is anonymous, and searches with no results are logged without phone numbers, emails, or personal identifiers so the campus team can fill missing info.",
+      "version": "App version"
+    },
+    "feedback": {
+      "title": "Report a problem",
+      "subtitle": "Sent anonymously to the campus team.",
+      "typeLabel": "What needs fixing?",
+      "types": {
+        "wrong_building": "Wrong building",
+        "wrong_route": "Wrong route or directions",
+        "wrong_timing": "Wrong timing",
+        "wrong_translation": "Wrong translation",
+        "other": "Other / missing info"
+      },
+      "messageLabel": "Details (no phone or email needed)",
+      "messagePlaceholder": "Describe what should be updated...",
+      "submit": "Send report",
+      "cancel": "Cancel",
+      "thanksTitle": "Thank you",
+      "thanksBody": "Your report has been saved for the campus team to review.",
+      "done": "Done",
+      "emptyError": "Please write a short note before sending."
+    }
   }
 }

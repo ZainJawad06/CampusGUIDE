@@ -30,10 +30,11 @@ import { ChecklistPage } from '../features/user/ChecklistPage';
 import { EmergencyPage } from '../features/user/EmergencyPage';
 import { HomePage } from '../features/user/HomePage';
 import { LocationPage } from '../features/user/LocationPage';
+import More from '../features/user/More';
 import { PrivacyPage } from '../features/user/PrivacyPage';
 import { SearchPage } from '../features/user/SearchPage';
 import { DEFAULT_DATASET_ID } from './constants';
-import { UserLayout } from './layout';
+import { DefaultDatasetRedirect, UserLayout } from './layout';
 
 export function createAppRoutes(): RouteObject[] {
   return [
@@ -41,6 +42,12 @@ export function createAppRoutes(): RouteObject[] {
       path: '/',
       element: <Navigate to={`/c/${DEFAULT_DATASET_ID}`} replace />,
     },
+    { path: '/l/:locationId', element: <DefaultDatasetRedirect suffix="/l" /> },
+    { path: '/checklist/:role?', element: <DefaultDatasetRedirect suffix="/checklist" /> },
+    { path: '/search', element: <DefaultDatasetRedirect suffix="/search" /> },
+    { path: '/emergency', element: <DefaultDatasetRedirect suffix="/emergency" /> },
+    { path: '/more', element: <DefaultDatasetRedirect suffix="/more" /> },
+    { path: '/privacy', element: <DefaultDatasetRedirect suffix="/privacy" /> },
     {
       path: '/c/:datasetId',
       element: <UserLayout />,
@@ -50,6 +57,7 @@ export function createAppRoutes(): RouteObject[] {
         { path: 'checklist/:role?', element: <ChecklistPage /> },
         { path: 'search', element: <SearchPage /> },
         { path: 'emergency', element: <EmergencyPage /> },
+        { path: 'more', element: <More /> },
         { path: 'privacy', element: <PrivacyPage /> },
       ],
     },
