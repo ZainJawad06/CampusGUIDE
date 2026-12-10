@@ -23,15 +23,8 @@ import { PortalShell } from './PortalShell';
 import { cacheEmergencyContacts } from './services/emergencyCache';
 
 /**
- * C5. Location card (/c/:datasetId/l/:locationId) — the QR landing page (Feature 6).
- * Ordered strictly per spec:
- *   1. Status stamp + Verified postmark + Reviewed-by trust marker
- *   2. Active location notices
- *   3. What to carry (near the top, before long description)
- *   4. Contacts with large tap-to-call buttons
- *   5. Description (17px serif)
- *   6. Nearby artefact tiles horizontal scroll
- *   7. "Report a problem with this card" opening FeedbackSheet
+ * Location card (/c/:datasetId/l/:locationId) — responsive 2-column detail workspace
+ * on laptop/desktop (status & about left; carry checklist & contacts right) + nearby grid below.
  */
 export function LocationCard() {
   const { locationId = '' } = useParams<{ locationId: string }>();
@@ -47,6 +40,7 @@ export function LocationCard() {
   const nowMs = nowDate.getTime();
 
   const datasetId = dataset.config.id;
+  const campusName = getText(dataset.config.name, language);
   const basePath = `/c/${datasetId}`;
   const normalizedId = locationId.toUpperCase();
   const { packedKeys, togglePacked } = useLocationPackedTicks(datasetId);
@@ -85,7 +79,7 @@ export function LocationCard() {
   if (showChooser) {
     return (
       <LanguageChooser
-        campusName={getText(dataset.config.name, language)}
+        campusName={campusName}
         onSelectComplete={() => setShowChooser(false)}
       />
     );
@@ -110,9 +104,18 @@ export function LocationCard() {
   const reviewedDept = location.reviewedBy?.[language];
   const fullStatusCaption = formatStatusLabel(status, ut, language, 'caption');
   const compactStatusLabel = formatStatusLabel(status, ut, language, 'compact');
+  const verifiedContacts = location.contacts.filter((c) =>
+    isVerifiedDisplayPhone(c.phone, dataset.config.isDemo),
+  );
 
   return (
-    <PortalShell datasetId={datasetId} activeTab="none" backdrop="gradient">
+    <PortalShell
+      datasetId={datasetId}
+      activeTab="none"
+      backdrop="gradient"
+      campusName={campusName}
+      onChangeLanguage={() => setShowChooser(true)}
+    >
       <PageHeader
         backTo={basePath}
         backLabel={ut('location.backToHome')}
@@ -122,133 +125,135 @@ export function LocationCard() {
         lang={language}
       />
 
-      <article aria-labelledby="location-name" className="space-y-4">
-        {/* 1. Status stamp + Verified postmark + Reviewed-by trust marker */}
-        <PaperCard as="section" ariaLabel={ut('location.timingsLabel')}>
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <StatusStamp state={status.state} label={compactStatusLabel} lang={language} />
-            <p lang={language} className="pi-mono text-[13px] font-bold text-[var(--ink)]">
-              {fullStatusCaption}
-            </p>
-          </div>
+      <article aria-labelledby="location-name" className="space-y-5">
+        <div className="grid grid-cols-1 gap-5 lg:grid-cols-12 lg:items-start">
+          {/* Left Column (7 cols): Live status, Notices, About */}
+          <div className="space-y-5 lg:col-span-7">
+            <PaperCard as="section" ariaLabel={ut('location.timingsLabel')}>
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <StatusStamp state={status.state} label={compactStatusLabel} lang={language} />
+                <p lang={language} className="pi-tabular text-[13.5px] font-bold text-[var(--ink)]">
+                  {fullStatusCaption}
+                </p>
+              </div>
 
-          {status.reason ? (
-            <p
-              lang={language}
-              className="mt-2.5 rounded-md bg-[var(--paper-soft)] px-3 py-2 pi-mono text-[12px] text-[var(--terracotta-ink)]"
-            >
-              {getText(status.reason, language)}
-            </p>
-          ) : null}
+              {status.reason ? (
+                <p
+                  lang={language}
+                  className="mt-3 rounded-xl bg-[var(--paper-soft)] px-3.5 py-2 text-[12.5px] font-medium text-[var(--terracotta-ink)]"
+                >
+                  {getText(status.reason, language)}
+                </p>
+              ) : null}
 
-          <div className="mt-3.5 flex flex-wrap items-center justify-between gap-2 border-t border-[var(--paper-edge)] pt-3">
-            <div className="pi-postmark">
-              <span aria-hidden="true" className="pi-postmark__ring">
-                ✓
-              </span>
-              <span lang={language} className="pi-en-upper">
-                {verifiedBy
-                  ? ut('portal.location.verifiedOn', { date: verifiedDate, by: verifiedBy })
-                  : ut('portal.location.verifiedFallback', { date: verifiedDate })}
-              </span>
-            </div>
+              <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-[var(--paper-edge)] pt-3">
+                <div className="pi-postmark">
+                  <span aria-hidden="true" className="pi-postmark__ring">
+                    ✓
+                  </span>
+                  <span lang={language}>
+                    {verifiedBy
+                      ? ut('portal.location.verifiedOn', { date: verifiedDate, by: verifiedBy })
+                      : ut('portal.location.verifiedFallback', { date: verifiedDate })}
+                  </span>
+                </div>
 
-            {reviewedDept ? (
-              <span
-                lang={language}
-                className="pi-tag text-[var(--olive-ink)] border-[var(--olive)]/40"
-              >
-                {ut('portal.location.reviewedBy', { dept: reviewedDept })}
-              </span>
-            ) : null}
-          </div>
-        </PaperCard>
-
-        {/* 2. Active notices for this location */}
-        {activeLocationNotices.length > 0 ? (
-          <div className="space-y-2.5">
-            {activeLocationNotices.map((notice) => (
-              <NoticeBanner
-                key={notice.id}
-                text={getText(notice.text, language)}
-                severity={notice.severity}
-                lang={language}
-              />
-            ))}
-          </div>
-        ) : null}
-
-        {/* 3. What to carry (near top, before long description) */}
-        {location.documents.length > 0 ? (
-          <CarryCard
-            documents={location.documents}
-            interactive
-            itemKeyPrefix={location.id}
-            packedKeys={packedKeys}
-            onTogglePacked={togglePacked}
-          />
-        ) : null}
-
-        {/* 4. Contacts with large tap-to-call buttons */}
-        {(() => {
-          const verifiedContacts = location.contacts.filter((c) =>
-            isVerifiedDisplayPhone(c.phone, dataset.config.isDemo),
-          );
-          if (verifiedContacts.length === 0) return null;
-          return (
-            <PaperCard as="section" ariaLabel={ut('portal.location.contacts')}>
-              <h2 lang={language} className="pi-card-title pb-3">
-                {ut('portal.location.contacts')}
-              </h2>
-              <div className="space-y-2.5">
-                {verifiedContacts.map((contact, idx) => (
-                  <div
-                    key={`${contact.phone}-${idx}`}
-                    className="flex flex-wrap items-center justify-between gap-3 border-t border-[var(--paper-edge)] pt-3 first:border-t-0 first:pt-0"
-                  >
-                    <div className="min-w-0 flex-1">
-                      <p
-                        lang={language}
-                        className="pi-serif text-[18px] leading-snug text-[var(--ink)] break-words"
-                      >
-                        {getText(contact.label, language)}
-                      </p>
-                      <p className="pi-mono text-[13px] text-[var(--ink-muted)]">{contact.phone}</p>
-                    </div>
-                    <Button
-                      href={`tel:${contact.phone.replace(/\s+/g, '')}`}
-                      variant="danger"
-                      aria-label={`${ut('portal.location.call')} ${getText(contact.label, language)}`}
-                    >
-                      {ut('portal.location.call')}
-                    </Button>
-                  </div>
-                ))}
+                {reviewedDept ? (
+                  <span lang={language} className="pi-tag font-semibold text-[var(--olive-ink)]">
+                    {ut('portal.location.reviewedBy', { dept: reviewedDept })}
+                  </span>
+                ) : null}
               </div>
             </PaperCard>
-          );
-        })()}
 
-        {/* 5. Description (serif body, 17px, comfortable line-height) */}
-        {location.description ? (
-          <PaperCard as="section" ariaLabel={ut('portal.location.about')}>
-            <h2 lang={language} className="pi-card-title pb-2">
-              {ut('portal.location.about')}
-            </h2>
-            <p
-              lang={language}
-              className="pi-serif text-[17px] leading-[1.65] text-[var(--ink)] break-words"
-            >
-              {getText(location.description, language)}
-            </p>
-          </PaperCard>
-        ) : null}
+            {activeLocationNotices.length > 0 ? (
+              <div className="space-y-2.5">
+                {activeLocationNotices.map((notice) => (
+                  <NoticeBanner
+                    key={notice.id}
+                    text={getText(notice.text, language)}
+                    severity={notice.severity}
+                    lang={language}
+                  />
+                ))}
+              </div>
+            ) : null}
 
-        {/* 6. Nearby row: horizontal scroll of small Artefact Tiles */}
+            {location.description ? (
+              <PaperCard as="section" ariaLabel={ut('portal.location.about')}>
+                <h2 lang={language} className="pi-card-title pb-2">
+                  {ut('portal.location.about')}
+                </h2>
+                <p
+                  lang={language}
+                  className="text-[15.5px] leading-[1.7] text-[var(--ink)] break-words"
+                >
+                  {getText(location.description, language)}
+                </p>
+              </PaperCard>
+            ) : null}
+          </div>
+
+          {/* Right Column (5 cols): What to Carry, Contacts, Report Problem */}
+          <div className="space-y-5 lg:col-span-5">
+            {location.documents.length > 0 ? (
+              <CarryCard
+                documents={location.documents}
+                interactive
+                itemKeyPrefix={location.id}
+                packedKeys={packedKeys}
+                onTogglePacked={togglePacked}
+              />
+            ) : null}
+
+            {verifiedContacts.length > 0 ? (
+              <PaperCard as="section" ariaLabel={ut('portal.location.contacts')}>
+                <h2 lang={language} className="pi-card-title pb-3">
+                  {ut('portal.location.contacts')}
+                </h2>
+                <div className="space-y-3">
+                  {verifiedContacts.map((contact, idx) => (
+                    <div
+                      key={`${contact.phone}-${idx}`}
+                      className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[var(--paper-edge)] bg-[var(--paper-card)] p-3"
+                    >
+                      <div className="min-w-0 flex-1">
+                        <p
+                          lang={language}
+                          className="text-[15px] font-semibold leading-snug text-[var(--ink)] break-words"
+                        >
+                          {getText(contact.label, language)}
+                        </p>
+                        <p className="pi-tabular text-[13px] text-[var(--ink-muted)]">
+                          {contact.phone}
+                        </p>
+                      </div>
+                      <Button
+                        href={`tel:${contact.phone.replace(/\s+/g, '')}`}
+                        variant="danger"
+                        aria-label={`${ut('portal.location.call')} ${getText(contact.label, language)}`}
+                      >
+                        {ut('portal.location.call')}
+                      </Button>
+                    </div>
+                  ))}
+                </div>
+              </PaperCard>
+            ) : null}
+
+            <PaperCard className="pi-card--warm text-center">
+              <Button variant="secondary" fullWidth onClick={() => setFeedbackOpen(true)}>
+                {ut('portal.location.reportProblem')}
+              </Button>
+            </PaperCard>
+          </div>
+        </div>
+
+        {/* Nearby Places Grid / Scroll */}
         {nearbyLocations.length > 0 ? (
-          <section aria-label={ut('portal.location.nearby')} className="pt-2 space-y-2.5">
+          <PaperCard as="section" ariaLabel={ut('portal.location.nearby')} className="space-y-3">
             <SectionLabel label={ut('portal.location.nearby')} lang={language} />
-            <div className="pi-hscroll pt-1">
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
               {nearbyLocations.map((near, idx) => {
                 const nearStatus = getOpenStatus(near, dataset.overrides, nowDate);
                 return (
@@ -258,7 +263,7 @@ export function LocationCard() {
                     tiltIndex={idx}
                     lang={language}
                     artefact={
-                      <ArtefactIllustration kind={getArtefactKindForLocation(near)} size={88} />
+                      <ArtefactIllustration kind={getArtefactKindForLocation(near)} size={72} />
                     }
                     caption={formatStatusLabel(nearStatus, ut, language, 'compact')}
                     title={getText(near.name, language)}
@@ -266,20 +271,8 @@ export function LocationCard() {
                 );
               })}
             </div>
-          </section>
+          </PaperCard>
         ) : null}
-
-        {/* 7. Report a problem with this card */}
-        <div className="pt-2 text-center">
-          <button
-            type="button"
-            onClick={() => setFeedbackOpen(true)}
-            lang={language}
-            className="pi-mono inline-flex min-h-[44px] cursor-pointer items-center border-none bg-transparent px-3 text-[13px] font-bold text-[var(--navy-700)] underline underline-offset-4"
-          >
-            {ut('portal.location.reportProblem')}
-          </button>
-        </div>
       </article>
 
       <FeedbackSheet

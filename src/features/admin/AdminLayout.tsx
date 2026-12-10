@@ -26,18 +26,21 @@ export function AdminLayout() {
     <RequireAuth>
       <div className="pi-admin-shell flex min-h-screen flex-col print:bg-white">
         <ArtefactDefs />
-        <header className="pi-admin-header border-b border-white/10 bg-[var(--navy-900)]/95 print:hidden">
+        <header className="pi-admin-header border-b border-[var(--espresso)]/15 bg-[var(--navy-900)] print:hidden">
           <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3">
             <div className="flex flex-wrap items-center gap-4">
-              <Link to="/admin" className="pi-wordmark text-[24px] no-underline hover:opacity-90">
-                {APP_NAME}{' '}
-                <span className="pi-mono ml-1 rounded bg-[var(--terracotta)] px-1.5 py-0.5 text-[11px] font-bold uppercase tracking-wider text-[var(--cream-text)] align-middle">
+              <Link
+                to="/admin"
+                className="inline-flex items-center gap-2 text-[20px] font-bold tracking-tight text-[var(--cream-text)] no-underline hover:opacity-90"
+              >
+                {APP_NAME}
+                <span className="rounded-md bg-[var(--terracotta)] px-2 py-0.5 text-[11px] font-bold uppercase tracking-wider text-[var(--cream-text)]">
                   Admin
                 </span>
               </Link>
               <Link
                 to={`/c/${datasetId || DEFAULT_DATASET_ID}`}
-                className="pi-mono inline-flex min-h-[36px] items-center text-[13px] text-[var(--cream-muted)] hover:text-[var(--cream-text)] hover:underline"
+                className="inline-flex min-h-[36px] items-center text-[13px] font-medium text-[var(--cream-muted)] hover:text-[var(--cream-text)] hover:underline"
               >
                 Public Portal
               </Link>

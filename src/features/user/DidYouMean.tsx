@@ -16,7 +16,7 @@ export interface DidYouMeanProps {
 }
 
 /**
- * C3 / Feature 4. "did you mean...?" disambiguation view with perforated ticket-style option cards.
+ * Disambiguation view with clean responsive option cards.
  */
 export function DidYouMean({ datasetId, options, locationMap, overrides, now }: DidYouMeanProps) {
   const { ut, language } = useUserT();
@@ -25,15 +25,15 @@ export function DidYouMean({ datasetId, options, locationMap, overrides, now }: 
   return (
     <section aria-labelledby="did-you-mean-heading" className="space-y-4">
       <div className="space-y-1">
-        <h2 id="did-you-mean-heading" lang={language} className="pi-headline pi-en-lower">
+        <h2 id="did-you-mean-heading" lang={language} className="pi-headline text-[24px]">
           {ut('portal.search.didYouMean')}
         </h2>
-        <p lang={language} className="pi-mono text-[13px] text-[var(--cream-muted)]">
+        <p lang={language} className="text-[13.5px] text-[var(--ink-muted)]">
           {ut('portal.search.didYouMeanSub')}
         </p>
       </div>
 
-      <div className="space-y-3">
+      <div className="grid grid-cols-1 gap-3.5 md:grid-cols-2">
         {options.map((opt) => {
           const loc = locationMap.get(opt.locationId);
           if (!loc) return null;
@@ -44,18 +44,21 @@ export function DidYouMean({ datasetId, options, locationMap, overrides, now }: 
             <Link
               key={opt.locationId}
               to={`/c/${datasetId}/l/${loc.id}`}
-              className="block no-underline focus-visible:rounded-[14px]"
+              className="block no-underline focus-visible:rounded-[20px]"
             >
-              <PaperCard notched className="transition-transform active:scale-[0.985]">
+              <PaperCard
+                notched
+                className="h-full transition-all hover:border-[var(--espresso)] active:scale-[0.985]"
+              >
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0 flex-1">
                     <h3
                       lang={language}
-                      className="pi-serif text-[22px] leading-snug text-[var(--ink)] break-words"
+                      className="text-[18px] font-bold leading-snug text-[var(--ink)] break-words"
                     >
                       {getText(loc.name, language)}
                     </h3>
-                    <p lang={language} className="pi-row-meta pi-en-upper mt-0.5 break-words">
+                    <p lang={language} className="pi-row-meta mt-0.5 break-words">
                       {getText(loc.whereText, language)}
                     </p>
                   </div>
@@ -68,7 +71,7 @@ export function DidYouMean({ datasetId, options, locationMap, overrides, now }: 
 
                 <p
                   lang={language}
-                  className="pi-mono text-[14px] leading-relaxed text-[var(--ink)] break-words"
+                  className="pt-1 text-[13.5px] leading-relaxed text-[var(--ink)] break-words"
                 >
                   {getText(opt.difference, language)}
                 </p>

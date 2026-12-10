@@ -9,6 +9,7 @@ export {
 export { BirdStamp } from './BirdStamp';
 export { BrassBook } from './BrassBook';
 export { BrassTag } from './BrassTag';
+export { CampusBriefIllustration } from './CampusBriefIllustration';
 export { CategoryThumb, type CategoryThumbProps } from './CategoryThumb';
 export { Envelope } from './Envelope';
 export { GinkgoLeaf } from './GinkgoLeaf';

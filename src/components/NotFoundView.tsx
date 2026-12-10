@@ -18,20 +18,22 @@ export function NotFoundView({ title, message, homeTo, homeLabel }: NotFoundView
   return (
     <div className="pi-portal-root">
       <ArtefactDefs />
-      <div className="pi-column pi-navy-solid justify-center px-4 py-10">
+      <div className="pi-column pi-navy-solid items-center justify-center px-4 py-10">
         <section
           aria-labelledby="not-found-title"
-          className="pi-card pi-paper-grain pi-paper-surface relative z-[2] mx-auto w-full text-center"
+          className="pi-card pi-paper-grain relative z-[2] mx-auto w-full max-w-[460px] text-center"
         >
-          <div className="relative z-[2] flex flex-col items-center gap-3 py-3">
+          <div className="relative z-[2] flex flex-col items-center gap-3 py-4">
             <Envelope size={88} />
             <h1
               id="not-found-title"
-              className="pi-serif text-[26px] leading-tight text-[var(--ink)]"
+              className="pi-headline text-[24px] leading-tight text-[var(--ink)]"
             >
               {title}
             </h1>
-            <p className="pi-mono text-[13px] leading-relaxed text-[var(--ink-muted)]">{message}</p>
+            <p className="pi-mono text-[13.5px] leading-relaxed text-[var(--ink-muted)]">
+              {message}
+            </p>
             <div className="pt-3 w-full">
               <Link to={target} className="pi-btn pi-btn--primary w-full">
                 {label}

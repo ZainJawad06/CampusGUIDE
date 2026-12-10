@@ -6,6 +6,7 @@ import {
   ArtefactIllustration,
   BrassArrow,
   BrassMic,
+  CampusBriefIllustration,
   CategoryThumb,
   Envelope,
   GinkgoLeaf,
@@ -16,6 +17,7 @@ import {
   TearCalendar,
 } from '../../components/artefacts';
 import { ArtefactTile } from '../../components/ArtefactTile';
+import { Button } from '../../components/Button';
 import { Chip } from '../../components/Chip';
 import { ListRow } from '../../components/ListRow';
 import { NoticeBanner } from '../../components/NoticeBanner';
@@ -27,6 +29,8 @@ import { TicketDivider } from '../../components/TicketDivider';
 import { getText } from '../../data/schemas';
 import type { Location, LocationCategory, UserRole } from '../../data/types';
 import { getIndiaDateParts, getOpenStatus, useCampusNow } from '../../lib/hours';
+import { CampusCalendarCard } from './components/CampusCalendarCard';
+import { CampusPulseCard } from './components/CampusPulseCard';
 import {
   getSavedRole,
   saveRole,
@@ -56,10 +60,8 @@ const ROLE_ARTEFACT_CONFIG: readonly {
 ];
 
 /**
- * C2. CampusGuide Home screen — mirrors the reference screen section by section:
- * Header row -> Terracotta date line -> Serif headline -> Search strip ->
- * Notice banners -> "Today, on campus" notched Paper Card -> "YOUR FIRST DAY" on taupe gradient ->
- * Subtle metadata footer -> Floating Emergency Seal + Torn-paper Bottom Nav.
+ * CampusGuide Home screen — responsive Bento workspace on laptop/desktop (>= 1024px)
+ * and smooth single-column touch layout on mobile (< 768px).
  */
 export function Home() {
   const dataset = useActiveDataset();
@@ -90,6 +92,7 @@ export function Home() {
   }, []);
 
   const datasetId = dataset.config.id;
+  const campusName = getText(dataset.config.name, language);
   const basePath = `/c/${datasetId}`;
   const savedRole = getSavedRole(datasetId);
   const { tickedIds } = useChecklistTicks(datasetId, savedRole);
@@ -188,13 +191,25 @@ export function Home() {
     [locationsWithStatus, selectedCategory],
   );
 
-  // Next 3 unticked checklist steps if a role is chosen
+  // Active role checklist summary & next 4 unticked steps
+  const activeJourney = useMemo(() => {
+    if (!savedRole) return null;
+    return dataset.journeys.find((j) => j.role === savedRole) ?? null;
+  }, [savedRole, dataset.journeys]);
+
+  const checklistStats = useMemo(() => {
+    if (!activeJourney) return { done: undefined, total: undefined };
+    const total = activeJourney.steps.length;
+    const done = activeJourney.steps.filter((s) =>
+      tickedIds.includes(`${s.order}:${s.locationId}`),
+    ).length;
+    return { done, total };
+  }, [activeJourney, tickedIds]);
+
   const nextChecklistSteps = useMemo(() => {
-    if (!savedRole) return [];
-    const journey = dataset.journeys.find((j) => j.role === savedRole);
-    if (!journey) return [];
+    if (!activeJourney) return [];
     const locMap = new Map<string, Location>(activeLocations.map((l) => [l.id, l]));
-    return [...journey.steps]
+    return [...activeJourney.steps]
       .sort((a, b) => a.order - b.order)
       .filter((step) => !tickedIds.includes(`${step.order}:${step.locationId}`))
       .map((step) => {
@@ -207,13 +222,13 @@ export function Home() {
         };
       })
       .filter((x): x is NonNullable<typeof x> => x !== null)
-      .slice(0, 3);
-  }, [savedRole, dataset.journeys, activeLocations, tickedIds, dataset.overrides, nowDate]);
+      .slice(0, 4);
+  }, [activeJourney, activeLocations, tickedIds, dataset.overrides, nowDate]);
 
   if (showChooser) {
     return (
       <LanguageChooser
-        campusName={getText(dataset.config.name, language)}
+        campusName={campusName}
         onSelectComplete={() => setShowChooser(false)}
       />
     );
@@ -233,13 +248,13 @@ export function Home() {
   const renderRoleArtefact = (role: UserRole) => {
     switch (role) {
       case 'student':
-        return <IdCardPrint size={102} />;
+        return <IdCardPrint size={76} />;
       case 'parent':
-        return <GinkgoLeaf size={86} />;
+        return <GinkgoLeaf size={66} />;
       case 'visitor':
-        return <LuggageLabel size={100} />;
+        return <LuggageLabel size={74} />;
       case 'applicant':
-        return <Envelope size={98} />;
+        return <Envelope size={72} />;
     }
   };
 
@@ -247,11 +262,25 @@ export function Home() {
     dataset.meta.publishedAt ?? dataset.meta.updatedAt,
     language,
   );
+  const statusFooterLine =
+    !isOnline || dataset.meta.source === 'cache' || dataset.meta.source === 'bundled'
+      ? updatedShort
+        ? `${ut('portal.dataUpdatedShort', { date: updatedShort })} · ${ut('portal.offlineCopy')}`
+        : ut('portal.offlineCopy')
+      : updatedShort
+        ? ut('portal.dataUpdatedShort', { date: updatedShort })
+        : '';
 
   return (
-    <PortalShell datasetId={datasetId} activeTab="home" backdrop="gradient">
-      {/* 1. Header row: serif wordmark left; Magnifier & TearCalendar right */}
-      <header className="flex items-center justify-between gap-3 pt-1 pb-2">
+    <PortalShell
+      datasetId={datasetId}
+      activeTab="home"
+      backdrop="gradient"
+      campusName={campusName}
+      onChangeLanguage={() => setShowChooser(true)}
+    >
+      {/* Mobile-only compact header bar (< 768px) */}
+      <header className="flex items-center justify-between gap-3 pb-2 md:hidden">
         <div className="min-w-0">
           <Link to={basePath} className="pi-wordmark block no-underline">
             {APP_NAME}
@@ -266,239 +295,316 @@ export function Home() {
                 : `${basePath}/search`
             }
             aria-label={ut('nav.search')}
-            className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full hover:bg-white/10"
+            className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full hover:bg-black/5"
           >
-            <Magnifier size={34} />
+            <Magnifier size={30} />
           </Link>
           <div
             aria-hidden="true"
             className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center"
           >
-            <TearCalendar size={36} day={indiaParts.day} month={shortMonth} />
+            <TearCalendar size={32} day={indiaParts.day} month={shortMonth} />
           </div>
         </div>
       </header>
 
-      {/* 2. Terracotta date line (Asia/Kolkata) */}
-      <p lang={language} className="pi-date-line pi-en-upper-date mt-2">
-        {dateLine}
-      </p>
-
-      {/* 3. Big lowercase serif headline */}
-      <h1 lang={language} className="pi-headline pi-en-lower mt-2 mb-4">
-        {ut('portal.homeHeadline')}
-      </h1>
-
-      {/* 4. Slim cream paper search strip */}
-      <form onSubmit={handleSearchSubmit} role="search" className="mb-4">
-        <div className="pi-search-strip pi-paper-surface">
-          <label htmlFor="cg-home-search" className="sr-only">
-            {ut('nav.search')}
-          </label>
-          <input
-            id="cg-home-search"
-            type="search"
-            value={searchInput}
-            onChange={(e) => setSearchInput(e.target.value)}
-            placeholder={ut('portal.searchPlaceholder')}
-            autoComplete="off"
-          />
-
-          {voice.supported ? (
-            <button
-              type="button"
-              onClick={voice.toggleListening}
-              aria-label={voice.listening ? ut('portal.voice.stop') : ut('portal.voice.start')}
-              aria-pressed={voice.listening}
-              className={`pi-voice-btn ${voice.listening ? 'pi-voice-btn--listening' : ''}`}
-            >
-              <BrassMic size={22} />
-            </button>
-          ) : null}
-
-          <button
-            type="submit"
-            aria-label={ut('portal.searchSubmit')}
-            className="inline-flex min-h-[44px] min-w-[44px] shrink-0 cursor-pointer items-center justify-center rounded-[9px] border-none bg-[var(--navy-700)] text-[var(--paper-soft)] transition-transform active:scale-95"
-          >
-            <BrassArrow size={18} />
-          </button>
-        </div>
-
-        {voice.errorCode ? (
-          <p
-            role="status"
-            className="mt-2 rounded-md border border-[var(--paper-edge)] bg-[var(--paper-soft)] px-3 py-1.5 pi-mono text-[12px] text-[var(--terracotta-ink)]"
-          >
-            {voice.errorCode === 'not-allowed'
-              ? ut('portal.voice.errPermission')
-              : voice.errorCode === 'no-speech'
-                ? ut('portal.voice.errNoSpeech')
-                : voice.errorCode === 'network'
-                  ? ut('portal.voice.errNetwork')
-                  : ut('portal.voice.errGeneric')}
+      {/* Hero Greeting + Inline Search Strip (stacks on mobile, splits cleanly on laptop/desktop) */}
+      <div className="mb-6 flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+        <div className="min-w-0 space-y-1">
+          <p lang={language} className="pi-date-line pi-en-upper-date">
+            {dateLine}
           </p>
-        ) : null}
-      </form>
+          <h1 lang={language} className="pi-headline pi-en-lower">
+            {ut('portal.homeHeadline')}
+          </h1>
+        </div>
 
-      {/* 5. Active campus notice banners + dismissible PWA install prompt */}
-      <PwaInstallBanner />
-      {activeNotices.length > 0 ? (
-        <div className="mb-4 space-y-2.5">
-          {activeNotices.map((notice) => (
-            <NoticeBanner
-              key={notice.id}
-              text={getText(notice.text, language)}
-              severity={notice.severity}
-              lang={language}
+        <form
+          onSubmit={handleSearchSubmit}
+          role="search"
+          className="w-full lg:max-w-[420px] lg:shrink-0"
+        >
+          <div className="pi-search-strip pi-paper-surface">
+            <label htmlFor="cg-home-search" className="sr-only">
+              {ut('nav.search')}
+            </label>
+            <input
+              id="cg-home-search"
+              type="search"
+              value={searchInput}
+              onChange={(e) => setSearchInput(e.target.value)}
+              placeholder={ut('portal.searchPlaceholder')}
+              autoComplete="off"
             />
-          ))}
-        </div>
-      ) : null}
 
-      {/* 6. Main Paper Card: "Today, on campus" with chips, notched TicketDivider, and live rows */}
-      <PaperCard notched as="section" ariaLabelledBy="today-on-campus-title">
-        <div className="flex flex-wrap items-baseline justify-between gap-2 pb-3">
-          <h2 id="today-on-campus-title" lang={language} className="pi-card-title">
-            {ut('portal.todayOnCampus')}
-          </h2>
-          <span lang={language} className="pi-card-count pi-en-upper">
-            {ut('portal.openCount', { count: openNowCount })}
-          </span>
-        </div>
+            {voice.supported ? (
+              <button
+                type="button"
+                onClick={voice.toggleListening}
+                aria-label={voice.listening ? ut('portal.voice.stop') : ut('portal.voice.start')}
+                aria-pressed={voice.listening}
+                className={`pi-voice-btn ${voice.listening ? 'pi-voice-btn--listening' : ''}`}
+              >
+                <BrassMic size={20} />
+              </button>
+            ) : null}
 
-        <div className="pi-hscroll pb-2" role="group" aria-label={ut('location.categoryLabel')}>
-          <Chip
-            active={selectedCategory === 'all'}
-            lang={language}
-            onClick={() => {
-              setSelectedCategory('all');
-              setShowAllRows(false);
-            }}
+            <button
+              type="submit"
+              aria-label={ut('portal.searchSubmit')}
+              className="inline-flex min-h-[40px] min-w-[40px] shrink-0 cursor-pointer items-center justify-center rounded-full border-none bg-[var(--espresso)] text-[var(--espresso-text)] transition-transform hover:bg-[var(--espresso-hover)] active:scale-95"
+            >
+              <BrassArrow size={17} />
+            </button>
+          </div>
+
+          {voice.errorCode ? (
+            <p
+              role="status"
+              className="mt-2 rounded-xl border border-[var(--paper-edge)] bg-[var(--paper)] px-3 py-1.5 text-[12px] text-[var(--terracotta-ink)]"
+            >
+              {voice.errorCode === 'not-allowed'
+                ? ut('portal.voice.errPermission')
+                : voice.errorCode === 'no-speech'
+                  ? ut('portal.voice.errNoSpeech')
+                  : voice.errorCode === 'network'
+                    ? ut('portal.voice.errNetwork')
+                    : ut('portal.voice.errGeneric')}
+            </p>
+          ) : null}
+        </form>
+      </div>
+
+      {/* Dismissible PWA Install Prompt */}
+      <PwaInstallBanner />
+
+      {/* Main Responsive Bento Grid (1 column mobile -> 12-column asymmetrical dashboard on lg+) */}
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-12 lg:items-start">
+        {/* LEFT COLUMN (5 cols on desktop): "Today, on campus" Live Directory */}
+        <PaperCard
+          notched
+          as="section"
+          ariaLabelledBy="today-on-campus-title"
+          className="lg:col-span-5 flex flex-col"
+        >
+          <div className="flex flex-wrap items-baseline justify-between gap-2 pb-3">
+            <h2 id="today-on-campus-title" lang={language} className="pi-card-title">
+              {ut('portal.todayOnCampus')}
+            </h2>
+            <span lang={language} className="pi-card-count pi-en-upper">
+              {ut('portal.openCount', { count: openNowCount })}
+            </span>
+          </div>
+
+          <div
+            className="pi-hscroll pb-2 lg:flex-wrap lg:overflow-visible"
+            role="group"
+            aria-label={ut('location.categoryLabel')}
           >
-            {ut('portal.allChip')}
-          </Chip>
-          {categoryChips.map((cat) => (
             <Chip
-              key={cat}
-              active={selectedCategory === cat}
+              active={selectedCategory === 'all'}
               lang={language}
               onClick={() => {
-                setSelectedCategory(cat);
+                setSelectedCategory('all');
                 setShowAllRows(false);
               }}
             >
-              {ut(`location.categories.${cat}`)}
+              {ut('portal.allChip')}
             </Chip>
-          ))}
-        </div>
-
-        <TicketDivider />
-
-        {filteredRows.length === 0 ? (
-          <p
-            lang={language}
-            className="pi-mono py-6 text-center text-[13px] text-[var(--ink-muted)]"
-          >
-            {ut('home.noLocations')}
-          </p>
-        ) : (
-          <div>
-            {filteredRows.map(({ location: loc, status }) => (
-              <ListRow
-                key={loc.id}
-                to={`${basePath}/l/${loc.id}`}
+            {categoryChips.map((cat) => (
+              <Chip
+                key={cat}
+                active={selectedCategory === cat}
                 lang={language}
-                leading={
-                  <CategoryThumb category={loc.category} locationId={loc.id} tags={loc.tags} />
-                }
-                meta={getText(loc.whereText, language)}
-                title={getText(loc.name, language)}
-                tag={loc.tags[0]}
-                trailing={
-                  <StatusStamp
-                    state={status.state}
-                    label={formatStatusLabel(status, ut, language, 'compact')}
-                    lang={language}
-                  />
-                }
-              />
+                onClick={() => {
+                  setSelectedCategory(cat);
+                  setShowAllRows(false);
+                }}
+              >
+                {ut(`location.categories.${cat}`)}
+              </Chip>
             ))}
           </div>
-        )}
 
-        {totalMatchingRows > 5 && !showAllRows ? (
-          <div className="mt-1 border-t border-[var(--paper-edge)] pt-3 text-center">
-            <button
-              type="button"
-              onClick={() => setShowAllRows(true)}
+          <TicketDivider />
+
+          {filteredRows.length === 0 ? (
+            <p
               lang={language}
-              className="pi-mono inline-flex min-h-[44px] cursor-pointer items-center border-none bg-transparent px-3 text-[13px] font-bold text-[var(--navy-700)] underline underline-offset-4"
+              className="py-8 text-center text-[13.5px] text-[var(--ink-muted)]"
             >
-              {ut('portal.seeAllPlaces')} ({totalMatchingRows})
-            </button>
+              {ut('home.noLocations')}
+            </p>
+          ) : (
+            <div className="space-y-2.5 pt-1">
+              {filteredRows.map(({ location: loc, status }) => (
+                <ListRow
+                  key={loc.id}
+                  to={`${basePath}/l/${loc.id}`}
+                  lang={language}
+                  leading={
+                    <CategoryThumb category={loc.category} locationId={loc.id} tags={loc.tags} />
+                  }
+                  meta={getText(loc.whereText, language)}
+                  title={getText(loc.name, language)}
+                  tag={loc.tags[0]}
+                  trailing={
+                    <StatusStamp
+                      state={status.state}
+                      label={formatStatusLabel(status, ut, language, 'compact')}
+                      lang={language}
+                    />
+                  }
+                />
+              ))}
+            </div>
+          )}
+
+          {/* Bottom Timeline Actions */}
+          <div className="mt-4 flex flex-col gap-2.5 pt-2">
+            {totalMatchingRows > 5 && !showAllRows ? (
+              <Button
+                variant="secondary"
+                fullWidth
+                onClick={() => setShowAllRows(true)}
+              >
+                {ut('portal.seeAllPlaces')} ({totalMatchingRows})
+              </Button>
+            ) : showAllRows && totalMatchingRows > 5 ? (
+              <Button
+                variant="secondary"
+                fullWidth
+                onClick={() => setShowAllRows(false)}
+              >
+                Show fewer places
+              </Button>
+            ) : null}
+
+            <Button to={`${basePath}/search`} variant="primary" fullWidth>
+              {ut('search.title')}
+            </Button>
           </div>
-        ) : null}
-      </PaperCard>
+        </PaperCard>
 
-      {/* 7. Section "YOUR FIRST DAY" on the warm taupe gradient */}
-      <section aria-label={ut('portal.yourFirstDay')} className="mt-7 space-y-3">
-        <SectionLabel
-          label={ut('portal.yourFirstDay')}
-          actionLabel={ut('portal.seeAll')}
-          actionTo={savedRole ? `${basePath}/checklist/${savedRole}` : `${basePath}/checklist`}
-          lang={language}
-        />
-
-        {savedRole && nextChecklistSteps.length > 0 ? (
-          <div className="pi-hscroll pt-1">
-            {nextChecklistSteps.map(({ step, location: loc, status }, idx) => (
-              <ArtefactTile
-                key={`${step.order}-${loc.id}`}
-                to={`${basePath}/l/${loc.id}`}
-                tiltIndex={idx}
-                lang={language}
-                artefact={<ArtefactIllustration kind={getArtefactKindForLocation(loc)} size={96} />}
-                caption={formatStatusLabel(status, ut, language, 'caption')}
-                title={getText(loc.name, language)}
+        {/* RIGHT COLUMN (7 cols on desktop): Brief + Calendar, First-Day Journeys, Live Snapshot */}
+        <div className="flex flex-col gap-5 lg:col-span-7">
+          {/* Top Split Row: Brief for Today + Live Calendar */}
+          <div className="grid grid-cols-1 gap-5 sm:grid-cols-12 sm:items-stretch">
+            {/* Brief for Today card (with warm terracotta bookmark ribbon & editorial artwork) */}
+            <section
+              aria-label="Campus brief"
+              className="pi-card pi-card--warm relative flex flex-col justify-between overflow-hidden sm:col-span-7"
+            >
+              {/* Bookmark Ribbon accent */}
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute top-0 left-[54%] h-7 w-3.5 bg-[var(--terracotta)]/85"
+                style={{ clipPath: 'polygon(0 0, 100% 0, 100% 100%, 50% 74%, 0 100%)' }}
               />
-            ))}
-          </div>
-        ) : (
-          <div className="grid grid-cols-2 gap-x-4 gap-y-5 pt-1">
-            {ROLE_ARTEFACT_CONFIG.map(({ role, subKey }, idx) => (
-              <ArtefactTile
-                key={role}
-                onClick={() => handleSelectRole(role)}
-                tiltIndex={idx}
-                lang={language}
-                artefact={renderRoleArtefact(role)}
-                caption={ut(subKey)}
-                title={ut(`checklist.roles.${role}`)}
-              />
-            ))}
-          </div>
-        )}
-      </section>
 
-      {/* 8. Subtle metadata footer */}
-      <footer className="mt-8 flex flex-wrap items-center justify-between gap-2 border-t border-[var(--navy-700)]/20 pt-3 pi-mono text-[11px] text-[var(--ink-on-taupe)]">
-        <span aria-live="polite">
-          {!isOnline || dataset.meta.source === 'cache' || dataset.meta.source === 'bundled'
-            ? updatedShort
-              ? `${ut('portal.dataUpdatedShort', { date: updatedShort })} · ${ut('portal.offlineCopy')}`
-              : ut('portal.offlineCopy')
-            : updatedShort
-              ? ut('portal.dataUpdatedShort', { date: updatedShort })
-              : ''}
-        </span>
-        <Link
-          to={`${basePath}/more`}
-          className="inline-flex min-h-[44px] items-center text-[var(--navy-700)] underline underline-offset-2"
-        >
-          {ut('app.privacyNote')}
-        </Link>
-      </footer>
+              <div className="relative z-[2] max-w-[72%] space-y-2.5 sm:max-w-[66%]">
+                <h2 lang={language} className="pi-card-title text-[20px]">
+                  Brief for Today
+                </h2>
+
+                {activeNotices.length > 0 ? (
+                  <div className="space-y-2">
+                    {activeNotices.slice(0, 2).map((notice) => (
+                      <NoticeBanner
+                        key={notice.id}
+                        text={getText(notice.text, language)}
+                        severity={notice.severity}
+                        lang={language}
+                      />
+                    ))}
+                  </div>
+                ) : (
+                  <p className="text-[13px] leading-relaxed text-[var(--ink-muted)]">
+                    Explore live building hours, required documents, and verified campus contacts
+                    across {campusName}.
+                  </p>
+                )}
+              </div>
+
+              <div className="relative z-[2] pt-4">
+                <Link
+                  to={savedRole ? `${basePath}/checklist/${savedRole}` : `${basePath}/checklist`}
+                  className="inline-flex min-h-[38px] items-center justify-center rounded-xl bg-[var(--taupe-btn)] px-4 py-2 text-[12.5px] font-semibold text-white no-underline transition-colors hover:bg-[var(--taupe-btn-hover)]"
+                >
+                  {ut('portal.seeAll')}
+                </Link>
+              </div>
+
+              {/* Editorial illustration tucked in lower-right */}
+              <CampusBriefIllustration className="pointer-events-none absolute right-1 bottom-0 h-[132px] w-[152px] opacity-95 sm:h-[144px] sm:w-[166px]" />
+            </section>
+
+            {/* Live IST Calendar + Quick Language Card */}
+            <div className="sm:col-span-5">
+              <CampusCalendarCard
+                nowDate={nowDate}
+                language={language}
+                languageTo={`${basePath}/more`}
+                languageLabel={ut('app.languageLabel')}
+              />
+            </div>
+          </div>
+
+          {/* Middle Row: First-Day Journeys / Next Steps (4-column schedule grid) */}
+          <PaperCard as="section" ariaLabel={ut('portal.yourFirstDay')}>
+            <SectionLabel
+              label={ut('portal.yourFirstDay')}
+              actionLabel={ut('portal.seeAll')}
+              actionTo={savedRole ? `${basePath}/checklist/${savedRole}` : `${basePath}/checklist`}
+              lang={language}
+            />
+
+            {savedRole && nextChecklistSteps.length > 0 ? (
+              <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4">
+                {nextChecklistSteps.map(({ step, location: loc, status }, idx) => (
+                  <ArtefactTile
+                    key={`${step.order}-${loc.id}`}
+                    to={`${basePath}/l/${loc.id}`}
+                    tiltIndex={idx}
+                    lang={language}
+                    artefact={
+                      <ArtefactIllustration kind={getArtefactKindForLocation(loc)} size={72} />
+                    }
+                    caption={formatStatusLabel(status, ut, language, 'compact')}
+                    title={getText(loc.name, language)}
+                  />
+                ))}
+              </div>
+            ) : (
+              <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4">
+                {ROLE_ARTEFACT_CONFIG.map(({ role, subKey }, idx) => (
+                  <ArtefactTile
+                    key={role}
+                    onClick={() => handleSelectRole(role)}
+                    tiltIndex={idx}
+                    lang={language}
+                    artefact={renderRoleArtefact(role)}
+                    caption={ut(subKey)}
+                    title={ut(`checklist.roles.${role}`)}
+                  />
+                ))}
+              </div>
+            )}
+          </PaperCard>
+
+          {/* Bottom Row: Campus Live Snapshot with Dual Progress Rings */}
+          <CampusPulseCard
+            openCount={openNowCount}
+            totalCount={activeLocations.length}
+            checklistDone={checklistStats.done}
+            checklistTotal={checklistStats.total}
+            statusLine={statusFooterLine}
+            privacyTo={`${basePath}/more`}
+            privacyLabel={ut('app.privacyNote')}
+            language={language}
+          />
+        </div>
+      </div>
     </PortalShell>
   );
 }

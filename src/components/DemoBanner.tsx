@@ -7,9 +7,9 @@ export function DemoBanner() {
     <div
       role="status"
       aria-live="polite"
-      className="w-full bg-[var(--navy-900)] px-3 pt-2 text-center"
+      className="w-full bg-[var(--stage-bg)] px-4 pt-3 text-center md:px-6 lg:px-10"
     >
-      <div className="mx-auto max-w-[430px] rounded-md border border-[var(--paper-edge)]/40 bg-[var(--paper-soft)] px-3 py-1.5 pi-mono text-[11px] leading-snug text-[var(--terracotta-ink)] shadow-xs">
+      <div className="mx-auto max-w-[1340px] rounded-full border border-[var(--paper-edge)] bg-[var(--paper)] px-4 py-1.5 text-[12px] font-medium leading-snug text-[var(--terracotta-ink)] shadow-xs">
         {t('app.demoBanner')}
       </div>
     </div>

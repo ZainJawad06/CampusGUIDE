@@ -43,7 +43,7 @@ export function UserLayout() {
   // Emergency panel must remain immediately functional offline without waiting for network
   if (isEmergencyRoute && (!data || loading || error)) {
     return (
-      <div className="min-h-screen bg-[var(--navy-900)]">
+      <div className="min-h-screen bg-[var(--stage-bg)]">
         <main id="main-content">
           <Outlet context={data ?? undefined} />
         </main>
@@ -55,8 +55,8 @@ export function UserLayout() {
   if (loading) {
     return (
       <div className="pi-portal-root">
-        <div className="pi-column pi-navy-solid items-center justify-center p-4">
-          <p role="status" className="pi-mono text-[14px] text-[var(--cream-text)]">
+        <div className="cg-shell pi-navy-solid items-center justify-center p-6">
+          <p role="status" className="pi-mono text-[14px] font-medium text-[var(--ink-muted)]">
             {t('app.loading')}
           </p>
         </div>
@@ -84,7 +84,7 @@ export function UserLayout() {
   }
 
   return (
-    <div className="min-h-screen bg-[var(--navy-900)]">
+    <div className="min-h-screen bg-[var(--stage-bg)]">
       <a
         href="#main-content"
         className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded-md focus:bg-[var(--paper)] focus:px-4 focus:py-2 focus:pi-mono focus:text-[13px] focus:font-bold focus:text-[var(--ink)] focus:shadow-lg"

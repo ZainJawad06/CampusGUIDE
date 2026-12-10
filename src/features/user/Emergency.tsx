@@ -12,8 +12,8 @@ import { PortalShell } from './PortalShell';
 import { cacheEmergencyContacts, getCachedEmergencyContacts } from './services/emergencyCache';
 
 /**
- * C6. Full-screen navy Emergency panel (/c/:datasetId/emergency).
- * Works offline using bundled + cached emergency contacts with zero network dependency.
+ * Offline-resilient Emergency panel (/c/:datasetId/emergency).
+ * Renders immediately from bundled/cached contacts with zero network dependency.
  */
 export function Emergency() {
   const dataset = useOutletContext<DatasetData | undefined>();
@@ -22,6 +22,7 @@ export function Emergency() {
   const { ut, language } = useUserT();
 
   const datasetId = dataset?.config.id ?? paramId ?? DEFAULT_DATASET_ID;
+  const campusName = dataset ? getText(dataset.config.name, language) : undefined;
   const basePath = `/c/${datasetId}`;
 
   useEffect(() => {
@@ -55,51 +56,58 @@ export function Emergency() {
       backdrop="solid"
       showBottomNav={false}
       showEmergencySeal={false}
+      campusName={campusName}
     >
-      <header className="flex items-start justify-between gap-3 pb-4">
-        <div className="min-w-0 space-y-2">
-          <p lang={language} className="pi-date-line pi-en-upper-date">
-            {ut('emergency.title')}
-          </p>
-          <h1 id="emergency-title" lang={language} className="pi-headline pi-en-lower">
-            {ut('portal.emergency.headline')}
-          </h1>
-          <p lang={language} className="pi-mono text-[12px] text-[var(--cream-muted)]">
-            {ut('portal.emergency.worksOffline')}
-          </p>
-        </div>
+      <div className="mx-auto max-w-[1060px] space-y-6">
+        <header className="flex items-start justify-between gap-4 rounded-[22px] border border-[var(--terracotta)]/25 bg-[var(--paper)] p-5 shadow-[var(--shadow)] sm:p-6">
+          <div className="min-w-0 space-y-1.5">
+            <p lang={language} className="text-[12.5px] font-bold text-[var(--terracotta-ink)]">
+              {ut('emergency.title')}
+            </p>
+            <h1 id="emergency-title" lang={language} className="pi-headline pi-en-lower">
+              {ut('portal.emergency.headline')}
+            </h1>
+            <p lang={language} className="text-[13px] text-[var(--ink-muted)]">
+              {ut('portal.emergency.worksOffline')}
+            </p>
+          </div>
 
-        <button
-          type="button"
-          onClick={handleClose}
-          aria-label={ut('portal.close')}
-          className="inline-flex min-h-[48px] min-w-[48px] shrink-0 cursor-pointer items-center justify-center rounded-full border-none bg-white/5 hover:bg-white/15"
-        >
-          <BrassClose size={24} />
-        </button>
-      </header>
+          <button
+            type="button"
+            onClick={handleClose}
+            aria-label={ut('portal.close')}
+            className="inline-flex min-h-[44px] min-w-[44px] shrink-0 cursor-pointer items-center justify-center rounded-full border border-[var(--paper-edge)] bg-[var(--paper-soft)] text-[var(--ink)] transition-colors hover:border-[var(--espresso)]"
+          >
+            <BrassClose size={20} />
+          </button>
+        </header>
 
-      {contacts.length === 0 ? (
-        <PaperCard as="section" ariaLabelledBy="emergency-title" className="mt-4 text-center">
-          <p lang={language} className="pi-mono py-4 text-[14px] text-[var(--ink-muted)]">
-            {ut('portal.emergency.empty')}
-          </p>
-        </PaperCard>
-      ) : (
-        <section aria-labelledby="emergency-title" className="space-y-3.5 pt-2">
-          {contacts.map((contact) => {
-            const label = getText(contact.label, language);
-            return (
-              <PaperCard key={contact.id} className="min-h-[64px]">
-                <div className="space-y-3">
-                  <div>
+        {contacts.length === 0 ? (
+          <PaperCard as="section" ariaLabelledBy="emergency-title" className="text-center">
+            <p lang={language} className="py-6 text-[14px] text-[var(--ink-muted)]">
+              {ut('portal.emergency.empty')}
+            </p>
+          </PaperCard>
+        ) : (
+          <section
+            aria-labelledby="emergency-title"
+            className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3"
+          >
+            {contacts.map((contact) => {
+              const label = getText(contact.label, language);
+              return (
+                <PaperCard
+                  key={contact.id}
+                  className="flex min-h-[150px] flex-col justify-between gap-4"
+                >
+                  <div className="space-y-1">
                     <h2
                       lang={language}
-                      className="pi-serif text-[22px] leading-snug text-[var(--ink)] break-words"
+                      className="text-[18px] font-bold leading-snug text-[var(--ink)] break-words"
                     >
                       {label}
                     </h2>
-                    <p className="pi-mono mt-0.5 text-[15px] font-bold text-[var(--ink-muted)]">
+                    <p className="pi-tabular text-[15px] font-bold text-[var(--terracotta-ink)]">
                       {contact.phone}
                     </p>
                   </div>
@@ -109,16 +117,16 @@ export function Emergency() {
                     variant="danger"
                     fullWidth
                     aria-label={ut('portal.emergency.callNow', { phone: contact.phone })}
-                    className="min-h-[54px] text-[15px]"
+                    className="min-h-[48px] text-[14px]"
                   >
                     {ut('emergency.call')} · {contact.phone}
                   </Button>
-                </div>
-              </PaperCard>
-            );
-          })}
-        </section>
-      )}
+                </PaperCard>
+              );
+            })}
+          </section>
+        )}
+      </div>
     </PortalShell>
   );
 }

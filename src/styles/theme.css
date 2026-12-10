@@ -1,91 +1,115 @@
-/* Paper & Ink Design System — Core Tokens
- * All visual tokens live here as CSS custom properties so components never hardcode colours.
- * Contrast-verified to WCAG AA (4.5:1+) on navy, paper, and taupe surfaces.
+/* Warm Tactile Paper & Espresso Design System — Core Tokens
+ * Contrast-verified to WCAG AA (4.5:1+) across parchment, oat-cream, white, taupe, and espresso surfaces.
  */
 
 :root {
-  /* Navy linen (top of screen background) */
-  --navy-900: #0e1f33;
-  --navy-800: #13273d;
-  --navy-700: #1b2a4a; /* selected chip fill, section labels */
+  /* Ambient outer stage & warm parchment/taupe rail */
+  --stage-bg: #e7e2d8;
+  --stage-swoop: #f1eee8;
+  --rail-bg: #a5937a;
+  --rail-bg-deep: #948269;
+  --rail-text: #fcfaf6;
+  --rail-muted: #efe9de;
 
-  /* Gradient taupe (lower part of background, behind the artefact row) */
-  --taupe-300: #b9b3a5;
+  /* Main dashboard canvas & elevated paper surfaces */
+  --canvas-bg: #eae7df;
+  --paper: #f8f7f3; /* elevated crisp ivory cards */
+  --paper-card: #ffffff; /* inner sub-cards & timeline items */
+  --paper-soft: #f2efe8; /* search inputs, subtle insets, mobile nav */
+  --paper-warm: #ebe6db; /* editorial brief surface */
+  --paper-edge: #dfd9cc; /* 1px hairline borders & dividers */
+  --paper-highlight: rgba(255, 255, 255, 0.78);
+
+  /* Primary espresso & semantic ink tokens */
+  --espresso: #3d3225; /* primary CTAs, active outlines (11.4:1 with --espresso-text) */
+  --espresso-hover: #2b231a;
+  --espresso-text: #faf8f4;
+  --taupe-btn: #84745f; /* muted warm taupe CTA (4.6:1 with #ffffff) */
+  --taupe-btn-hover: #6f604d;
+
+  /* Legacy surface aliases mapped harmoniously for admin & shared components */
+  --navy-900: #2c241b;
+  --navy-800: #3d3225;
+  --navy-700: #3d3225;
+  --taupe-300: #a5937a;
   --taupe-200: #cfc8b8;
 
-  /* Warm cream paper surfaces */
-  --paper: #efe8d9; /* primary cards */
-  --paper-soft: #f3ede0; /* bottom nav, search strip, thumbnails */
-  --paper-edge: #d9d0bc; /* hairlines, chip borders, dividers */
-  --paper-highlight: rgba(255, 255, 255, 0.52);
-
   /* Ink & foregrounds */
-  --ink: #1c2233; /* primary text on paper */
-  --ink-muted: #5b554a; /* mono timestamps, counts (5.9:1 on --paper) */
-  --ink-on-taupe: #2e2b26; /* caption text directly on taupe gradient (6.8:1 on --taupe-300) */
-  --cream-text: #f3ebdd; /* serif headlines & wordmark on navy */
-  --cream-muted: #c8c1b4; /* muted mono copy on navy (9.1:1 on --navy-900) */
+  --ink: #25211c; /* primary text on light surfaces (13.5:1 on --paper) */
+  --ink-muted: #665f54; /* secondary copy & timestamps (5.7:1 on --paper) */
+  --ink-on-taupe: #2f281f; /* high-contrast text on taupe surfaces */
+  --cream-text: #faf8f4; /* light text on dark espresso/terracotta surfaces */
+  --cream-muted: #d6cfc2; /* muted light text on dark surfaces */
 
-  /* Accents & semantic states */
-  --terracotta: #ad4027; /* fills, badges, wax seal, borders (5.01:1 with --cream-text) */
-  --terracotta-ink: #a63d26; /* terracotta text on paper (5.19:1 on --paper) */
-  --terracotta-on-navy: #e07b62; /* date line & highlights on navy (5.69:1 on --navy-900) */
+  /* Accents & semantic states (always paired with text/icon labels) */
+  --terracotta: #ad4027; /* emergency seal, bookmark ribbon, alerts (5.2:1 with --cream-text) */
+  --terracotta-ink: #a23b23; /* terracotta text on light surfaces (5.4:1 on --paper) */
+  --terracotta-on-navy: #a23b23; /* warm terracotta kicker on oat-cream canvas */
   --terracotta-hover: #8f321c;
-  --ticket: #d96b3c; /* orange tram-ticket artefact */
-  --brass: #b08a3e;
+  --ticket: #d96b3c;
+  --brass: #9e7a34;
   --brass-light: #d7b66b;
-  --olive: #6f7f2a; /* ginkgo green, open badge border */
-  --olive-ink: #4a5718; /* open status text on paper (6.2:1 on --paper) */
+  --olive: #4d7c3e; /* open status ring & border */
+  --olive-ink: #385e2b; /* open status text (6.9:1 on --paper) */
   --ochre: #b9852b; /* closing soon border */
-  --ochre-ink: #82570e; /* closing soon text on paper (5.4:1 on --paper) */
-  --blossom: #d98c8c; /* pressed flower */
+  --ochre-ink: #7d520b; /* closing soon text (5.9:1 on --paper) */
+  --blossom: #d98c8c;
 
   /* Elevation & radii */
-  --shadow: 0 6px 18px rgba(8, 16, 28, 0.28);
-  --shadow-soft: 0 3px 10px rgba(8, 16, 28, 0.2);
-  --shadow-seal: 0 6px 16px rgba(8, 16, 28, 0.42);
-  --radius-card: 14px;
-  --radius-input: 12px;
-  --radius-thumb: 4px;
+  --shadow: 0 10px 30px rgba(38, 30, 20, 0.07);
+  --shadow-shell: 0 24px 64px rgba(38, 30, 20, 0.13);
+  --shadow-soft: 0 3px 12px rgba(38, 30, 20, 0.05);
+  --shadow-seal: 0 8px 20px rgba(38, 30, 20, 0.25);
+  --radius-shell: 28px;
+  --radius-card: 20px;
+  --radius-subcard: 14px;
+  --radius-input: 14px;
+  --radius-thumb: 10px;
   --radius-pill: 9999px;
 
   /* Typography families */
+  --font-sans: 'Noto Sans', system-ui, -apple-system, sans-serif;
   --font-serif: 'Newsreader', Georgia, 'Times New Roman', serif;
   --font-mono: 'Courier Prime', 'Courier New', Courier, monospace;
 
   /* Layout geometry */
-  --portal-max-width: 430px;
-  --bottom-nav-height: 84px;
+  --portal-max-width: 1340px;
+  --rail-width: 118px;
+  --bottom-nav-height: 76px;
   --touch-min: 44px;
 
   /* Motion */
   --ease-paper: cubic-bezier(0.16, 1, 0.3, 1);
-  --dur-card: 220ms;
-  --dur-page: 150ms;
-  --dur-press: 120ms;
+  --dur-card: 200ms;
+  --dur-page: 160ms;
+  --dur-press: 130ms;
 }
 
 /* Multilingual script-safe font roles & typography overrides */
 :root[lang='kn'],
 [lang='kn'] {
+  --font-sans: 'Noto Sans Kannada', 'Noto Sans', system-ui, sans-serif;
   --font-serif: 'Noto Serif Kannada', 'Noto Sans Kannada', Georgia, serif;
   --font-mono: 'Noto Sans Kannada', 'Noto Sans', system-ui, sans-serif;
 }
 
 :root[lang='hi'],
 [lang='hi'] {
+  --font-sans: 'Noto Sans Devanagari', 'Noto Sans', system-ui, sans-serif;
   --font-serif: 'Noto Serif Devanagari', 'Noto Sans Devanagari', Georgia, serif;
   --font-mono: 'Noto Sans Devanagari', 'Noto Sans', system-ui, sans-serif;
 }
 
 :root[lang='ta'],
 [lang='ta'] {
+  --font-sans: 'Noto Sans Tamil', 'Noto Sans', system-ui, sans-serif;
   --font-serif: 'Noto Serif Tamil', 'Noto Sans Tamil', Georgia, serif;
   --font-mono: 'Noto Sans Tamil', 'Noto Sans', system-ui, sans-serif;
 }
 
 :root[lang='te'],
 [lang='te'] {
+  --font-sans: 'Noto Sans Telugu', 'Noto Sans', system-ui, sans-serif;
   --font-serif: 'Noto Serif Telugu', 'Noto Sans Telugu', Georgia, serif;
   --font-mono: 'Noto Sans Telugu', 'Noto Sans', system-ui, sans-serif;
 }

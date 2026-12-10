@@ -107,7 +107,7 @@ export function RouteSuspense({ children }: { children: ReactNode }) {
   return (
     <Suspense
       fallback={
-        <div className="flex min-h-[40vh] items-center justify-center p-4 pi-mono text-[13px] text-[var(--cream-text)]">
+        <div className="flex min-h-[40vh] items-center justify-center p-4 pi-mono text-[13px] text-[var(--ink-muted)]">
           Loading...
         </div>
       }

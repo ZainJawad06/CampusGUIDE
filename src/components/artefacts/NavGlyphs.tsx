@@ -1,6 +1,6 @@
 import { ArtefactFrame, type ArtefactProps } from './ArtefactDefs';
 
-/** Sculpted brass back chevron artwork (Header back button). */
+/** Sculpted back chevron artwork (Header back button). */
 export function BrassChevron({ size, className, title }: ArtefactProps) {
   return (
     <ArtefactFrame
@@ -12,24 +12,16 @@ export function BrassChevron({ size, className, title }: ArtefactProps) {
     >
       <path
         d="M17.5 6 L9.5 14 L17.5 22"
-        stroke="url(#pi-grad-brass)"
-        strokeWidth="3"
+        stroke="currentColor"
+        strokeWidth="2.6"
         strokeLinecap="round"
         strokeLinejoin="round"
-      />
-      <path
-        d="M17.5 6 L9.5 14 L17.5 22"
-        stroke="#FFF4D1"
-        strokeWidth="0.9"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        opacity="0.55"
       />
     </ArtefactFrame>
   );
 }
 
-/** Sculpted brass close X artwork (Emergency panel & bottom sheets). */
+/** Sculpted close X artwork (Emergency panel & modals). */
 export function BrassClose({ size, className, title }: ArtefactProps) {
   return (
     <ArtefactFrame
@@ -41,16 +33,9 @@ export function BrassClose({ size, className, title }: ArtefactProps) {
     >
       <path
         d="M7 7 L21 21 M21 7 L7 21"
-        stroke="url(#pi-grad-brass)"
-        strokeWidth="2.8"
+        stroke="currentColor"
+        strokeWidth="2.4"
         strokeLinecap="round"
-      />
-      <path
-        d="M7 7 L21 21 M21 7 L7 21"
-        stroke="#FFF4D1"
-        strokeWidth="0.8"
-        strokeLinecap="round"
-        opacity="0.5"
       />
     </ArtefactFrame>
   );
