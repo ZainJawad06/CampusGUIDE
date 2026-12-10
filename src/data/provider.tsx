@@ -20,9 +20,22 @@ import {
   type LanguageCode,
   type SupportedLanguage,
 } from '../i18n/languages';
+import { hasFirebaseConfig } from '../lib/firebase/client';
 import type { DataService } from './dataService';
+import { createFirestoreDataService } from './firestoreAdapter';
 import { createMockDataService } from './mockAdapter';
 import type { DatasetConfig, DatasetData } from './types';
+
+function resolveDefaultDataService(): DataService {
+  const mode = import.meta.env.VITE_DATA_SOURCE?.trim().toLowerCase();
+  if (mode === 'mock') {
+    return createMockDataService();
+  }
+  if (mode === 'firebase' || hasFirebaseConfig()) {
+    return createFirestoreDataService();
+  }
+  return createMockDataService();
+}
 
 interface DataContextValue {
   service: DataService;
@@ -41,7 +54,7 @@ export interface DataProviderProps {
 }
 
 export function DataProvider({ children, service }: DataProviderProps) {
-  const dataService = useMemo(() => service ?? createMockDataService(), [service]);
+  const dataService = useMemo(() => service ?? resolveDefaultDataService(), [service]);
   const [activeConfig, setActiveConfig] = useState<DatasetConfig | null>(null);
   const [selectedLang, setSelectedLang] = useState<LanguageCode | null>(() =>
     getSavedLanguagePreference(),

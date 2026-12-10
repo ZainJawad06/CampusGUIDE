@@ -72,6 +72,20 @@ export function Home() {
   const [showAllRows, setShowAllRows] = useState(false);
   const [searchInput, setSearchInput] = useState('');
   const [nowTick, setNowTick] = useState<number>(() => Date.now());
+  const [isOnline, setIsOnline] = useState<boolean>(() =>
+    typeof navigator === 'undefined' ? true : navigator.onLine,
+  );
+
+  useEffect(() => {
+    const onOnline = () => setIsOnline(true);
+    const onOffline = () => setIsOnline(false);
+    window.addEventListener('online', onOnline);
+    window.addEventListener('offline', onOffline);
+    return () => {
+      window.removeEventListener('online', onOnline);
+      window.removeEventListener('offline', onOffline);
+    };
+  }, []);
 
   const datasetId = dataset.config.id;
   const basePath = `/c/${datasetId}`;
@@ -478,8 +492,8 @@ export function Home() {
 
       {/* 8. Subtle metadata footer */}
       <footer className="mt-8 flex flex-wrap items-center justify-between gap-2 border-t border-[var(--navy-700)]/20 pt-3 pi-mono text-[11px] text-[var(--ink-on-taupe)]">
-        <span>
-          {dataset.meta.source === 'cache' || dataset.meta.source === 'bundled'
+        <span aria-live="polite">
+          {!isOnline || dataset.meta.source === 'cache' || dataset.meta.source === 'bundled'
             ? updatedShort
               ? `${ut('portal.dataUpdatedShort', { date: updatedShort })} · ${ut('portal.offlineCopy')}`
               : ut('portal.offlineCopy')
