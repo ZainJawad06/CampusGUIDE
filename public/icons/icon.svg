@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="navyBg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#13273d"/>
+      <stop offset="100%" stop-color="#0e1f33"/>
+    </linearGradient>
+    <linearGradient id="paperGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#faf5e8"/>
+      <stop offset="60%" stop-color="#efe8d9"/>
+      <stop offset="100%" stop-color="#d9ceb8"/>
+    </linearGradient>
+    <linearGradient id="sealGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#da6a4f"/>
+      <stop offset="100%" stop-color="#a63d26"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="96" fill="url(#navyBg)"/>
+  <rect x="28" y="28" width="456" height="456" rx="76" fill="none" stroke="#d7b66b" stroke-opacity="0.28" stroke-width="3"/>
+  <!-- Cream paper book/card -->
+  <rect x="116" y="108" width="280" height="296" rx="26" fill="url(#paperGrad)" stroke="#d9d0bc" stroke-width="4"/>
+  <!-- Brass corner accents -->
+  <path d="M116 148 V134 A26 26 0 0 1 142 108 H156" fill="none" stroke="#b08a3e" stroke-width="8" stroke-linecap="round"/>
+  <path d="M356 108 H370 A26 26 0 0 1 396 134 V148" fill="none" stroke="#b08a3e" stroke-width="8" stroke-linecap="round"/>
+  <!-- Perforated divider -->
+  <line x1="148" y1="210" x2="364" y2="210" stroke="#b9b3a5" stroke-width="4" stroke-dasharray="10 10"/>
+  <!-- Terracotta wax seal + compass star -->
+  <circle cx="256" cy="296" r="64" fill="url(#sealGrad)"/>
+  <circle cx="256" cy="296" r="52" fill="none" stroke="#f3ebdd" stroke-opacity="0.55" stroke-width="3" stroke-dasharray="6 6"/>
+  <path d="M256 250 L270 282 L302 296 L270 310 L256 342 L242 310 L210 296 L242 282 Z" fill="#f3ebdd"/>
+  <!-- Serif header bars -->
+  <rect x="164" y="146" width="184" height="16" rx="8" fill="#1c2233"/>
+  <rect x="196" y="176" width="120" height="10" rx="5" fill="#5b554a" opacity="0.75"/>
+</svg>

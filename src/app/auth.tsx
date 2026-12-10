@@ -281,6 +281,11 @@ export function AuthProvider({ children, initialUser = null }: AuthProviderProps
     setUser(null);
     setAdmin(null);
     setMemberships([]);
+    try {
+      window.sessionStorage.clear();
+    } catch {
+      // Ignore storage errors in restricted environments
+    }
   }, [firebaseEnabled]);
 
   const clearAuthError = useCallback(() => {

@@ -1,22 +1,21 @@
 import { useEffect, useMemo } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useNavigate, useOutletContext, useParams } from 'react-router-dom';
 import { DEFAULT_DATASET_ID } from '../../app/constants';
-import { useActiveDataset } from '../../app/layout';
 import { BrassClose } from '../../components/artefacts';
 import { Button } from '../../components/Button';
 import { PaperCard } from '../../components/PaperCard';
 import { getText } from '../../data/schemas';
-import type { EmergencyContact } from '../../data/types';
+import type { DatasetData, EmergencyContact } from '../../data/types';
 import { useUserT } from './hooks/useUserT';
 import { PortalShell } from './PortalShell';
 import { cacheEmergencyContacts, getCachedEmergencyContacts } from './services/emergencyCache';
 
 /**
  * C6. Full-screen navy Emergency panel (/c/:datasetId/emergency).
- * Works offline using module-level cached emergency contacts from first load.
+ * Works offline using bundled + cached emergency contacts with zero network dependency.
  */
 export function Emergency() {
-  const dataset = useActiveDataset();
+  const dataset = useOutletContext<DatasetData | undefined>();
   const { datasetId: paramId } = useParams<{ datasetId: string }>();
   const navigate = useNavigate();
   const { ut, language } = useUserT();

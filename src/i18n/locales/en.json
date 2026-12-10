@@ -210,6 +210,14 @@
       "submitting": "Sending...",
       "submitError": "Could not send your report right now. Please try again when online.",
       "throttleError": "Please wait 30 seconds before sending another report."
+    },
+    "pwa": {
+      "updateAvailable": "New version available",
+      "refresh": "Refresh",
+      "dismiss": "Dismiss",
+      "installTitle": "Save for offline campus use",
+      "installBody": "Install CampusGuide for instant offline access to places and emergency numbers.",
+      "installAction": "Install"
     }
   }
 }

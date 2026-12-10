@@ -19,6 +19,7 @@ import { Chip } from '../../components/Chip';
 import { ListRow } from '../../components/ListRow';
 import { NoticeBanner } from '../../components/NoticeBanner';
 import { PaperCard } from '../../components/PaperCard';
+import { PwaInstallBanner } from '../../components/PwaInstallBanner';
 import { SectionLabel } from '../../components/SectionLabel';
 import { StatusStamp } from '../../components/StatusStamp';
 import { TicketDivider } from '../../components/TicketDivider';
@@ -350,7 +351,8 @@ export function Home() {
         ) : null}
       </form>
 
-      {/* 5. Active campus notice banners */}
+      {/* 5. Active campus notice banners + dismissible PWA install prompt */}
+      <PwaInstallBanner />
       {activeNotices.length > 0 ? (
         <div className="mb-4 space-y-2.5">
           {activeNotices.map((notice) => (

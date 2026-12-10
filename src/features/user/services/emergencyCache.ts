@@ -1,4 +1,5 @@
 import type { EmergencyContact } from '../../../data/types';
+import { getBundledEmergencyContacts } from './bundledEmergency';
 
 const STORAGE_PREFIX = 'cg.emergency.';
 const emergencyCacheByDataset = new Map<string, EmergencyContact[]>();
@@ -43,6 +44,8 @@ export function getCachedEmergencyContacts(datasetId?: string): EmergencyContact
       emergencyCacheByDataset.set(datasetId, stored);
       return stored;
     }
+    const bundled = getBundledEmergencyContacts(datasetId);
+    if (bundled.length > 0) return bundled;
   }
   return lastKnownEmergencyContacts;
 }

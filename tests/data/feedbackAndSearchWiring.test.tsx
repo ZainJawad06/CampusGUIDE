@@ -131,7 +131,8 @@ describe('WP3 feedback and zero-result search wiring', () => {
     );
 
     const input = await screen.findByRole('searchbox');
-    await user.type(input, 'zxqphotocopy +91 9876543210 user@example.com');
+    await user.click(input);
+    await user.paste('zxqphotocopy +91 9876543210 user@example.com');
 
     await waitFor(
       () => {

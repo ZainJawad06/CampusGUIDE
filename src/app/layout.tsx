@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { Navigate, Outlet, useLocation, useOutletContext, useParams } from 'react-router-dom';
 import { DemoBanner } from '../components/DemoBanner';
 import { NotFoundView } from '../components/NotFoundView';
+import { PwaUpdateToast } from '../components/PwaUpdateToast';
 import { useDataset } from '../data/provider';
 import type { DatasetData } from '../data/types';
 import { DEFAULT_DATASET_ID } from './constants';
@@ -24,8 +25,22 @@ export function useActiveDataset(): DatasetData {
 
 export function UserLayout() {
   const { datasetId = '' } = useParams<{ datasetId: string }>();
+  const { pathname } = useLocation();
   const { data, loading, error } = useDataset(datasetId);
   const { t } = useTranslation();
+  const isEmergencyRoute = pathname.endsWith('/emergency');
+
+  // Emergency panel must remain immediately functional offline without waiting for network
+  if (isEmergencyRoute && (!data || loading || error)) {
+    return (
+      <div className="min-h-screen bg-[var(--navy-900)]">
+        <main id="main-content">
+          <Outlet context={data ?? undefined} />
+        </main>
+        <PwaUpdateToast />
+      </div>
+    );
+  }
 
   if (loading) {
     return (
@@ -72,6 +87,8 @@ export function UserLayout() {
       <main id="main-content">
         <Outlet context={data} />
       </main>
+
+      <PwaUpdateToast />
     </div>
   );
 }
