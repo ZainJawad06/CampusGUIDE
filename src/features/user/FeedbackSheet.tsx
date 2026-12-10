@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type FormEvent } from 'react';
+import { useMemo, useRef, useState, type FormEvent } from 'react';
 import { createPortal } from 'react-dom';
 import { BrassClose } from '../../components/artefacts';
 import { Button } from '../../components/Button';
@@ -8,6 +8,7 @@ import { useDataService } from '../../data/provider';
 import { sanitizeFeedbackMessage } from '../../data/sanitize';
 import { getText } from '../../data/schemas';
 import type { FeedbackType, Location } from '../../data/types';
+import { useDialogFocusTrap } from '../../lib/a11y/useDialogFocusTrap';
 import { useUserT } from './hooks/useUserT';
 
 const FEEDBACK_TYPES: readonly FeedbackType[] = [
@@ -96,13 +97,8 @@ function FeedbackSheetInner({
     [locations, language],
   );
 
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [onClose]);
+  const sheetRef = useRef<HTMLDivElement | null>(null);
+  useDialogFocusTrap(true, sheetRef, onClose);
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
@@ -165,7 +161,12 @@ function FeedbackSheetInner({
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="pi-sheet pi-paper-grain pi-paper-surface" lang={language}>
+      <div
+        ref={sheetRef}
+        tabIndex={-1}
+        className="pi-sheet pi-paper-grain pi-paper-surface"
+        lang={language}
+      >
         <div className="relative z-[2] space-y-4">
           <div className="flex items-start justify-between gap-3">
             <div className="min-w-0">

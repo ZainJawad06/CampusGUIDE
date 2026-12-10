@@ -27,10 +27,10 @@
   --cream-muted: #c8c1b4; /* muted mono copy on navy (9.1:1 on --navy-900) */
 
   /* Accents & semantic states */
-  --terracotta: #c4543a; /* fills, badges, wax seal, borders */
-  --terracotta-ink: #a63d26; /* terracotta text on paper (6.1:1 on --paper) */
-  --terracotta-on-navy: #e07b62; /* date line & highlights on navy (4.9:1 on --navy-900) */
-  --terracotta-hover: #a9432b;
+  --terracotta: #ad4027; /* fills, badges, wax seal, borders (5.01:1 with --cream-text) */
+  --terracotta-ink: #a63d26; /* terracotta text on paper (5.19:1 on --paper) */
+  --terracotta-on-navy: #e07b62; /* date line & highlights on navy (5.69:1 on --navy-900) */
+  --terracotta-hover: #8f321c;
   --ticket: #d96b3c; /* orange tram-ticket artefact */
   --brass: #b08a3e;
   --brass-light: #d7b66b;

@@ -1,9 +1,10 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import {
   createFirestoreAdminService,
   type PublishLogRecord,
 } from '../../data/firestoreAdminService';
+import { useDialogFocusTrap } from '../../lib/a11y/useDialogFocusTrap';
 import { getFirebaseDb } from '../../lib/firebase/client';
 import {
   BUNDLE_TYPES,
@@ -31,6 +32,8 @@ export function PublishPage() {
     byLang: Record<string, number>;
   } | null>(null);
   const [confirmOpen, setConfirmOpen] = useState(false);
+  const confirmDialogRef = useRef<HTMLDivElement | null>(null);
+  useDialogFocusTrap(confirmOpen, confirmDialogRef, () => setConfirmOpen(false));
   const [logs, setLogs] = useState<PublishLogRecord[]>([]);
   const [loading, setLoading] = useState(true);
   const [publishing, setPublishing] = useState(false);
@@ -346,7 +349,11 @@ export function PublishPage() {
                 aria-modal="true"
                 aria-labelledby="publish-confirm-title"
               >
-                <div className="w-full max-w-lg space-y-4 rounded-[14px] border border-[var(--paper-edge)] bg-[var(--paper)] p-5 text-[var(--ink)] shadow-[var(--shadow)]">
+                <div
+                  ref={confirmDialogRef}
+                  tabIndex={-1}
+                  className="w-full max-w-lg space-y-4 rounded-[14px] border border-[var(--paper-edge)] bg-[var(--paper)] p-5 text-[var(--ink)] shadow-[var(--shadow)]"
+                >
                   <h2 id="publish-confirm-title" className="pi-serif text-[24px] text-[var(--ink)]">
                     Confirm Publish Summary
                   </h2>

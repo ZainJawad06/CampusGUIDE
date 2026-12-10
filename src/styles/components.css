@@ -265,7 +265,7 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-height: 34px;
+  min-height: 44px;
   padding: 6px 14px;
   border-radius: var(--radius-pill);
   border: 1px solid var(--paper-edge);
@@ -720,8 +720,8 @@
 /* Voice pulse ring */
 .pi-voice-btn {
   position: relative;
-  min-width: 40px;
-  min-height: 40px;
+  min-width: 44px;
+  min-height: 44px;
   border-radius: 50%;
   border: none;
   background: transparent;

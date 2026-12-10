@@ -25,7 +25,7 @@ import { StatusStamp } from '../../components/StatusStamp';
 import { TicketDivider } from '../../components/TicketDivider';
 import { getText } from '../../data/schemas';
 import type { Location, LocationCategory, UserRole } from '../../data/types';
-import { getIndiaDateParts, getOpenStatus } from '../../lib/hours';
+import { getIndiaDateParts, getOpenStatus, useCampusNow } from '../../lib/hours';
 import {
   getSavedRole,
   saveRole,
@@ -72,7 +72,7 @@ export function Home() {
   const [selectedCategory, setSelectedCategory] = useState<LocationCategory | 'all'>('all');
   const [showAllRows, setShowAllRows] = useState(false);
   const [searchInput, setSearchInput] = useState('');
-  const [nowTick, setNowTick] = useState<number>(() => Date.now());
+  const nowDate = useCampusNow();
   const [isOnline, setIsOnline] = useState<boolean>(() =>
     typeof navigator === 'undefined' ? true : navigator.onLine,
   );
@@ -98,19 +98,6 @@ export function Home() {
     cacheEmergencyContacts(datasetId, dataset.emergency);
   }, [datasetId, dataset.emergency]);
 
-  // Keep live open statuses & India clock refreshed every 30s
-  useEffect(() => {
-    const id = window.setInterval(() => setNowTick(Date.now()), 30_000);
-    const onVis = () => {
-      if (document.visibilityState === 'visible') setNowTick(Date.now());
-    };
-    document.addEventListener('visibilitychange', onVis);
-    return () => {
-      window.clearInterval(id);
-      document.removeEventListener('visibilitychange', onVis);
-    };
-  }, []);
-
   const voice = useVoiceSearch({
     language,
     onTranscript: (text, isFinal) => {
@@ -121,7 +108,6 @@ export function Home() {
     },
   });
 
-  const nowDate = useMemo(() => new Date(nowTick), [nowTick]);
   const indiaParts = useMemo(() => getIndiaDateParts(nowDate), [nowDate]);
   const dateLine = useMemo(() => formatIndiaDateLine(nowDate, language), [nowDate, language]);
   const shortMonth = useMemo(() => formatIndiaShortMonth(nowDate, language), [nowDate, language]);
@@ -281,7 +267,7 @@ export function Home() {
             <Magnifier size={34} />
           </Link>
           <div
-            aria-label={dateLine}
+            aria-hidden="true"
             className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center"
           >
             <TearCalendar size={36} day={indiaParts.day} month={shortMonth} />
@@ -329,7 +315,7 @@ export function Home() {
           <button
             type="submit"
             aria-label={ut('portal.searchSubmit')}
-            className="inline-flex min-h-[40px] min-w-[40px] shrink-0 cursor-pointer items-center justify-center rounded-[9px] border-none bg-[var(--navy-700)] text-[var(--paper-soft)] transition-transform active:scale-95"
+            className="inline-flex min-h-[44px] min-w-[44px] shrink-0 cursor-pointer items-center justify-center rounded-[9px] border-none bg-[var(--navy-700)] text-[var(--paper-soft)] transition-transform active:scale-95"
           >
             <BrassArrow size={18} />
           </button>
@@ -504,8 +490,8 @@ export function Home() {
               : ''}
         </span>
         <Link
-          to={`${basePath}/privacy`}
-          className="inline-flex min-h-[36px] items-center text-[var(--navy-700)] underline underline-offset-2"
+          to={`${basePath}/more`}
+          className="inline-flex min-h-[44px] items-center text-[var(--navy-700)] underline underline-offset-2"
         >
           {ut('app.privacyNote')}
         </Link>

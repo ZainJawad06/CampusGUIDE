@@ -41,14 +41,14 @@ export function PwaUpdateToast() {
           <button
             type="button"
             onClick={() => setDismissed(true)}
-            className="pi-mono min-h-[36px] cursor-pointer rounded-[8px] border border-[var(--paper-edge)] bg-[var(--paper-soft)] px-2.5 py-1 text-[11px] font-bold text-[var(--ink-muted)]"
+            className="pi-mono min-h-[44px] cursor-pointer rounded-[8px] border border-[var(--paper-edge)] bg-[var(--paper-soft)] px-3 py-1 text-[11px] font-bold text-[var(--ink-muted)]"
           >
             {ut('portal.pwa.dismiss')}
           </button>
           <button
             type="button"
             onClick={() => void updateServiceWorker(true)}
-            className="pi-mono min-h-[36px] cursor-pointer rounded-[8px] border-none bg-[var(--terracotta)] px-3 py-1 text-[11px] font-bold text-[var(--cream-text)]"
+            className="pi-mono min-h-[44px] cursor-pointer rounded-[8px] border-none bg-[var(--terracotta)] px-3.5 py-1 text-[11px] font-bold text-[var(--cream-text)]"
           >
             {ut('portal.pwa.refresh')}
           </button>
