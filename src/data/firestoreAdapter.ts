@@ -72,6 +72,16 @@ const REQUIRED_BUNDLE_TYPES = [
 
 type BundleType = (typeof REQUIRED_BUNDLE_TYPES)[number];
 
+/**
+ * Node 21+ defines global `navigator` without `navigator.onLine` (`undefined`).
+ * Treat non-boolean `onLine` values as online so server listeners emit `'live'`.
+ */
+export function isRuntimeOnline(): boolean {
+  return typeof navigator === 'undefined' || typeof navigator.onLine !== 'boolean'
+    ? true
+    : navigator.onLine;
+}
+
 function timestampToIso(value: unknown): string {
   if (!value) return '2026-01-01T00:00:00.000Z';
   if (typeof value === 'string') return value;
@@ -278,7 +288,7 @@ export function createFirestoreDataService(options: FirestoreAdapterOptions = {}
           return;
         }
 
-        const isOnline = typeof navigator === 'undefined' ? true : navigator.onLine;
+        const isOnline = isRuntimeOnline();
         const source: DatasetSource =
           !isOnline || latestBundles.metadata.fromCache ? 'cache' : 'live';
         try {
@@ -319,7 +329,7 @@ export function createFirestoreDataService(options: FirestoreAdapterOptions = {}
       const handleNetworkChange = (): void => {
         if (!active) return;
         if (lastAssembled && deliveredFromFirestore) {
-          const isOnline = typeof navigator === 'undefined' ? true : navigator.onLine;
+          const isOnline = isRuntimeOnline();
           const nextSource: DatasetSource =
             !isOnline || latestBundles?.metadata.fromCache ? 'cache' : 'live';
           if (lastAssembled.meta.source !== nextSource) {
