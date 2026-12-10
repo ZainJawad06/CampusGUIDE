@@ -199,6 +199,11 @@ export function OverridesEditorPage() {
                                   admin?.uid ?? 'admin',
                                 )
                                 .then(refresh)
+                                .catch((err: unknown) =>
+                                  setFormError(
+                                    err instanceof Error ? err.message : 'Restore failed.',
+                                  ),
+                                )
                             }
                             className="text-primary hover:underline"
                           >
@@ -211,6 +216,11 @@ export function OverridesEditorPage() {
                                 void createFirestoreAdminService()
                                   .purgeDeletedDraft(datasetId, 'overrides', ovr.id)
                                   .then(refresh)
+                                  .catch((err: unknown) =>
+                                    setFormError(
+                                      err instanceof Error ? err.message : 'Purge failed.',
+                                    ),
+                                  )
                               }
                               className="text-danger hover:underline"
                             >
@@ -231,6 +241,9 @@ export function OverridesEditorPage() {
                                 admin?.uid ?? 'admin',
                               )
                               .then(refresh)
+                              .catch((err: unknown) =>
+                                setFormError(err instanceof Error ? err.message : 'Delete failed.'),
+                              )
                           }
                           className="text-danger hover:underline"
                         >
@@ -255,7 +268,18 @@ export function OverridesEditorPage() {
               {conflictMsg && (
                 <ConcurrencyBanner
                   message={conflictMsg}
-                  onReload={() => void refresh().then(() => setConflictMsg(null))}
+                  onReload={() => {
+                    void refresh().then((docs) => {
+                      const found = docs.find((d) => d.docId === editing.id);
+                      setConflictMsg(null);
+                      if (found) {
+                        setEditing(structuredClone(found.data as unknown as Override));
+                        setLoadedUpdatedAt(found.updatedAt);
+                      } else {
+                        setFormError(`Override "${editing.id}" no longer exists on the server.`);
+                      }
+                    });
+                  }}
                   onOverwrite={() => void saveOverride(true)}
                 />
               )}

@@ -6,6 +6,7 @@ import {
   getDoc,
   getDocFromServer,
   getDocsFromServer,
+  limit,
   orderBy,
   query,
   runTransaction,
@@ -173,18 +174,42 @@ export function createFirestoreAdminService(injectedDb?: Firestore) {
 
     async updateDatasetSettings(config: DatasetConfig, archived = false): Promise<void> {
       const valid = DatasetConfigSchema.parse(config);
-      const payload: Record<string, unknown> = {
-        name: valid.name,
-        isDemo: valid.isDemo,
-        status: archived ? 'draft' : valid.status,
-        archived,
-        languages: valid.languages,
-        defaultLanguage: valid.defaultLanguage,
-        timezone: valid.timezone,
-        supervisor: valid.supervisor,
-        qrBaseUrl: valid.qrBaseUrl,
-      };
-      await updateDoc(doc(db(), 'datasets', valid.id), payload);
+      const effectiveStatus = archived ? 'draft' : valid.status;
+      const effectiveConfig: DatasetConfig = { ...valid, status: effectiveStatus };
+      const datasetRef = doc(db(), 'datasets', valid.id);
+      const draftConfigRef = doc(db(), 'datasets', valid.id, 'draft_config', 'app');
+      const liveConfigRef = doc(db(), 'datasets', valid.id, 'config', 'app');
+
+      await runTransaction(db(), async (tx) => {
+        const [draftSnap, liveSnap] = await Promise.all([
+          tx.get(draftConfigRef),
+          tx.get(liveConfigRef),
+        ]);
+
+        tx.update(datasetRef, {
+          name: effectiveConfig.name,
+          isDemo: effectiveConfig.isDemo,
+          status: effectiveStatus,
+          archived,
+          languages: effectiveConfig.languages,
+          defaultLanguage: effectiveConfig.defaultLanguage,
+          timezone: effectiveConfig.timezone,
+          supervisor: effectiveConfig.supervisor,
+          qrBaseUrl: effectiveConfig.qrBaseUrl,
+        });
+
+        if (draftSnap.exists()) {
+          tx.set(
+            draftConfigRef,
+            { ...effectiveConfig, updatedAt: new Date().toISOString() },
+            { merge: true },
+          );
+        }
+
+        if (liveSnap.exists() && (archived || effectiveStatus === 'draft')) {
+          tx.update(liveConfigRef, { status: 'draft' });
+        }
+      });
     },
 
     async listAllAdmins(): Promise<AdminRecord[]> {
@@ -276,21 +301,35 @@ export function createFirestoreAdminService(injectedDb?: Firestore) {
             createdAt: serverTimestamp(),
             createdBy: actorUid,
           });
-        } catch {
-          // If admins/{uid} already exists, Supervisor create fails (expected); proceed to member write.
+        } catch (err) {
+          // If admins/{uid} already exists, Supervisor create fails with permission-denied; re-throw anything else.
+          if ((err as { code?: string })?.code !== 'permission-denied') {
+            throw err;
+          }
         }
       }
 
       const memberRef = doc(db(), 'datasets', datasetId, 'members', uid);
-      await setDoc(memberRef, {
-        uid,
-        role: input.role,
-        name: input.name.trim(),
-        email: input.email.trim(),
-        active: input.active,
-        createdAt: serverTimestamp(),
-        createdBy: actorUid,
-      });
+      const existingMember = await getDoc(memberRef);
+      if (existingMember.exists()) {
+        await updateDoc(memberRef, {
+          uid,
+          role: input.role,
+          name: input.name.trim(),
+          email: input.email.trim(),
+          active: input.active,
+        });
+      } else {
+        await setDoc(memberRef, {
+          uid,
+          role: input.role,
+          name: input.name.trim(),
+          email: input.email.trim(),
+          active: input.active,
+          createdAt: serverTimestamp(),
+          createdBy: actorUid,
+        });
+      }
     },
 
     async setMemberActive(datasetId: string, uid: string, active: boolean): Promise<void> {
@@ -431,7 +470,11 @@ export function createFirestoreAdminService(injectedDb?: Firestore) {
     // Feedback
     async listFeedback(datasetId: string): Promise<StoredFeedback[]> {
       const snap = await getDocsFromServer(
-        query(collection(db(), 'datasets', datasetId, 'feedback'), orderBy('createdAt', 'desc')),
+        query(
+          collection(db(), 'datasets', datasetId, 'feedback'),
+          orderBy('createdAt', 'desc'),
+          limit(500),
+        ),
       );
       return snap.docs.map((d) => {
         const raw = d.data() as Record<string, unknown>;
@@ -471,7 +514,11 @@ export function createFirestoreAdminService(injectedDb?: Firestore) {
     // Search Log
     async listSearchLogs(datasetId: string): Promise<StoredSearchLog[]> {
       const snap = await getDocsFromServer(
-        query(collection(db(), 'datasets', datasetId, 'search_log'), orderBy('createdAt', 'desc')),
+        query(
+          collection(db(), 'datasets', datasetId, 'search_log'),
+          orderBy('createdAt', 'desc'),
+          limit(500),
+        ),
       );
       return snap.docs.map((d) => {
         const raw = d.data() as Record<string, unknown>;
@@ -495,6 +542,7 @@ export function createFirestoreAdminService(injectedDb?: Firestore) {
         query(
           collection(db(), 'datasets', datasetId, 'publish_log'),
           orderBy('publishedAt', 'desc'),
+          limit(100),
         ),
       );
       return snap.docs.map((d) => {

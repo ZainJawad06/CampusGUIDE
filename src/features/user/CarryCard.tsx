@@ -30,6 +30,11 @@ export function CarryCard({
 }: CarryCardProps) {
   const { ut, language } = useUserT();
 
+  const isInteractive = Boolean(interactive && onTogglePacked);
+  const packedCount = isInteractive
+    ? documents.filter((_, idx) => packedKeys.includes(`${itemKeyPrefix}:${idx}`)).length
+    : 0;
+
   const innerContent = (
     <>
       <div className="flex items-baseline justify-between gap-2">
@@ -37,7 +42,9 @@ export function CarryCard({
           {ut('portal.carry.title')}
         </h2>
         {documents.length > 0 ? (
-          <span className="pi-card-count pi-en-upper">{documents.length}</span>
+          <span className="pi-card-count pi-en-upper">
+            {isInteractive ? `${packedCount}/${documents.length}` : documents.length}
+          </span>
         ) : null}
       </div>
 
@@ -60,8 +67,9 @@ export function CarryCard({
                 <li key={key}>
                   <button
                     type="button"
+                    role="checkbox"
+                    aria-checked={isPacked}
                     onClick={() => onTogglePacked(key)}
-                    aria-pressed={isPacked}
                     aria-label={ut('portal.carry.packedLabel', { item: label })}
                     className="flex min-h-[44px] w-full cursor-pointer items-start gap-3 rounded-md border-none bg-transparent px-1 py-1.5 text-left hover:bg-black/[0.03]"
                   >

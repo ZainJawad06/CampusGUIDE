@@ -4,6 +4,7 @@ import {
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState,
   type ReactNode,
 } from 'react';
@@ -143,45 +144,62 @@ export function AuthProvider({ children, initialUser = null }: AuthProviderProps
     }
   }, [firebaseEnabled]);
 
-  const loadFirebaseProfile = useCallback(async (uid: string) => {
-    const { signOut, auth, adminService } = await loadAuthClients();
-    const record = await adminService.getAdminRecord(uid);
-    if (!record) {
-      await signOut(auth);
-      setUser(null);
-      setAdmin(null);
-      setMemberships([]);
-      setAuthError(
-        'Your Firebase user exists, but no admins profile was found. Ask a Platform Owner or Supervisor to add your UID.',
-      );
-      return;
-    }
-    if (!record.active) {
-      await signOut(auth);
-      setUser(null);
-      setAdmin(null);
-      setMemberships([]);
-      setAuthError('Your admin account is currently deactivated. Contact the Platform Owner.');
-      return;
+  const profileLoadRef = useRef<{ uid: string; promise: Promise<string | null> } | null>(null);
+
+  const loadFirebaseProfile = useCallback((uid: string): Promise<string | null> => {
+    if (profileLoadRef.current?.uid === uid) {
+      return profileLoadRef.current.promise;
     }
 
-    const memberList = await adminService.listOwnMemberships(uid);
-    const activeMembers = memberList.filter((m) => m.active);
-    if (!record.isPlatformOwner && memberList.length > 0 && activeMembers.length === 0) {
-      await signOut(auth);
-      setUser(null);
-      setAdmin(null);
-      setMemberships([]);
-      setAuthError(
-        'Your dataset membership has been deactivated. Contact a Supervisor or Platform Owner.',
-      );
-      return;
-    }
+    const promise = (async (): Promise<string | null> => {
+      const { signOut, auth, adminService } = await loadAuthClients();
+      const record = await adminService.getAdminRecord(uid);
+      if (!record) {
+        await signOut(auth);
+        setUser(null);
+        setAdmin(null);
+        setMemberships([]);
+        const msg =
+          'Your Firebase user exists, but no admins profile was found. Ask a Platform Owner or Supervisor to add your UID.';
+        setAuthError(msg);
+        return msg;
+      }
+      if (!record.active) {
+        await signOut(auth);
+        setUser(null);
+        setAdmin(null);
+        setMemberships([]);
+        const msg = 'Your admin account is currently deactivated. Contact the Platform Owner.';
+        setAuthError(msg);
+        return msg;
+      }
 
-    setAdmin(record);
-    setMemberships(memberList);
-    setUser(toSummaryAdminUser(record, memberList));
-    setAuthError(null);
+      const memberList = await adminService.listOwnMemberships(uid);
+      const activeMembers = memberList.filter((m) => m.active);
+      if (!record.isPlatformOwner && memberList.length > 0 && activeMembers.length === 0) {
+        await signOut(auth);
+        setUser(null);
+        setAdmin(null);
+        setMemberships([]);
+        const msg =
+          'Your dataset membership has been deactivated. Contact a Supervisor or Platform Owner.';
+        setAuthError(msg);
+        return msg;
+      }
+
+      setAdmin(record);
+      setMemberships(memberList);
+      setUser(toSummaryAdminUser(record, memberList));
+      setAuthError(null);
+      return null;
+    })().finally(() => {
+      if (profileLoadRef.current?.promise === promise) {
+        profileLoadRef.current = null;
+      }
+    });
+
+    profileLoadRef.current = { uid, promise };
+    return promise;
   }, []);
 
   useEffect(() => {
@@ -247,7 +265,10 @@ export function AuthProvider({ children, initialUser = null }: AuthProviderProps
       try {
         const { signInWithEmailAndPassword, auth } = await loadAuthClients();
         const cred = await signInWithEmailAndPassword(auth, email.trim(), password);
-        await loadFirebaseProfile(cred.user.uid);
+        const profileError = await loadFirebaseProfile(cred.user.uid);
+        if (profileError) {
+          throw new Error(profileError);
+        }
       } catch (err) {
         const msg = mapFirebaseAuthError(err);
         setAuthError(msg);

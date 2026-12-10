@@ -1,5 +1,5 @@
-import demoEmergency from '../../../../public/data/demo/emergency.json';
-import sampleEmergency from '../../../../public/data/sample-college/emergency.json';
+import demoEmergency from '../../../data/bundled/demo-emergency.json';
+import sampleEmergency from '../../../data/bundled/sample-college-emergency.json';
 import type { EmergencyContact } from '../../../data/types';
 
 const BUNDLED_EMERGENCY: Record<string, EmergencyContact[]> = {

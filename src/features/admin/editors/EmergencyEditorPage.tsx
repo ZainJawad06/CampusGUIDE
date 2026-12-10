@@ -193,6 +193,11 @@ export function EmergencyEditorPage() {
                                   admin?.uid ?? 'admin',
                                 )
                                 .then(refresh)
+                                .catch((err: unknown) =>
+                                  setFormError(
+                                    err instanceof Error ? err.message : 'Restore failed.',
+                                  ),
+                                )
                             }
                             className="text-primary hover:underline"
                           >
@@ -205,6 +210,11 @@ export function EmergencyEditorPage() {
                                 void createFirestoreAdminService()
                                   .purgeDeletedDraft(datasetId, 'emergency', em.id)
                                   .then(refresh)
+                                  .catch((err: unknown) =>
+                                    setFormError(
+                                      err instanceof Error ? err.message : 'Purge failed.',
+                                    ),
+                                  )
                               }
                               className="text-danger hover:underline"
                             >
@@ -225,6 +235,9 @@ export function EmergencyEditorPage() {
                                 admin?.uid ?? 'admin',
                               )
                               .then(refresh)
+                              .catch((err: unknown) =>
+                                setFormError(err instanceof Error ? err.message : 'Delete failed.'),
+                              )
                           }
                           className="text-danger hover:underline"
                         >
@@ -249,7 +262,20 @@ export function EmergencyEditorPage() {
               {conflictMsg && (
                 <ConcurrencyBanner
                   message={conflictMsg}
-                  onReload={() => void refresh().then(() => setConflictMsg(null))}
+                  onReload={() => {
+                    void refresh().then((docs) => {
+                      const found = docs.find((d) => d.docId === editing.id);
+                      setConflictMsg(null);
+                      if (found) {
+                        setEditing(structuredClone(found.data as unknown as EmergencyContact));
+                        setLoadedUpdatedAt(found.updatedAt);
+                      } else {
+                        setFormError(
+                          `Emergency contact "${editing.id}" no longer exists on the server.`,
+                        );
+                      }
+                    });
+                  }}
                   onOverwrite={() => void saveContact(true)}
                 />
               )}

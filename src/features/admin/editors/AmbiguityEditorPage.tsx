@@ -208,6 +208,11 @@ export function AmbiguityEditorPage() {
                                   admin?.uid ?? 'admin',
                                 )
                                 .then(refresh)
+                                .catch((err: unknown) =>
+                                  setFormError(
+                                    err instanceof Error ? err.message : 'Restore failed.',
+                                  ),
+                                )
                             }
                             className="text-primary hover:underline"
                           >
@@ -220,6 +225,11 @@ export function AmbiguityEditorPage() {
                                 void createFirestoreAdminService()
                                   .purgeDeletedDraft(datasetId, 'ambiguity', g.id)
                                   .then(refresh)
+                                  .catch((err: unknown) =>
+                                    setFormError(
+                                      err instanceof Error ? err.message : 'Purge failed.',
+                                    ),
+                                  )
                               }
                               className="text-danger hover:underline"
                             >
@@ -240,6 +250,9 @@ export function AmbiguityEditorPage() {
                                 admin?.uid ?? 'admin',
                               )
                               .then(refresh)
+                              .catch((err: unknown) =>
+                                setFormError(err instanceof Error ? err.message : 'Delete failed.'),
+                              )
                           }
                           className="text-danger hover:underline"
                         >
@@ -264,7 +277,20 @@ export function AmbiguityEditorPage() {
               {conflictMsg && (
                 <ConcurrencyBanner
                   message={conflictMsg}
-                  onReload={() => void refresh().then(() => setConflictMsg(null))}
+                  onReload={() => {
+                    void refresh().then((docs) => {
+                      const found = docs.find((d) => d.docId === editing.id);
+                      setConflictMsg(null);
+                      if (found) {
+                        setEditing(structuredClone(found.data as unknown as AmbiguityGroup));
+                        setLoadedUpdatedAt(found.updatedAt);
+                      } else {
+                        setFormError(
+                          `Ambiguity group "${editing.id}" no longer exists on the server.`,
+                        );
+                      }
+                    });
+                  }}
                   onOverwrite={() => void saveGroup(true)}
                 />
               )}

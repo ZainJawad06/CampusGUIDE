@@ -129,3 +129,40 @@ describe('getText and missingLanguages', () => {
     expect(missingLanguages(item, ['en', 'kn'])).toEqual([]);
   });
 });
+
+describe('DatasetConfigSchema qrBaseUrl validation', () => {
+  const baseConfig = {
+    id: 'demo-campus',
+    name: { en: 'Demo Campus' },
+    isDemo: true,
+    status: 'draft' as const,
+    languages: ['en' as const],
+    defaultLanguage: 'en' as const,
+    timezone: 'Asia/Kolkata',
+    supervisor: {
+      name: 'Admin',
+      role: 'Supervisor',
+      email: 'admin@example.invalid',
+      phone: '+91 00000 00000',
+    },
+  };
+
+  it('accepts https:// and http://localhost URLs', () => {
+    expect(
+      DatasetConfigSchema.safeParse({ ...baseConfig, qrBaseUrl: 'https://example.invalid' })
+        .success,
+    ).toBe(true);
+    expect(
+      DatasetConfigSchema.safeParse({ ...baseConfig, qrBaseUrl: 'http://localhost:5173' }).success,
+    ).toBe(true);
+  });
+
+  it('rejects javascript: and data: URLs', () => {
+    expect(
+      DatasetConfigSchema.safeParse({ ...baseConfig, qrBaseUrl: 'javascript:alert(1)' }).success,
+    ).toBe(false);
+    expect(
+      DatasetConfigSchema.safeParse({ ...baseConfig, qrBaseUrl: 'data:text/html,hi' }).success,
+    ).toBe(false);
+  });
+});

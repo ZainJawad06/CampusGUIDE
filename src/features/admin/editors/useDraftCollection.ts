@@ -11,7 +11,7 @@ export interface UseDraftCollectionResult {
   items: DraftRecordWrapper[];
   loading: boolean;
   error: string | null;
-  refresh: () => Promise<void>;
+  refresh: () => Promise<DraftRecordWrapper[]>;
 }
 
 export function useDraftCollection(
@@ -23,7 +23,7 @@ export function useDraftCollection(
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  const load = useCallback(async () => {
+  const load = useCallback(async (): Promise<DraftRecordWrapper[]> => {
     const svc = createFirestoreAdminService();
     const [cfgRes, docs] = await Promise.all([
       svc.getDraftConfig(datasetId),
@@ -32,6 +32,7 @@ export function useDraftCollection(
     setConfig(cfgRes?.config ?? null);
     setItems(docs);
     setError(null);
+    return docs;
   }, [datasetId, type]);
 
   useEffect(() => {
@@ -56,12 +57,13 @@ export function useDraftCollection(
     };
   }, [datasetId, type]);
 
-  const refresh = useCallback(async () => {
+  const refresh = useCallback(async (): Promise<DraftRecordWrapper[]> => {
     setLoading(true);
     try {
-      await load();
+      return await load();
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Refresh failed.');
+      return [];
     } finally {
       setLoading(false);
     }

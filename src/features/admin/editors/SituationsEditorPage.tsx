@@ -59,6 +59,25 @@ export function SituationsEditorPage() {
   const [conflictMsg, setConflictMsg] = useState<string | null>(null);
   const [statusMsg, setStatusMsg] = useState<string | null>(null);
 
+  const prefillKey = `${prefillLang}::${prefillQuery}`;
+  const [prevPrefillKey, setPrevPrefillKey] = useState(prefillKey);
+  if (prefillKey !== prevPrefillKey) {
+    setPrevPrefillKey(prefillKey);
+    if (prefillQuery) {
+      setEditing({
+        id: '',
+        phrases: { [prefillLang]: [prefillQuery] },
+        tags: [],
+        locationIds: [],
+        isEmergency: false,
+      });
+      setIsCreating(true);
+      setLoadedUpdatedAt(undefined);
+      setFormError(null);
+      setConflictMsg(null);
+    }
+  }
+
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
     return items.filter((w) => {
@@ -73,7 +92,8 @@ export function SituationsEditorPage() {
   }, [items, showDeleted, search]);
 
   const pageCount = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
-  const paged = filtered.slice(page * PAGE_SIZE, (page + 1) * PAGE_SIZE);
+  const safePage = Math.max(0, Math.min(page, pageCount - 1));
+  const paged = filtered.slice(safePage * PAGE_SIZE, (safePage + 1) * PAGE_SIZE);
 
   const saveSituation = async (forceOverwrite = false) => {
     if (!editing) return;
@@ -239,6 +259,11 @@ export function SituationsEditorPage() {
                                   admin?.uid ?? 'admin',
                                 )
                                 .then(refresh)
+                                .catch((err: unknown) =>
+                                  setFormError(
+                                    err instanceof Error ? err.message : 'Restore failed.',
+                                  ),
+                                )
                             }
                             className="text-primary hover:underline"
                           >
@@ -251,6 +276,11 @@ export function SituationsEditorPage() {
                                 void createFirestoreAdminService()
                                   .purgeDeletedDraft(datasetId, 'situations', sit.id)
                                   .then(refresh)
+                                  .catch((err: unknown) =>
+                                    setFormError(
+                                      err instanceof Error ? err.message : 'Purge failed.',
+                                    ),
+                                  )
                               }
                               className="text-danger hover:underline"
                             >
@@ -271,6 +301,9 @@ export function SituationsEditorPage() {
                                 admin?.uid ?? 'admin',
                               )
                               .then(refresh)
+                              .catch((err: unknown) =>
+                                setFormError(err instanceof Error ? err.message : 'Delete failed.'),
+                              )
                           }
                           className="text-danger hover:underline"
                         >
@@ -288,19 +321,21 @@ export function SituationsEditorPage() {
             <div className="flex items-center justify-between text-xs">
               <button
                 type="button"
-                disabled={page === 0}
-                onClick={() => setPage((p) => p - 1)}
+                disabled={safePage === 0}
+                onClick={() => setPage((p) => Math.max(0, Math.min(p, pageCount - 1) - 1))}
                 className="rounded border px-2 py-1 disabled:opacity-40"
               >
                 Prev
               </button>
               <span>
-                {page + 1} / {pageCount}
+                {safePage + 1} / {pageCount}
               </span>
               <button
                 type="button"
-                disabled={page + 1 >= pageCount}
-                onClick={() => setPage((p) => p + 1)}
+                disabled={safePage + 1 >= pageCount}
+                onClick={() =>
+                  setPage((p) => Math.min(pageCount - 1, Math.min(p, pageCount - 1) + 1))
+                }
                 className="rounded border px-2 py-1 disabled:opacity-40"
               >
                 Next
@@ -319,7 +354,18 @@ export function SituationsEditorPage() {
               {conflictMsg && (
                 <ConcurrencyBanner
                   message={conflictMsg}
-                  onReload={() => void refresh().then(() => setConflictMsg(null))}
+                  onReload={() => {
+                    void refresh().then((docs) => {
+                      const found = docs.find((d) => d.docId === editing.id);
+                      setConflictMsg(null);
+                      if (found) {
+                        setEditing(structuredClone(found.data as unknown as Situation));
+                        setLoadedUpdatedAt(found.updatedAt);
+                      } else {
+                        setFormError(`Situation "${editing.id}" no longer exists on the server.`);
+                      }
+                    });
+                  }}
                   onOverwrite={() => void saveSituation(true)}
                 />
               )}

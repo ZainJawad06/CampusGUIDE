@@ -204,6 +204,11 @@ export function JourneysEditorPage() {
                                   admin?.uid ?? 'admin',
                                 )
                                 .then(refresh)
+                                .catch((err: unknown) =>
+                                  setFormError(
+                                    err instanceof Error ? err.message : 'Restore failed.',
+                                  ),
+                                )
                             }
                             className="text-primary hover:underline"
                           >
@@ -216,6 +221,11 @@ export function JourneysEditorPage() {
                                 void createFirestoreAdminService()
                                   .purgeDeletedDraft(datasetId, 'journeys', role)
                                   .then(refresh)
+                                  .catch((err: unknown) =>
+                                    setFormError(
+                                      err instanceof Error ? err.message : 'Purge failed.',
+                                    ),
+                                  )
                               }
                               className="text-danger hover:underline"
                             >
@@ -236,6 +246,9 @@ export function JourneysEditorPage() {
                                 admin?.uid ?? 'admin',
                               )
                               .then(refresh)
+                              .catch((err: unknown) =>
+                                setFormError(err instanceof Error ? err.message : 'Delete failed.'),
+                              )
                           }
                           className="text-danger hover:underline"
                         >
@@ -260,7 +273,18 @@ export function JourneysEditorPage() {
               {conflictMsg && (
                 <ConcurrencyBanner
                   message={conflictMsg}
-                  onReload={() => void refresh().then(() => setConflictMsg(null))}
+                  onReload={() => {
+                    void refresh().then((docs) => {
+                      const found = docs.find((d) => d.docId === editing.role);
+                      setConflictMsg(null);
+                      if (found) {
+                        setEditing(structuredClone(found.data as unknown as Journey));
+                        setLoadedUpdatedAt(found.updatedAt);
+                      } else {
+                        setFormError(`Journey "${editing.role}" no longer exists on the server.`);
+                      }
+                    });
+                  }}
                   onOverwrite={() => void saveJourney(true)}
                 />
               )}

@@ -92,25 +92,21 @@ function readStringArray(storageKey: string | null): string[] {
   }
 }
 
-/**
- * Manages persisted checklist ticks per dataset and role in localStorage.
- */
-export function useChecklistTicks(datasetId: string, role: UserRole | null) {
-  const storageKey = role ? `cg.checklist.${datasetId}.${role}` : null;
+function usePersistedKeyList(storageKey: string | null) {
   const [cache, setCache] = useState<Record<string, string[]>>(() =>
     storageKey ? { [storageKey]: readStringArray(storageKey) } : {},
   );
 
-  const tickedIds = storageKey ? (cache[storageKey] ?? readStringArray(storageKey)) : [];
+  const keys = storageKey ? (cache[storageKey] ?? readStringArray(storageKey)) : [];
 
-  const toggleTick = useCallback(
-    (stepKey: string) => {
+  const toggleKey = useCallback(
+    (itemKey: string) => {
       if (!storageKey) return;
       setCache((prev) => {
         const current = prev[storageKey] ?? readStringArray(storageKey);
-        const next = current.includes(stepKey)
-          ? current.filter((id) => id !== stepKey)
-          : [...current, stepKey];
+        const next = current.includes(itemKey)
+          ? current.filter((k) => k !== itemKey)
+          : [...current, itemKey];
         safeSet(storageKey, JSON.stringify(next));
         return { ...prev, [storageKey]: next };
       });
@@ -118,12 +114,25 @@ export function useChecklistTicks(datasetId: string, role: UserRole | null) {
     [storageKey],
   );
 
-  const resetTicks = useCallback(() => {
+  const resetKeys = useCallback(() => {
     if (!storageKey) return;
     safeRemove(storageKey);
     setCache((prev) => ({ ...prev, [storageKey]: [] }));
   }, [storageKey]);
 
+  return { keys, toggleKey, resetKeys };
+}
+
+/**
+ * Manages persisted checklist ticks per dataset and role in localStorage.
+ */
+export function useChecklistTicks(datasetId: string, role: UserRole | null) {
+  const storageKey = role ? `cg.checklist.${datasetId}.${role}` : null;
+  const {
+    keys: tickedIds,
+    toggleKey: toggleTick,
+    resetKeys: resetTicks,
+  } = usePersistedKeyList(storageKey);
   return { tickedIds, toggleTick, resetTicks };
 }
 
@@ -132,30 +141,23 @@ export function useChecklistTicks(datasetId: string, role: UserRole | null) {
  */
 export function usePackedTicks(datasetId: string, role: UserRole | null) {
   const storageKey = role ? `cg.packed.${datasetId}.${role}` : null;
-  const [cache, setCache] = useState<Record<string, string[]>>(() =>
-    storageKey ? { [storageKey]: readStringArray(storageKey) } : {},
-  );
+  const {
+    keys: packedKeys,
+    toggleKey: togglePacked,
+    resetKeys: resetPacked,
+  } = usePersistedKeyList(storageKey);
+  return { packedKeys, togglePacked, resetPacked };
+}
 
-  const packedKeys = storageKey ? (cache[storageKey] ?? readStringArray(storageKey)) : [];
-
-  const togglePacked = useCallback(
-    (key: string) => {
-      if (!storageKey) return;
-      setCache((prev) => {
-        const current = prev[storageKey] ?? readStringArray(storageKey);
-        const next = current.includes(key) ? current.filter((k) => k !== key) : [...current, key];
-        safeSet(storageKey, JSON.stringify(next));
-        return { ...prev, [storageKey]: next };
-      });
-    },
-    [storageKey],
-  );
-
-  const resetPacked = useCallback(() => {
-    if (!storageKey) return;
-    safeRemove(storageKey);
-    setCache((prev) => ({ ...prev, [storageKey]: [] }));
-  }, [storageKey]);
-
+/**
+ * Manages local interactive "packed" ticks for What-to-Carry documents on LocationCard.
+ */
+export function useLocationPackedTicks(datasetId: string) {
+  const storageKey = `cg.packed.loc.${datasetId}`;
+  const {
+    keys: packedKeys,
+    toggleKey: togglePacked,
+    resetKeys: resetPacked,
+  } = usePersistedKeyList(storageKey);
   return { packedKeys, togglePacked, resetPacked };
 }

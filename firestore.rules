@@ -48,6 +48,16 @@ service cloud.firestore {
       return exists(/databases/$(database)/documents/datasets/$(ds));
     }
 
+    function datasetDoc(ds) {
+      return get(/databases/$(database)/documents/datasets/$(ds));
+    }
+
+    function isDatasetArchived(ds) {
+      return datasetExists(ds)
+        && 'archived' in datasetDoc(ds).data
+        && datasetDoc(ds).data.archived == true;
+    }
+
     function isValidDatasetId(ds) {
       return ds.matches('^[a-z0-9][a-z0-9-]{1,28}[a-z0-9]$')
         && !(ds in ['admin', 'c', 'l', 'api', 'platform', 'assets', 'data', 'static']);
@@ -87,7 +97,10 @@ service cloud.firestore {
           && request.resource.data.email.size() <= 200
           && request.resource.data.createdForDataset is string
           && isSupervisor(request.resource.data.createdForDataset));
-      allow update, delete: if isPlatformOwner();
+      allow update: if isPlatformOwner()
+        && (uid != request.auth.uid
+          || (request.resource.data.active == true && request.resource.data.isPlatformOwner == true));
+      allow delete: if isPlatformOwner() && uid != request.auth.uid;
     }
 
     match /datasets/{ds} {
@@ -111,7 +124,8 @@ service cloud.firestore {
         allow read: if true;
         allow create, update: if docId == 'app'
           && isSupervisor(ds)
-          && request.resource.data.id == ds;
+          && request.resource.data.id == ds
+          && (isPlatformOwner() || request.resource.data.status != 'active' || !isDatasetArchived(ds));
         allow delete: if false;
       }
 
@@ -133,11 +147,30 @@ service cloud.firestore {
       }
 
       match /draft_config/{docId} {
-        allow read, write: if docId == 'app' && isEditorOrAbove(ds);
+        allow read: if docId == 'app' && isEditorOrAbove(ds);
+        allow create: if docId == 'app'
+          && request.resource.data.id == ds
+          && (isPlatformOwner()
+            || (isEditorOrAbove(ds)
+              && datasetExists(ds)
+              && request.resource.data.isDemo == datasetDoc(ds).data.isDemo
+              && request.resource.data.status == datasetDoc(ds).data.status
+              && request.resource.data.languages == datasetDoc(ds).data.languages
+              && request.resource.data.timezone == datasetDoc(ds).data.timezone));
+        allow update: if docId == 'app'
+          && (isPlatformOwner()
+            || (isEditorOrAbove(ds)
+              && request.resource.data.id == resource.data.id
+              && request.resource.data.isDemo == resource.data.isDemo
+              && request.resource.data.status == resource.data.status
+              && request.resource.data.languages == resource.data.languages
+              && request.resource.data.timezone == resource.data.timezone));
+        allow delete: if false;
       }
 
       match /wizard/{docId} {
-        allow read, write: if docId == 'state' && isEditorOrAbove(ds);
+        allow read, create, update: if docId == 'state' && isEditorOrAbove(ds);
+        allow delete: if false;
       }
 
       match /draft_locations/{docId} {

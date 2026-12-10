@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { Link, Outlet } from 'react-router-dom';
+import { Link, Outlet, useParams } from 'react-router-dom';
 import { APP_NAME, DEFAULT_DATASET_ID } from '../../app/constants';
 import { ArtefactDefs } from '../../components/artefacts';
 import { ensureLanguageFontsLoaded } from '../../i18n';
@@ -8,6 +8,7 @@ import { useAdminContext } from './AdminContext';
 import { RequireAuth } from './AdminGuards';
 
 export function AdminLayout() {
+  const { datasetId } = useParams<{ datasetId?: string }>();
   const { admin, isPlatformOwner, logout, ensureAuthListener } = useAdminContext();
 
   useEffect(() => {
@@ -35,7 +36,7 @@ export function AdminLayout() {
                 </span>
               </Link>
               <Link
-                to={`/c/${DEFAULT_DATASET_ID}`}
+                to={`/c/${datasetId || DEFAULT_DATASET_ID}`}
                 className="pi-mono inline-flex min-h-[36px] items-center text-[13px] text-[var(--cream-muted)] hover:text-[var(--cream-text)] hover:underline"
               >
                 Public Portal

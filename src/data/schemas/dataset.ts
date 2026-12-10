@@ -41,7 +41,12 @@ export const DatasetConfigSchema = z
     defaultLanguage: LanguageCodeSchema,
     timezone: z.string().min(1).default('Asia/Kolkata'),
     supervisor: DatasetSupervisorSchema,
-    qrBaseUrl: z.string().url(),
+    qrBaseUrl: z
+      .string()
+      .url()
+      .refine((url) => /^https?:\/\//i.test(url), {
+        message: 'qrBaseUrl must use http:// or https://',
+      }),
   })
   .refine((cfg) => cfg.languages.includes(cfg.defaultLanguage), {
     message: 'defaultLanguage must be included in dataset languages',

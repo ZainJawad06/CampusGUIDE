@@ -132,7 +132,8 @@ export function LocationsEditorPage() {
   }, [items, showDeleted, categoryFilter, search, issueFilter]);
 
   const pageCount = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
-  const paged = filtered.slice(page * PAGE_SIZE, (page + 1) * PAGE_SIZE);
+  const safePage = Math.max(0, Math.min(page, pageCount - 1));
+  const paged = filtered.slice(safePage * PAGE_SIZE, (safePage + 1) * PAGE_SIZE);
 
   const startCreate = () => {
     if (!confirmDiscardUnsaved()) return;
@@ -223,60 +224,76 @@ export function LocationsEditorPage() {
 
   const initiateSoftDelete = async (loc: Location) => {
     setFormError(null);
-    const svc = createFirestoreAdminService();
-    const [journeys, situations, ambiguity, notices, overrides] = await Promise.all([
-      svc.listDraftDocs(datasetId, 'journeys'),
-      svc.listDraftDocs(datasetId, 'situations'),
-      svc.listDraftDocs(datasetId, 'ambiguity'),
-      svc.listDraftDocs(datasetId, 'notices'),
-      svc.listDraftDocs(datasetId, 'overrides'),
-    ]);
+    try {
+      const svc = createFirestoreAdminService();
+      const [journeys, situations, ambiguity, notices, overrides] = await Promise.all([
+        svc.listDraftDocs(datasetId, 'journeys'),
+        svc.listDraftDocs(datasetId, 'situations'),
+        svc.listDraftDocs(datasetId, 'ambiguity'),
+        svc.listDraftDocs(datasetId, 'notices'),
+        svc.listDraftDocs(datasetId, 'overrides'),
+      ]);
 
-    const refs = findLocationReferences(loc.id, {
-      locations: allLocations,
-      journeys: journeys.filter((x) => !x.deleted).map((x) => x.data as unknown as Journey),
-      situations: situations.filter((x) => !x.deleted).map((x) => x.data as unknown as Situation),
-      ambiguity: ambiguity
-        .filter((x) => !x.deleted)
-        .map((x) => x.data as unknown as AmbiguityGroup),
-      notices: notices.filter((x) => !x.deleted).map((x) => x.data as unknown as Notice),
-      overrides: overrides.filter((x) => !x.deleted).map((x) => x.data as unknown as Override),
-    });
+      const refs = findLocationReferences(loc.id, {
+        locations: allLocations,
+        journeys: journeys.filter((x) => !x.deleted).map((x) => x.data as unknown as Journey),
+        situations: situations.filter((x) => !x.deleted).map((x) => x.data as unknown as Situation),
+        ambiguity: ambiguity
+          .filter((x) => !x.deleted)
+          .map((x) => x.data as unknown as AmbiguityGroup),
+        notices: notices.filter((x) => !x.deleted).map((x) => x.data as unknown as Notice),
+        overrides: overrides.filter((x) => !x.deleted).map((x) => x.data as unknown as Override),
+      });
 
-    setDeleteCandidate({ loc, refs });
+      setDeleteCandidate({ loc, refs });
+    } catch (err) {
+      setFormError(err instanceof Error ? err.message : 'Failed to check references.');
+    }
   };
 
   const confirmSoftDelete = async () => {
     if (!deleteCandidate) return;
-    await createFirestoreAdminService().setDraftDeleted(
-      datasetId,
-      'locations',
-      deleteCandidate.loc.id,
-      true,
-      admin?.uid ?? 'admin',
-    );
-    setStatusMsg(`Soft-deleted "${deleteCandidate.loc.id}".`);
-    setDeleteCandidate(null);
-    if (editing?.id === deleteCandidate.loc.id) setEditing(null);
-    await refresh();
+    try {
+      await createFirestoreAdminService().setDraftDeleted(
+        datasetId,
+        'locations',
+        deleteCandidate.loc.id,
+        true,
+        admin?.uid ?? 'admin',
+      );
+      setStatusMsg(`Soft-deleted "${deleteCandidate.loc.id}".`);
+      setDeleteCandidate(null);
+      if (editing?.id === deleteCandidate.loc.id) setEditing(null);
+      await refresh();
+    } catch (err) {
+      setFormError(err instanceof Error ? err.message : 'Failed to delete location.');
+    }
   };
 
   const restoreLocation = async (id: string) => {
-    await createFirestoreAdminService().setDraftDeleted(
-      datasetId,
-      'locations',
-      id,
-      false,
-      admin?.uid ?? 'admin',
-    );
-    setStatusMsg(`Restored "${id}".`);
-    await refresh();
+    try {
+      await createFirestoreAdminService().setDraftDeleted(
+        datasetId,
+        'locations',
+        id,
+        false,
+        admin?.uid ?? 'admin',
+      );
+      setStatusMsg(`Restored "${id}".`);
+      await refresh();
+    } catch (err) {
+      setFormError(err instanceof Error ? err.message : 'Failed to restore location.');
+    }
   };
 
   const purgeLocation = async (id: string) => {
-    await createFirestoreAdminService().purgeDeletedDraft(datasetId, 'locations', id);
-    setStatusMsg(`Permanently purged "${id}" from drafts.`);
-    await refresh();
+    try {
+      await createFirestoreAdminService().purgeDeletedDraft(datasetId, 'locations', id);
+      setStatusMsg(`Permanently purged "${id}" from drafts.`);
+      await refresh();
+    } catch (err) {
+      setFormError(err instanceof Error ? err.message : 'Failed to purge location.');
+    }
   };
 
   return (
@@ -525,19 +542,21 @@ export function LocationsEditorPage() {
             <div className="flex items-center justify-between text-xs">
               <button
                 type="button"
-                disabled={page === 0}
-                onClick={() => setPage((p) => p - 1)}
+                disabled={safePage === 0}
+                onClick={() => setPage((p) => Math.max(0, Math.min(p, pageCount - 1) - 1))}
                 className="rounded border border-border px-2 py-1 disabled:opacity-40"
               >
                 Prev
               </button>
               <span>
-                Page {page + 1} / {pageCount}
+                Page {safePage + 1} / {pageCount}
               </span>
               <button
                 type="button"
-                disabled={page + 1 >= pageCount}
-                onClick={() => setPage((p) => p + 1)}
+                disabled={safePage + 1 >= pageCount}
+                onClick={() =>
+                  setPage((p) => Math.min(pageCount - 1, Math.min(p, pageCount - 1) + 1))
+                }
                 className="rounded border border-border px-2 py-1 disabled:opacity-40"
               >
                 Next
@@ -596,7 +615,20 @@ export function LocationsEditorPage() {
               {conflictMsg && (
                 <ConcurrencyBanner
                   message={conflictMsg}
-                  onReload={() => void refresh().then(() => setConflictMsg(null))}
+                  onReload={() => {
+                    void refresh().then((docs) => {
+                      const found = docs.find((d) => d.docId === editing.id);
+                      setConflictMsg(null);
+                      if (found) {
+                        const fresh = structuredClone(found.data as unknown as Location);
+                        setEditing(fresh);
+                        setBaselineSnapshot(JSON.stringify(fresh));
+                        setLoadedUpdatedAt(found.updatedAt);
+                      } else {
+                        setFormError(`Location "${editing.id}" no longer exists on the server.`);
+                      }
+                    });
+                  }}
                   onOverwrite={() => void saveLocation(true)}
                 />
               )}
@@ -694,6 +726,7 @@ export function LocationsEditorPage() {
               <TimingsEditor
                 open24x7={editing.open24x7}
                 timings={editing.timings}
+                recordKey={editing.id}
                 onChange={({ open24x7, timings }) => setEditing({ ...editing, open24x7, timings })}
               />
 

@@ -678,5 +678,63 @@ describe('Firestore security rules', () => {
         getDocs(query(collectionGroup(unknownDb, 'members'), where('uid', '==', 'no-admin-doc'))),
       );
     });
+
+    it('prevents Platform Owner self-lockout and self-deletion', async () => {
+      const ownerDb = testEnv.authenticatedContext('owner-1').firestore();
+      await assertFails(
+        updateDoc(doc(ownerDb, 'admins/owner-1'), { active: false, isPlatformOwner: true }),
+      );
+      await assertFails(
+        updateDoc(doc(ownerDb, 'admins/owner-1'), { active: true, isPlatformOwner: false }),
+      );
+      await assertFails(deleteDoc(doc(ownerDb, 'admins/owner-1')));
+      await assertSucceeds(
+        updateDoc(doc(ownerDb, 'admins/owner-1'), {
+          active: true,
+          isPlatformOwner: true,
+          name: 'Platform Owner Updated',
+        }),
+      );
+    });
+
+    it('blocks non-owners from activating archived dataset config and protects draft_config and wizard', async () => {
+      const ownerDb = testEnv.authenticatedContext('owner-1').firestore();
+      const supDb = testEnv.authenticatedContext('sup-a').firestore();
+      const edDb = testEnv.authenticatedContext('ed-a').firestore();
+
+      // Archive ds-a as Platform Owner
+      await assertSucceeds(updateDoc(doc(ownerDb, 'datasets/ds-a'), { archived: true }));
+
+      // Supervisor cannot reactivate config/app while archived
+      await assertFails(
+        setDoc(doc(supDb, 'datasets/ds-a/config/app'), {
+          id: 'ds-a',
+          status: 'active',
+        }),
+      );
+
+      // draft_config: editor cannot mutate protected fields; cannot delete
+      await assertSucceeds(
+        setDoc(doc(edDb, 'datasets/ds-a/draft_config/app'), {
+          id: 'ds-a',
+          isDemo: false,
+          status: 'active',
+          languages: ['en', 'kn'],
+          timezone: 'Asia/Kolkata',
+        }),
+      );
+      await assertFails(setDoc(doc(edDb, 'datasets/ds-a/draft_config/other'), { id: 'ds-a' }));
+      await assertFails(
+        updateDoc(doc(edDb, 'datasets/ds-a/draft_config/app'), { status: 'draft' }),
+      );
+      await assertFails(deleteDoc(doc(edDb, 'datasets/ds-a/draft_config/app')));
+
+      // wizard: editor can read/create/update 'state', cannot write other docIds or delete
+      await assertSucceeds(
+        setDoc(doc(edDb, 'datasets/ds-a/wizard/state'), { lastStep: 1, skipped: [] }),
+      );
+      await assertFails(setDoc(doc(edDb, 'datasets/ds-a/wizard/other'), { lastStep: 1 }));
+      await assertFails(deleteDoc(doc(edDb, 'datasets/ds-a/wizard/state')));
+    });
   });
 });

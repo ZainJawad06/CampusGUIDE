@@ -292,6 +292,7 @@ export function CsvImportPage() {
                       value={file.selectedType ?? ''}
                       onChange={(e) => {
                         const val = (e.target.value || null) as CsvFileType | null;
+                        setConfirmExcludeInvalid(false);
                         setUploadedFiles((prev) =>
                           prev.map((item) =>
                             item.id === file.id ? { ...item, selectedType: val } : item,
@@ -310,9 +311,10 @@ export function CsvImportPage() {
                   </label>
                   <button
                     type="button"
-                    onClick={() =>
-                      setUploadedFiles((prev) => prev.filter((item) => item.id !== file.id))
-                    }
+                    onClick={() => {
+                      setConfirmExcludeInvalid(false);
+                      setUploadedFiles((prev) => prev.filter((item) => item.id !== file.id));
+                    }}
                     className="rounded border border-border px-2 py-1 text-red-700 hover:bg-red-50"
                   >
                     Remove
@@ -385,6 +387,7 @@ export function CsvImportPage() {
                       value={preview.defaultPolicy}
                       onChange={(e) => {
                         const pol = e.target.value as ExistingCollisionPolicy;
+                        setConfirmExcludeInvalid(false);
                         setPolicyByType((prev) => ({ ...prev, [preview.type]: pol }));
                       }}
                       className="ml-1 rounded border border-border bg-surface px-2 py-1"

@@ -2,6 +2,7 @@ import { strToU8, zipSync } from 'fflate';
 import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { loadDatasetForCsvExport, type CsvExportSource } from '../../data/csvExportLoader';
+import type { Location } from '../../data/types';
 import { SUPPORTED_LANGUAGES, type LanguageCode } from '../../i18n/languages';
 import {
   CSV_FILE_SPECS,
@@ -39,7 +40,7 @@ export function CsvExportPage() {
   const [error, setError] = useState<string | null>(null);
   const [generated, setGenerated] = useState<{
     csvs: SerializedCsvMap;
-    reviewCsv: string;
+    locations: readonly Location[];
     counts: Record<string, number>;
     sourceLabel: string;
   } | null>(null);
@@ -65,10 +66,9 @@ export function CsvExportPage() {
         timeZone: config.timezone || 'Asia/Kolkata',
         includeBom: true,
       });
-      const reviewCsv = buildLanguageReviewCsv(data.locations, reviewLang);
       setGenerated({
         csvs,
-        reviewCsv,
+        locations: data.locations,
         counts: {
           locations: data.locations.length,
           journeys: data.journeys.length,
@@ -292,7 +292,6 @@ export function CsvExportPage() {
               value={reviewLang}
               onChange={(e) => {
                 setReviewLang(e.target.value as Exclude<LanguageCode, 'en'>);
-                setGenerated(null);
               }}
               className="rounded border border-border bg-surface px-2 py-1"
             >
@@ -307,7 +306,7 @@ export function CsvExportPage() {
               onClick={() =>
                 triggerDownload(
                   `${datasetId}-review-${reviewLang}.csv`,
-                  generated.reviewCsv,
+                  buildLanguageReviewCsv(generated.locations, reviewLang),
                   'text/csv;charset=utf-8;',
                 )
               }

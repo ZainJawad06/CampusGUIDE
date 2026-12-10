@@ -56,7 +56,8 @@ export function FeedbackPage() {
   }, [entries, statusFilter, typeFilter, locationFilter]);
 
   const pageCount = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
-  const paged = filtered.slice(page * PAGE_SIZE, (page + 1) * PAGE_SIZE);
+  const safePage = Math.max(0, Math.min(page, pageCount - 1));
+  const paged = filtered.slice(safePage * PAGE_SIZE, (safePage + 1) * PAGE_SIZE);
 
   // Stretch: group reports by location and type so admins see hotspots at a glance
   const groupedSummary = useMemo(() => {
@@ -258,19 +259,19 @@ export function FeedbackPage() {
         <div className="flex items-center justify-between text-xs">
           <button
             type="button"
-            disabled={page === 0}
-            onClick={() => setPage((p) => p - 1)}
+            disabled={safePage === 0}
+            onClick={() => setPage((p) => Math.max(0, Math.min(p, pageCount - 1) - 1))}
             className="rounded border px-2 py-1 disabled:opacity-40"
           >
             Prev
           </button>
           <span>
-            Page {page + 1} / {pageCount}
+            Page {safePage + 1} / {pageCount}
           </span>
           <button
             type="button"
-            disabled={page + 1 >= pageCount}
-            onClick={() => setPage((p) => p + 1)}
+            disabled={safePage + 1 >= pageCount}
+            onClick={() => setPage((p) => Math.min(pageCount - 1, Math.min(p, pageCount - 1) + 1))}
             className="rounded border px-2 py-1 disabled:opacity-40"
           >
             Next

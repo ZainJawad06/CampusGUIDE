@@ -370,7 +370,22 @@ export function createFirestoreDataService(options: FirestoreAdapterOptions = {}
           if (!snap.exists()) {
             latestConfig = null;
             if (!snap.metadata.fromCache && !deliveredFromFirestore) {
-              serveBundledFallback();
+              clearTimeout(fallbackTimer);
+              bundled
+                .getDataset(datasetId)
+                .then((fallbackData) => {
+                  if (!active || deliveredFromFirestore) return;
+                  const sig = fallbackData ? `bundled|${fallbackData.meta.version}` : 'missing';
+                  if (sig === lastSignature) return;
+                  lastSignature = sig;
+                  onData(fallbackData);
+                })
+                .catch(() => {
+                  if (!active || deliveredFromFirestore) return;
+                  if (lastSignature === 'missing') return;
+                  lastSignature = 'missing';
+                  onData(null);
+                });
             }
             return;
           }

@@ -55,13 +55,23 @@ export function SearchLogPage() {
     });
   };
 
+  const visibleSelectedKeys = useMemo(
+    () => new Set(grouped.filter((g) => selectedKeys.has(g.key)).map((g) => g.key)),
+    [grouped, selectedKeys],
+  );
+  const visibleSelectedCount = visibleSelectedKeys.size;
+
   const handleDeleteSelected = async () => {
     const svc = createFirestoreAdminService();
-    const toDelete = grouped.filter((g) => selectedKeys.has(g.key)).flatMap((g) => g.docIds);
+    const toDelete = grouped.filter((g) => visibleSelectedKeys.has(g.key)).flatMap((g) => g.docIds);
 
     try {
       await Promise.all(toDelete.map((id) => svc.deleteSearchLogEntry(datasetId, id)));
-      setSelectedKeys(new Set());
+      setSelectedKeys((prev) => {
+        const next = new Set(prev);
+        for (const key of visibleSelectedKeys) next.delete(key);
+        return next;
+      });
       await reload();
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Delete failed.');
@@ -85,13 +95,13 @@ export function SearchLogPage() {
           >
             Refresh
           </button>
-          {selectedKeys.size > 0 && (
+          {visibleSelectedCount > 0 && (
             <button
               type="button"
               onClick={() => void handleDeleteSelected()}
               className="rounded bg-danger px-3 py-1.5 text-xs font-semibold text-white"
             >
-              Delete Selected ({selectedKeys.size})
+              Delete Selected ({visibleSelectedCount})
             </button>
           )}
         </div>

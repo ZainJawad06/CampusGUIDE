@@ -65,6 +65,11 @@ describe('shared editor components', () => {
 
     await user.click(screen.getByLabelText('Open 24x7'));
     expect(screen.getByTestId('sun-val')).toHaveTextContent('[["00:00","23:59"]]');
+
+    // Unchecking restores the schedule from before Open 24x7 was checked
+    await user.click(screen.getByLabelText('Open 24x7'));
+    expect(screen.getByTestId('tue-val')).toHaveTextContent('[["09:00","17:00"]]');
+    expect(screen.getByTestId('sun-val')).toHaveTextContent('[]');
   });
 
   it('findLocationReferences finds every active usage across collections', () => {

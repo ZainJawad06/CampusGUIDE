@@ -83,6 +83,7 @@ export function PublishPage() {
   const handleRefresh = async () => {
     setLoading(true);
     setSuccessMsg(null);
+    setTodoAck(false);
     try {
       await load();
     } catch (err) {

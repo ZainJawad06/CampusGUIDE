@@ -103,10 +103,15 @@ export function QrSheetPage() {
         const dataUrl = await generateQrDataUrl(url);
         return [location.id, dataUrl] as const;
       }),
-    ).then((pairs) => {
-      if (!active) return;
-      setQrImages(Object.fromEntries(pairs));
-    });
+    )
+      .then((pairs) => {
+        if (!active) return;
+        setQrImages(Object.fromEntries(pairs));
+      })
+      .catch((err: unknown) => {
+        if (!active) return;
+        setLoadError(err instanceof Error ? err.message : 'Failed to generate QR codes.');
+      });
     return () => {
       active = false;
     };
@@ -226,7 +231,20 @@ export function QrSheetPage() {
               <input
                 type="checkbox"
                 checked={includeDrafts}
-                onChange={(e) => setIncludeDrafts(e.target.checked)}
+                onChange={(e) => {
+                  const checked = e.target.checked;
+                  setIncludeDrafts(checked);
+                  if (!checked) {
+                    const publishedIds = new Set(publishedLocations.map((l) => l.id));
+                    setSelectedIds((prev) => {
+                      const next = new Set<string>();
+                      for (const id of prev) {
+                        if (publishedIds.has(id)) next.add(id);
+                      }
+                      return next;
+                    });
+                  }
+                }}
               />
               Include unpublished draft locations
             </label>

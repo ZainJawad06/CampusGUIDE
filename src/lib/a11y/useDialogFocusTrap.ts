@@ -1,4 +1,4 @@
-import { useEffect, type RefObject } from 'react';
+import { useEffect, useRef, type RefObject } from 'react';
 
 const FOCUSABLE_SELECTOR = [
   'a[href]',
@@ -18,6 +18,11 @@ export function useDialogFocusTrap(
   containerRef: RefObject<HTMLElement | null>,
   onClose: () => void,
 ): void {
+  const onCloseRef = useRef(onClose);
+  useEffect(() => {
+    onCloseRef.current = onClose;
+  }, [onClose]);
+
   useEffect(() => {
     if (!open || typeof document === 'undefined') return;
     const prevFocused = document.activeElement as HTMLElement | null;
@@ -43,7 +48,7 @@ export function useDialogFocusTrap(
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         e.preventDefault();
-        onClose();
+        onCloseRef.current();
         return;
       }
       if (e.key !== 'Tab') return;
@@ -70,5 +75,5 @@ export function useDialogFocusTrap(
         prevFocused.focus();
       }
     };
-  }, [open, containerRef, onClose]);
+  }, [open, containerRef]);
 }

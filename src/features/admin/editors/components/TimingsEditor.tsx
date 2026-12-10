@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react';
 import type { TimePair, Timings } from '../../../../data/types';
 import {
   formatTimingCell,
@@ -166,12 +167,20 @@ export function DayTimingsRow({
 export interface TimingsEditorProps {
   open24x7: boolean;
   timings: Timings;
+  recordKey?: string;
   onChange: (next: { open24x7: boolean; timings: Timings }) => void;
 }
 
-export function TimingsEditor({ open24x7, timings, onChange }: TimingsEditorProps) {
+export function TimingsEditor({ open24x7, timings, recordKey, onChange }: TimingsEditorProps) {
+  const savedTimingsRef = useRef<Timings | null>(null);
+
+  useEffect(() => {
+    savedTimingsRef.current = null;
+  }, [recordKey]);
+
   const toggle24x7 = (checked: boolean) => {
     if (checked) {
+      savedTimingsRef.current = structuredClone(timings);
       const full: TimePair[] = [['00:00', '23:59']];
       onChange({
         open24x7: true,
@@ -188,7 +197,9 @@ export function TimingsEditor({ open24x7, timings, onChange }: TimingsEditorProp
         },
       });
     } else {
-      onChange({ open24x7: false, timings });
+      const restored = savedTimingsRef.current ?? timings;
+      savedTimingsRef.current = null;
+      onChange({ open24x7: false, timings: restored });
     }
   };
 

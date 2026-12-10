@@ -173,11 +173,12 @@ export function Checklist() {
                     {/* Hand-drawn style round tick box */}
                     <button
                       type="button"
+                      role="checkbox"
+                      aria-checked={isDone}
                       onClick={() => {
                         toggleTick(stepKey);
                         setResetToast(false);
                       }}
-                      aria-pressed={isDone}
                       aria-label={
                         isDone
                           ? ut('portal.checklist.markUndone', { num: numFormatted })

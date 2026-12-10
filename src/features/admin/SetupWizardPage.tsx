@@ -172,35 +172,56 @@ export function SetupWizardPage() {
     [],
   );
 
-  const loadAll = useCallback(async () => {
-    if (!isFirebaseEnabled || !datasetId) return;
-    const svc = createFirestoreAdminService();
-    const [preview, wState] = await Promise.all([
-      loadFreshPublishPreview(getFirebaseDb(), datasetId),
-      svc.getWizardState(datasetId),
-    ]);
-    setConfig(preview.draftConfig);
-    setLocations(preview.collected.active.locations);
-    setEmergency(preview.collected.active.emergency);
-    setOverrides(preview.collected.active.overrides);
-    setJourneys(preview.collected.active.journeys);
-    setSituations(preview.collected.active.situations);
-    setAmbiguity(preview.collected.active.ambiguity);
-    setWizardState(wState);
-    if (wState.lastStep) {
-      setActiveStep(wState.lastStep);
-    }
-    const locs = preview.collected.active.locations;
-    if (locs.length > 0) {
-      setLocIndex(0);
-      setIsCreatingLoc(false);
-      setEditingLoc(structuredClone(locs[0]!));
-    } else {
-      setIsCreatingLoc(true);
-      setEditingLoc(makeBlankLocation());
-    }
-    syncRoleForm('student', preview.collected.active.journeys, locs[0]?.id ?? '');
-  }, [datasetId, isFirebaseEnabled, syncRoleForm]);
+  const loadAll = useCallback(
+    async (opts?: {
+      preserveSelection?: boolean;
+      locationId?: string;
+      role?: UserRole;
+    }): Promise<Location[]> => {
+      if (!isFirebaseEnabled || !datasetId) return [];
+      const svc = createFirestoreAdminService();
+      const [preview, wState] = await Promise.all([
+        loadFreshPublishPreview(getFirebaseDb(), datasetId),
+        svc.getWizardState(datasetId),
+      ]);
+      setConfig(preview.draftConfig);
+      const locs = preview.collected.active.locations;
+      setLocations(locs);
+      setEmergency(preview.collected.active.emergency);
+      setOverrides(preview.collected.active.overrides);
+      setJourneys(preview.collected.active.journeys);
+      setSituations(preview.collected.active.situations);
+      setAmbiguity(preview.collected.active.ambiguity);
+      setWizardState(wState);
+
+      if (!opts?.preserveSelection && wState.lastStep) {
+        setActiveStep(wState.lastStep);
+      }
+
+      if (opts?.preserveSelection) {
+        if (opts.locationId) {
+          const foundIdx = locs.findIndex((l) => l.id === opts.locationId);
+          if (foundIdx >= 0) {
+            setLocIndex(foundIdx);
+            setIsCreatingLoc(false);
+            setEditingLoc(structuredClone(locs[foundIdx]!));
+          }
+        }
+      } else if (locs.length > 0) {
+        setLocIndex(0);
+        setIsCreatingLoc(false);
+        setEditingLoc(structuredClone(locs[0]!));
+      } else {
+        setIsCreatingLoc(true);
+        setEditingLoc(makeBlankLocation());
+      }
+
+      const targetRole = opts?.preserveSelection ? (opts.role ?? selectedRole) : 'student';
+      syncRoleForm(targetRole, preview.collected.active.journeys, locs[0]?.id ?? '');
+      return locs;
+    },
+    [datasetId, isFirebaseEnabled, selectedRole, syncRoleForm],
+  );
 
   useEffect(() => {
     if (!isFirebaseEnabled || !datasetId) return;
@@ -285,6 +306,7 @@ export function SetupWizardPage() {
   };
 
   const toggleSkipped = async (stepId: WizardStepId, nextVal: boolean) => {
+    const prevWizardState = wizardState;
     const updated: WizardState = {
       ...wizardState,
       skippedSteps: { ...wizardState.skippedSteps, [stepId]: nextVal },
@@ -292,10 +314,15 @@ export function SetupWizardPage() {
     };
     setWizardState(updated);
     if (isFirebaseEnabled && admin?.uid) {
-      await createFirestoreAdminService().saveWizardState(datasetId, updated, admin.uid);
-      setStatusMsg(
-        nextVal ? `Marked "${stepId}" as not applicable.` : `Re-enabled "${stepId}" requirement.`,
-      );
+      try {
+        await createFirestoreAdminService().saveWizardState(datasetId, updated, admin.uid);
+        setStatusMsg(
+          nextVal ? `Marked "${stepId}" as not applicable.` : `Re-enabled "${stepId}" requirement.`,
+        );
+      } catch (err) {
+        setWizardState(prevWizardState);
+        setFormError(err instanceof Error ? err.message : 'Failed to update wizard step state.');
+      }
     }
   };
 
@@ -358,14 +385,18 @@ export function SetupWizardPage() {
         admin?.uid ?? 'admin',
         { forceOverwrite: true },
       );
-      await loadAll();
+      const updatedLocs = await loadAll({
+        preserveSelection: true,
+        locationId: parsed.data.id,
+      });
       setStatusMsg(`Saved location "${parsed.data.id}".`);
       if (mode === 'next') {
-        const nextIdx = locIndex + 1;
-        if (nextIdx < locations.length) {
+        const savedIdx = updatedLocs.findIndex((l) => l.id === parsed.data.id);
+        const nextIdx = (savedIdx >= 0 ? savedIdx : locIndex) + 1;
+        if (nextIdx < updatedLocs.length) {
           setLocIndex(nextIdx);
           setIsCreatingLoc(false);
-          setEditingLoc(structuredClone(locations[nextIdx]!));
+          setEditingLoc(structuredClone(updatedLocs[nextIdx]!));
         } else {
           setIsCreatingLoc(true);
           setEditingLoc(makeBlankLocation());
@@ -406,7 +437,7 @@ export function SetupWizardPage() {
         admin?.uid ?? 'admin',
         { forceOverwrite: true },
       );
-      await loadAll();
+      await loadAll({ preserveSelection: true });
       setStatusMsg(`Saved emergency contact "${parsed.data.id}".`);
     } catch (err) {
       setFormError(err instanceof Error ? err.message : 'Failed to save emergency contact.');
@@ -450,7 +481,7 @@ export function SetupWizardPage() {
         admin?.uid ?? 'admin',
         { forceOverwrite: true },
       );
-      await loadAll();
+      await loadAll({ preserveSelection: true });
       setStatusMsg(`Saved override "${parsed.data.id}".`);
     } catch (err) {
       setFormError(err instanceof Error ? err.message : 'Failed to save override.');
@@ -481,7 +512,7 @@ export function SetupWizardPage() {
         admin?.uid ?? 'admin',
         { forceOverwrite: true },
       );
-      await loadAll();
+      await loadAll({ preserveSelection: true, role: parsed.data.role });
       setStatusMsg(`Saved "${parsed.data.role}" checklist.`);
     } catch (err) {
       setFormError(err instanceof Error ? err.message : 'Failed to save checklist.');
@@ -511,7 +542,7 @@ export function SetupWizardPage() {
         admin?.uid ?? 'admin',
         { forceOverwrite: true },
       );
-      await loadAll();
+      await loadAll({ preserveSelection: true });
       setStatusMsg(`Saved situation "${parsed.data.id}".`);
     } catch (err) {
       setFormError(err instanceof Error ? err.message : 'Failed to save situation.');
@@ -540,7 +571,7 @@ export function SetupWizardPage() {
         admin?.uid ?? 'admin',
         { forceOverwrite: true },
       );
-      await loadAll();
+      await loadAll({ preserveSelection: true });
       setStatusMsg(`Saved ambiguity group "${parsed.data.id}".`);
     } catch (err) {
       setFormError(err instanceof Error ? err.message : 'Failed to save ambiguity group.');
@@ -894,6 +925,7 @@ export function SetupWizardPage() {
           <TimingsEditor
             open24x7={editingLoc.open24x7}
             timings={editingLoc.timings}
+            recordKey={editingLoc.id}
             onChange={({ open24x7, timings }) =>
               setEditingLoc({ ...editingLoc, open24x7, timings })
             }

@@ -16,7 +16,7 @@ import type { Location } from '../../data/types';
 import { getOpenStatus, useCampusNow, useOpenStatus } from '../../lib/hours';
 import CarryCard from './CarryCard';
 import FeedbackSheet from './FeedbackSheet';
-import { shouldShowLanguageChooser } from './hooks/usePortalPrefs';
+import { shouldShowLanguageChooser, useLocationPackedTicks } from './hooks/usePortalPrefs';
 import { formatShortDate, formatStatusLabel, useUserT } from './hooks/useUserT';
 import LanguageChooser from './LanguageChooser';
 import { PortalShell } from './PortalShell';
@@ -49,6 +49,7 @@ export function LocationCard() {
   const datasetId = dataset.config.id;
   const basePath = `/c/${datasetId}`;
   const normalizedId = locationId.toUpperCase();
+  const { packedKeys, togglePacked } = useLocationPackedTicks(datasetId);
 
   useEffect(() => {
     cacheEmergencyContacts(datasetId, dataset.emergency);
@@ -179,7 +180,13 @@ export function LocationCard() {
 
         {/* 3. What to carry (near top, before long description) */}
         {location.documents.length > 0 ? (
-          <CarryCard documents={location.documents} interactive={false} />
+          <CarryCard
+            documents={location.documents}
+            interactive
+            itemKeyPrefix={location.id}
+            packedKeys={packedKeys}
+            onTogglePacked={togglePacked}
+          />
         ) : null}
 
         {/* 4. Contacts with large tap-to-call buttons */}

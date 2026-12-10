@@ -40,7 +40,7 @@ export function Search() {
   const [prevUrlQuery, setPrevUrlQuery] = useState<string>(urlQuery);
   const [query, setQuery] = useState<string>(urlQuery);
   const [submittedQuery, setSubmittedQuery] = useState<string>(urlQuery);
-  const [searchError, setSearchError] = useState<boolean>(false);
+  const [retryNonce, setRetryNonce] = useState<number>(0);
   const [feedbackOpen, setFeedbackOpen] = useState<boolean>(false);
   const nowDate = useCampusNow();
 
@@ -71,14 +71,21 @@ export function Search() {
 
   const activeQuery = query.trim();
 
-  const outcome: SearchOutcome | null = useMemo(() => {
-    if (!activeQuery) return null;
+  const searchResult = useMemo<{ outcome: SearchOutcome | null; failed: boolean }>(() => {
+    void retryNonce;
+    if (!activeQuery) return { outcome: null, failed: false };
     try {
-      return runSearchWithIndex(activeQuery, searchIndex, { now: nowDate });
+      return {
+        outcome: runSearchWithIndex(activeQuery, searchIndex, { now: nowDate }),
+        failed: false,
+      };
     } catch {
-      return null;
+      return { outcome: null, failed: true };
     }
-  }, [activeQuery, searchIndex, nowDate]);
+  }, [activeQuery, searchIndex, nowDate, retryNonce]);
+
+  const outcome = searchResult.outcome;
+  const searchError = searchResult.failed;
 
   // Navigate straight to LocationCard on explicit submit when outcome is a single clear winner
   useEffect(() => {
@@ -132,7 +139,6 @@ export function Search() {
 
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
-    setSearchError(false);
     const trimmed = query.trim();
     setSubmittedQuery(trimmed);
     setSearchParams(trimmed ? { q: trimmed } : {}, { replace: true });
@@ -305,7 +311,7 @@ export function Search() {
           <p className="pi-mono text-[13px] text-[var(--ink-muted)]">
             {ut('portal.search.errorBody')}
           </p>
-          <Button onClick={() => setSearchError(false)}>{ut('portal.retry')}</Button>
+          <Button onClick={() => setRetryNonce((n) => n + 1)}>{ut('portal.retry')}</Button>
         </PaperCard>
       ) : null}
 

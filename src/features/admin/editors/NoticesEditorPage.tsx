@@ -256,6 +256,11 @@ export function NoticesEditorPage() {
                                   admin?.uid ?? 'admin',
                                 )
                                 .then(refresh)
+                                .catch((err: unknown) =>
+                                  setFormError(
+                                    err instanceof Error ? err.message : 'Restore failed.',
+                                  ),
+                                )
                             }
                             className="text-primary hover:underline"
                           >
@@ -268,6 +273,11 @@ export function NoticesEditorPage() {
                                 void createFirestoreAdminService()
                                   .purgeDeletedDraft(datasetId, 'notices', n.id)
                                   .then(refresh)
+                                  .catch((err: unknown) =>
+                                    setFormError(
+                                      err instanceof Error ? err.message : 'Purge failed.',
+                                    ),
+                                  )
                               }
                               className="text-danger hover:underline"
                             >
@@ -288,6 +298,9 @@ export function NoticesEditorPage() {
                                 admin?.uid ?? 'admin',
                               )
                               .then(refresh)
+                              .catch((err: unknown) =>
+                                setFormError(err instanceof Error ? err.message : 'Delete failed.'),
+                              )
                           }
                           className="text-danger hover:underline"
                         >
@@ -312,7 +325,21 @@ export function NoticesEditorPage() {
               {conflictMsg && (
                 <ConcurrencyBanner
                   message={conflictMsg}
-                  onReload={() => void refresh().then(() => setConflictMsg(null))}
+                  onReload={() => {
+                    void refresh().then((docs) => {
+                      const found = docs.find((d) => d.docId === editing.id);
+                      setConflictMsg(null);
+                      if (found) {
+                        const fresh = structuredClone(found.data as unknown as Notice);
+                        setEditing(fresh);
+                        setStartLocal(formatIsoToLocalInput(fresh.startAt, timezone));
+                        setEndLocal(formatIsoToLocalInput(fresh.endAt, timezone));
+                        setLoadedUpdatedAt(found.updatedAt);
+                      } else {
+                        setFormError(`Notice "${editing.id}" no longer exists on the server.`);
+                      }
+                    });
+                  }}
                   onOverwrite={() => void saveNotice(true)}
                 />
               )}
