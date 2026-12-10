@@ -1,9 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useParams } from 'react-router-dom';
-import {
-  createFirestoreAdminService,
-  type StoredFeedback,
-} from '../../data/firestoreAdminService';
+import { createFirestoreAdminService, type StoredFeedback } from '../../data/firestoreAdminService';
 import { FeedbackStatusSchema, FeedbackTypeSchema } from '../../data/schemas';
 import type { FeedbackStatus } from '../../data/types';
 import { roleMeetsMinimum, useAdminContext } from './AdminContext';
@@ -63,7 +60,10 @@ export function FeedbackPage() {
 
   // Stretch: group reports by location and type so admins see hotspots at a glance
   const groupedSummary = useMemo(() => {
-    const map = new Map<string, { locationId: string; total: number; byType: Record<string, number> }>();
+    const map = new Map<
+      string,
+      { locationId: string; total: number; byType: Record<string, number> }
+    >();
     for (const item of entries) {
       const locKey = item.locationId || '(General / Campus-wide)';
       const row = map.get(locKey) ?? { locationId: locKey, total: 0, byType: {} };
@@ -116,7 +116,10 @@ export function FeedbackPage() {
       </div>
 
       {error && (
-        <div role="alert" className="rounded border border-danger/40 bg-red-50 p-3 text-xs text-danger">
+        <div
+          role="alert"
+          className="rounded border border-danger/40 bg-red-50 p-3 text-xs text-danger"
+        >
           {error}
         </div>
       )}
@@ -203,7 +206,9 @@ export function FeedbackPage() {
       {loading ? (
         <p className="text-sm text-text-muted">Loading feedback...</p>
       ) : paged.length === 0 ? (
-        <p className="rounded border border-border p-4 text-sm text-text-muted">No matching feedback reports.</p>
+        <p className="rounded border border-border p-4 text-sm text-text-muted">
+          No matching feedback reports.
+        </p>
       ) : (
         <ul className="space-y-2">
           {paged.map((item) => (
@@ -251,13 +256,23 @@ export function FeedbackPage() {
 
       {pageCount > 1 && (
         <div className="flex items-center justify-between text-xs">
-          <button type="button" disabled={page === 0} onClick={() => setPage((p) => p - 1)} className="rounded border px-2 py-1 disabled:opacity-40">
+          <button
+            type="button"
+            disabled={page === 0}
+            onClick={() => setPage((p) => p - 1)}
+            className="rounded border px-2 py-1 disabled:opacity-40"
+          >
             Prev
           </button>
           <span>
             Page {page + 1} / {pageCount}
           </span>
-          <button type="button" disabled={page + 1 >= pageCount} onClick={() => setPage((p) => p + 1)} className="rounded border px-2 py-1 disabled:opacity-40">
+          <button
+            type="button"
+            disabled={page + 1 >= pageCount}
+            onClick={() => setPage((p) => p + 1)}
+            className="rounded border px-2 py-1 disabled:opacity-40"
+          >
             Next
           </button>
         </div>

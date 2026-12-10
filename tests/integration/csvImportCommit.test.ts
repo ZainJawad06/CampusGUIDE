@@ -2,12 +2,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { deleteApp, initializeApp, type FirebaseApp } from 'firebase/app';
-import {
-  connectAuthEmulator,
-  getAuth,
-  signInWithEmailAndPassword,
-  signOut,
-} from 'firebase/auth';
+import { connectAuthEmulator, getAuth, signInWithEmailAndPassword, signOut } from 'firebase/auth';
 import {
   collection,
   connectFirestoreEmulator,
@@ -111,12 +106,15 @@ describe('Emulator integration: CSV import writes drafts only and matches demo J
       createdAt: FieldValue.serverTimestamp(),
       createdBy: 'csv-integration-test',
     });
-    await dsRef.collection('draft_config').doc('app').set({
-      ...demoConfig,
-      id: DATASET_ID,
-      isDemo: true,
-      status: 'draft',
-    });
+    await dsRef
+      .collection('draft_config')
+      .doc('app')
+      .set({
+        ...demoConfig,
+        id: DATASET_ID,
+        isDemo: true,
+        status: 'draft',
+      });
 
     await adminDb.collection('admins').doc(editorUid).set({
       name: 'CSV Editor',
@@ -196,8 +194,12 @@ describe('Emulator integration: CSV import writes drafts only and matches demo J
       ) as unknown[];
       const sortByKey = (arr: unknown[]) =>
         [...arr].sort((a, b) => {
-          const ka = String((a as Record<string, unknown>).id ?? (a as Record<string, unknown>).role);
-          const kb = String((b as Record<string, unknown>).id ?? (b as Record<string, unknown>).role);
+          const ka = String(
+            (a as Record<string, unknown>).id ?? (a as Record<string, unknown>).role,
+          );
+          const kb = String(
+            (b as Record<string, unknown>).id ?? (b as Record<string, unknown>).role,
+          );
           return ka.localeCompare(kb);
         });
 

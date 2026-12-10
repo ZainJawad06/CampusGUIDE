@@ -25,7 +25,7 @@ import { cacheEmergencyContacts } from './services/emergencyCache';
 /**
  * C3. Search screen — handles all 5 outcomes (single redirect, emergency situation,
  * situation/list, DidYouMean ambiguity, NoResult + debounced sanitized search logging)
- * plus Web Speech voice search and optional ?debug=voice matrix panel.
+ * plus Web Speech voice search.
  */
 export function Search() {
   const dataset = useActiveDataset();
@@ -36,7 +36,6 @@ export function Search() {
   const { ut, language } = useUserT();
 
   const urlQuery = searchParams.get('q') ?? '';
-  const debugVoice = searchParams.get('debug') === 'voice';
 
   const [prevUrlQuery, setPrevUrlQuery] = useState<string>(urlQuery);
   const [query, setQuery] = useState<string>(urlQuery);
@@ -189,11 +188,7 @@ export function Search() {
                 featured={highlightFirst && idx === 0}
                 lang={language}
                 leading={
-                  <CategoryThumb
-                    category={loc.category}
-                    locationId={loc.id}
-                    tags={loc.tags}
-                  />
+                  <CategoryThumb category={loc.category} locationId={loc.id} tags={loc.tags} />
                 }
                 meta={getText(loc.whereText, language)}
                 title={getText(loc.name, language)}
@@ -317,7 +312,10 @@ export function Search() {
       {/* Idle state: show quick suggestions */}
       {!activeQuery && !searchError ? (
         <PaperCard as="section" ariaLabel={ut('portal.search.suggestionsLabel')}>
-          <p lang={language} className="pi-mono text-[13px] leading-relaxed text-[var(--ink-muted)]">
+          <p
+            lang={language}
+            className="pi-mono text-[13px] leading-relaxed text-[var(--ink-muted)]"
+          >
             {ut('portal.search.idlePrompt')}
           </p>
           <div className="mt-3 flex flex-wrap gap-2">
@@ -359,7 +357,10 @@ export function Search() {
               aria-label={ut('portal.search.urgentTitle')}
               className="rounded-[14px] border border-[var(--terracotta)] bg-[var(--terracotta)] p-4 text-[var(--cream-text)] shadow-[var(--shadow)]"
             >
-              <h2 lang={language} className="pi-serif text-[24px] leading-tight text-[var(--cream-text)]">
+              <h2
+                lang={language}
+                className="pi-serif text-[24px] leading-tight text-[var(--cream-text)]"
+              >
                 {ut('portal.search.urgentTitle')}
               </h2>
               <div className="mt-3 space-y-2">
@@ -370,7 +371,10 @@ export function Search() {
                     className="flex min-h-[54px] items-center justify-between gap-3 rounded-[10px] bg-[var(--paper-soft)] px-3.5 py-2.5 text-[var(--ink)] no-underline shadow-xs active:scale-[0.98]"
                   >
                     <span className="min-w-0">
-                      <span lang={language} className="pi-serif block text-[17px] leading-snug break-words">
+                      <span
+                        lang={language}
+                        className="pi-serif block text-[17px] leading-snug break-words"
+                      >
                         {getText(em.label, language)}
                       </span>
                       <span className="pi-mono block text-[12px] text-[var(--ink-muted)]">
@@ -386,11 +390,7 @@ export function Search() {
             </section>
           ) : null}
 
-          {renderLocationList(
-            outcome.locationIds,
-            ut('portal.search.situationTitle'),
-            true,
-          )}
+          {renderLocationList(outcome.locationIds, ut('portal.search.situationTitle'), true)}
         </div>
       ) : null}
 
@@ -406,31 +406,6 @@ export function Search() {
           onSelectSuggestion={handleSelectSuggestion}
           onReportMissing={() => setFeedbackOpen(true)}
         />
-      ) : null}
-
-      {/* Dev-only voice test matrix recorder (hidden unless ?debug=voice) */}
-      {debugVoice ? (
-        <PaperCard className="mt-6 space-y-2" ariaLabel="Voice Debug Matrix">
-          <h2 className="pi-mono text-[12px] font-bold uppercase text-[var(--navy-700)]">
-            Voice Matrix Debug (?debug=voice)
-          </h2>
-          <p className="pi-mono text-[11px] text-[var(--ink-muted)]">
-            Supported: {String(voice.supported)} · Active speechLang: {voice.speechLang}
-          </p>
-          {voice.matrixLog.length === 0 ? (
-            <p className="pi-mono text-[11px] text-[var(--ink-muted)]">
-              Tap the mic button to record browser × language results.
-            </p>
-          ) : (
-            <ul className="space-y-1 pi-mono text-[11px]">
-              {voice.matrixLog.map((row, idx) => (
-                <li key={`${row.at}-${idx}`} className="border-t border-[var(--paper-edge)] pt-1">
-                  [{row.status}] {row.lang} — {row.detail}
-                </li>
-              ))}
-            </ul>
-          )}
-        </PaperCard>
       ) : null}
 
       <FeedbackSheet

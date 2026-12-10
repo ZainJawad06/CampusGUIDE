@@ -84,9 +84,7 @@ describe('WP8 error boundaries and resilience', () => {
       </AppProviders>,
     );
 
-    expect(
-      await screen.findByRole('heading', { level: 1 }, { timeout: 4000 }),
-    ).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { level: 1 }, { timeout: 4000 })).toBeInTheDocument();
   });
 
   it('does not crash search when optional translations or altNames/roman lists are missing', async () => {

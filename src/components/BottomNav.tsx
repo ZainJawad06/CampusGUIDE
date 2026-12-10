@@ -29,9 +29,7 @@ export function BottomNav({ items, ariaLabel, lang }: BottomNavProps) {
               key={item.id}
               to={item.to}
               aria-current={item.active ? 'page' : undefined}
-              className={`pi-bottom-nav__item ${
-                item.active ? 'pi-bottom-nav__item--active' : ''
-              }`}
+              className={`pi-bottom-nav__item ${item.active ? 'pi-bottom-nav__item--active' : ''}`}
             >
               <span className="pi-bottom-nav__icon" aria-hidden="true">
                 {item.icon}

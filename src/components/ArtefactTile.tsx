@@ -50,10 +50,7 @@ export function ArtefactTile({
         >
           {caption}
         </p>
-        <p
-          lang={lang}
-          className="pi-serif text-[19px] leading-tight text-[var(--ink)] break-words"
-        >
+        <p lang={lang} className="pi-serif text-[19px] leading-tight text-[var(--ink)] break-words">
           {title}
         </p>
       </div>

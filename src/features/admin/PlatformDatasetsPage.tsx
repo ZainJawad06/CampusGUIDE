@@ -194,12 +194,18 @@ export function PlatformDatasetsPage() {
         </div>
 
         {error && (
-          <div role="alert" className="rounded-md border border-danger/40 bg-red-50 p-3 text-sm text-danger">
+          <div
+            role="alert"
+            className="rounded-md border border-danger/40 bg-red-50 p-3 text-sm text-danger"
+          >
             {error}
           </div>
         )}
         {message && (
-          <div role="status" className="rounded-md border border-success/40 bg-green-50 p-3 text-sm text-success">
+          <div
+            role="status"
+            className="rounded-md border border-success/40 bg-green-50 p-3 text-sm text-success"
+          >
             {message}
           </div>
         )}
@@ -294,7 +300,9 @@ export function PlatformDatasetsPage() {
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-text">Campus Name (English) *</label>
+                <label className="block text-xs font-medium text-text">
+                  Campus Name (English) *
+                </label>
                 <input
                   type="text"
                   required
@@ -338,7 +346,9 @@ export function PlatformDatasetsPage() {
               </label>
 
               <div>
-                <span className="block text-xs font-medium text-text">Languages (English required)</span>
+                <span className="block text-xs font-medium text-text">
+                  Languages (English required)
+                </span>
                 <div className="mt-1 flex flex-wrap gap-2">
                   {SUPPORTED_LANGUAGES.map((lang) => (
                     <label key={lang.code} className="inline-flex items-center gap-1.5 text-xs">

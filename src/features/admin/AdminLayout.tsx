@@ -28,10 +28,7 @@ export function AdminLayout() {
         <header className="pi-admin-header border-b border-white/10 bg-[var(--navy-900)]/95 print:hidden">
           <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3">
             <div className="flex flex-wrap items-center gap-4">
-              <Link
-                to="/admin"
-                className="pi-wordmark text-[24px] no-underline hover:opacity-90"
-              >
+              <Link to="/admin" className="pi-wordmark text-[24px] no-underline hover:opacity-90">
                 {APP_NAME}{' '}
                 <span className="pi-mono ml-1 rounded bg-[var(--terracotta)] px-1.5 py-0.5 text-[11px] font-bold uppercase tracking-wider text-[var(--cream-text)] align-middle">
                   Admin

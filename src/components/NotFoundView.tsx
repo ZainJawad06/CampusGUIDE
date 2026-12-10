@@ -25,7 +25,10 @@ export function NotFoundView({ title, message, homeTo, homeLabel }: NotFoundView
         >
           <div className="relative z-[2] flex flex-col items-center gap-3 py-3">
             <Envelope size={88} />
-            <h1 id="not-found-title" className="pi-serif text-[26px] leading-tight text-[var(--ink)]">
+            <h1
+              id="not-found-title"
+              className="pi-serif text-[26px] leading-tight text-[var(--ink)]"
+            >
               {title}
             </h1>
             <p className="pi-mono text-[13px] leading-relaxed text-[var(--ink-muted)]">{message}</p>

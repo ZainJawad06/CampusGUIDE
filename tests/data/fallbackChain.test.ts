@@ -1,8 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import {
-  mergeBundleChunks,
-  resolveDatasetWithFallback,
-} from '../../src/data/fallbackChain';
+import { mergeBundleChunks, resolveDatasetWithFallback } from '../../src/data/fallbackChain';
 import type { DatasetData } from '../../src/data/types';
 
 function makeDataset(source: 'live' | 'cache' | 'bundled', version = 'v1'): DatasetData {

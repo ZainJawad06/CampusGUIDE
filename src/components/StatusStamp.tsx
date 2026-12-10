@@ -13,10 +13,7 @@ export interface StatusStampProps {
  */
 export function StatusStamp({ state, label, className = '', lang }: StatusStampProps) {
   return (
-    <span
-      lang={lang}
-      className={`pi-stamp pi-stamp--${state} pi-en-upper ${className}`}
-    >
+    <span lang={lang} className={`pi-stamp pi-stamp--${state} pi-en-upper ${className}`}>
       {label}
     </span>
   );

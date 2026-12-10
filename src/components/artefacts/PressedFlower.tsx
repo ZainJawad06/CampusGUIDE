@@ -44,7 +44,14 @@ export function PressedFlower({ size, className, title, src }: ArtefactProps) {
           </g>
         ))}
         {/* Golden stamen centre */}
-        <circle cx="32" cy="28" r="5.2" fill="url(#pi-grad-brass)" stroke="#7A5B1F" strokeWidth="0.7" />
+        <circle
+          cx="32"
+          cy="28"
+          r="5.2"
+          fill="url(#pi-grad-brass)"
+          stroke="#7A5B1F"
+          strokeWidth="0.7"
+        />
         <circle cx="30.5" cy="26.8" r="1" fill="#FFF7DF" opacity="0.85" />
         <circle cx="33.8" cy="27.5" r="0.9" fill="#FFF7DF" opacity="0.75" />
         <circle cx="32" cy="29.8" r="0.9" fill="#FFF7DF" opacity="0.75" />

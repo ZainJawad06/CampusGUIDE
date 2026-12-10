@@ -119,13 +119,7 @@
       "noResultBody": "Try one of these common campus searches, or let the campus team know what is missing.",
       "reportMissing": "Report missing info",
       "suggestionsLabel": "Common searches",
-      "suggestions": [
-        "fee counter",
-        "library",
-        "canteen",
-        "lost my id",
-        "hostel"
-      ],
+      "suggestions": ["fee counter", "library", "canteen", "lost my id", "hostel"],
       "idlePrompt": "Search by place name, building, or describe what you need.",
       "errorTitle": "Couldn't search right now",
       "errorBody": "Something interrupted the search. Please try again."

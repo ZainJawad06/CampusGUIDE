@@ -11,12 +11,7 @@ import type {
 import { SUPPORTED_LANGUAGES, type LanguageCode } from '../../i18n/languages';
 
 export type WizardStepId =
-  | 'config'
-  | 'locations'
-  | 'emergency'
-  | 'overrides'
-  | 'journeys'
-  | 'situations';
+  'config' | 'locations' | 'emergency' | 'overrides' | 'journeys' | 'situations';
 
 export interface WizardState {
   skippedSteps: Partial<Record<WizardStepId, boolean>>;
@@ -79,7 +74,9 @@ function hasLocationTimings(loc: Location): boolean {
   if (loc.open24x7) return true;
   const weekly = loc.timings?.weekly;
   if (!weekly) return false;
-  return Object.values(weekly).some((intervals) => Array.isArray(intervals) && intervals.length > 0);
+  return Object.values(weekly).some(
+    (intervals) => Array.isArray(intervals) && intervals.length > 0,
+  );
 }
 
 function isRealQrBaseUrl(url: string | undefined): boolean {
@@ -223,7 +220,9 @@ export function computeCompleteness(input: CompletenessInput): CompletenessResul
         WIZARD_STEP_WEIGHTS.locations - 1,
         Math.max(
           5,
-          Math.round((completeLocationsCount / activeLocations.length) * (WIZARD_STEP_WEIGHTS.locations - 4)),
+          Math.round(
+            (completeLocationsCount / activeLocations.length) * (WIZARD_STEP_WEIGHTS.locations - 4),
+          ),
         ),
       );
     }
@@ -238,7 +237,9 @@ export function computeCompleteness(input: CompletenessInput): CompletenessResul
   });
 
   // 3. Emergency contacts (weight 15)
-  const validEmergency = emergency.filter((e) => Boolean(e.phone?.trim()) && Boolean(e.label?.en?.trim()));
+  const validEmergency = emergency.filter(
+    (e) => Boolean(e.phone?.trim()) && Boolean(e.label?.en?.trim()),
+  );
   let emgStatus: CompletenessStepStatus = 'incomplete';
   let emgEarned = 0;
 

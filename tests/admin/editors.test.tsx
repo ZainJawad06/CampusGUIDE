@@ -87,8 +87,22 @@ describe('shared editor components', () => {
 
     const refs = findLocationReferences('LIB-MAIN', {
       locations: [gate],
-      journeys: [{ role: 'student', title: { en: 'Student' }, steps: [{ order: 1, locationId: 'LIB-MAIN' }] }],
-      situations: [{ id: 'SIT-1', phrases: { en: ['books'] }, tags: [], locationIds: ['LIB-MAIN'], isEmergency: false }],
+      journeys: [
+        {
+          role: 'student',
+          title: { en: 'Student' },
+          steps: [{ order: 1, locationId: 'LIB-MAIN' }],
+        },
+      ],
+      situations: [
+        {
+          id: 'SIT-1',
+          phrases: { en: ['books'] },
+          tags: [],
+          locationIds: ['LIB-MAIN'],
+          isEmergency: false,
+        },
+      ],
       ambiguity: [
         {
           id: 'AMB-1',
@@ -110,7 +124,13 @@ describe('shared editor components', () => {
         },
       ],
       overrides: [
-        { id: '2026-12-10_LIB-MAIN', date: '2026-12-10', scope: 'LIB-MAIN', type: 'closed', reason: { en: 'Closed' } },
+        {
+          id: '2026-12-10_LIB-MAIN',
+          date: '2026-12-10',
+          scope: 'LIB-MAIN',
+          type: 'closed',
+          reason: { en: 'Closed' },
+        },
       ],
     });
 

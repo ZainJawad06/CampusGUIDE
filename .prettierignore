@@ -1,0 +1,7 @@
+dist/
+node_modules/
+.firebase/
+coverage/
+public/data/
+docs/
+package-lock.json

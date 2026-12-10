@@ -39,7 +39,8 @@ export function IdPicker({
   const available = useMemo(
     () =>
       locations.filter(
-        (loc) => !loc.deleted && loc.id !== excludeId && matchesLocation(loc, search.trim().toLowerCase()),
+        (loc) =>
+          !loc.deleted && loc.id !== excludeId && matchesLocation(loc, search.trim().toLowerCase()),
       ),
     [locations, excludeId, search],
   );
@@ -50,10 +51,7 @@ export function IdPicker({
       ? [value]
       : [];
 
-  const nameById = useMemo(
-    () => new Map(locations.map((l) => [l.id, l.name.en])),
-    [locations],
-  );
+  const nameById = useMemo(() => new Map(locations.map((l) => [l.id, l.name.en])), [locations]);
 
   const addOrSelect = (id: string) => {
     if (multiple) {
@@ -187,7 +185,9 @@ export function IdPicker({
                     <span>
                       <code>{loc.id}</code> — {loc.name.en}
                     </span>
-                    <span className="text-[11px] text-text-muted">{isPicked ? 'Selected' : 'Pick'}</span>
+                    <span className="text-[11px] text-text-muted">
+                      {isPicked ? 'Selected' : 'Pick'}
+                    </span>
                   </button>
                 </li>
               );

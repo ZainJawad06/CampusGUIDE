@@ -56,7 +56,8 @@ export function Checklist() {
   }, [datasetId, activeRole]);
 
   const locationMap = useMemo(
-    () => new Map<string, Location>(dataset.locations.filter((l) => !l.deleted).map((l) => [l.id, l])),
+    () =>
+      new Map<string, Location>(dataset.locations.filter((l) => !l.deleted).map((l) => [l.id, l])),
     [dataset.locations],
   );
 
@@ -150,7 +151,10 @@ export function Checklist() {
         <TicketDivider />
 
         {sortedSteps.length === 0 ? (
-          <p lang={language} className="pi-mono py-6 text-center text-[13px] text-[var(--ink-muted)]">
+          <p
+            lang={language}
+            className="pi-mono py-6 text-center text-[13px] text-[var(--ink-muted)]"
+          >
             {ut('portal.checklist.empty')}
           </p>
         ) : (
@@ -258,11 +262,7 @@ export function Checklist() {
                         onTogglePacked={togglePacked}
                       />
 
-                      <Button
-                        to={`${basePath}/l/${loc.id}`}
-                        variant="primary"
-                        fullWidth
-                      >
+                      <Button to={`${basePath}/l/${loc.id}`} variant="primary" fullWidth>
                         {ut('portal.checklist.openDetails')}
                       </Button>
                     </div>

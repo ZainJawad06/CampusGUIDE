@@ -11,7 +11,13 @@ import { buildSnapshotZipBytes } from '../../src/features/admin/snapshotZip';
 describe('search log aggregation and snapshot zip export', () => {
   it('groups identical normalized search queries and sums counts', () => {
     const grouped = aggregateSearchLogs([
-      { docId: '1', query: '  Xerox   Shop ', lang: 'en', createdAt: '2026-12-08T10:00:00Z', count: 1 },
+      {
+        docId: '1',
+        query: '  Xerox   Shop ',
+        lang: 'en',
+        createdAt: '2026-12-08T10:00:00Z',
+        count: 1,
+      },
       { docId: '2', query: 'xerox shop', lang: 'en', createdAt: '2026-12-09T11:00:00Z', count: 1 },
       { docId: '3', query: 'bus stop', lang: 'en', createdAt: '2026-12-09T09:00:00Z', count: 1 },
     ]);

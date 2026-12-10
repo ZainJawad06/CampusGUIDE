@@ -31,12 +31,7 @@ import {
   type DatasetMember,
   type DatasetMemberRole,
 } from './schemas';
-import type {
-  DatasetConfig,
-  Feedback,
-  FeedbackStatus,
-  SearchLogEntry,
-} from './types';
+import type { DatasetConfig, Feedback, FeedbackStatus, SearchLogEntry } from './types';
 
 export interface DatasetSettingRecord extends DatasetConfig {
   archived?: boolean;
@@ -131,9 +126,7 @@ export function createFirestoreAdminService(injectedDb?: Firestore) {
 
     async listDatasetsByIds(ids: readonly string[]): Promise<DatasetSettingRecord[]> {
       if (ids.length === 0) return [];
-      const docs = await Promise.all(
-        ids.map((id) => getDocFromServer(doc(db(), 'datasets', id))),
-      );
+      const docs = await Promise.all(ids.map((id) => getDocFromServer(doc(db(), 'datasets', id))));
       const out: DatasetSettingRecord[] = [];
       for (const d of docs) {
         if (!d.exists()) continue;
@@ -202,7 +195,13 @@ export function createFirestoreAdminService(injectedDb?: Firestore) {
     },
 
     async upsertAdminByOwner(
-      input: { uid: string; name: string; email: string; active: boolean; isPlatformOwner: boolean },
+      input: {
+        uid: string;
+        name: string;
+        email: string;
+        active: boolean;
+        isPlatformOwner: boolean;
+      },
       actorUid: string,
     ): Promise<void> {
       const ref = doc(db(), 'admins', input.uid.trim());
@@ -350,11 +349,10 @@ export function createFirestoreAdminService(injectedDb?: Firestore) {
     },
 
     // Draft collections
-    async listDraftDocs(
-      datasetId: string,
-      type: DraftContentType,
-    ): Promise<DraftRecordWrapper[]> {
-      const snap = await getDocsFromServer(collection(db(), 'datasets', datasetId, `draft_${type}`));
+    async listDraftDocs(datasetId: string, type: DraftContentType): Promise<DraftRecordWrapper[]> {
+      const snap = await getDocsFromServer(
+        collection(db(), 'datasets', datasetId, `draft_${type}`),
+      );
       return snap.docs
         .map((d) => {
           const decoded = decodeFirestoreDoc(type, d.data() as Record<string, unknown>);
@@ -529,19 +527,13 @@ export function createFirestoreAdminService(injectedDb?: Firestore) {
             ? (raw.skippedSteps as WizardState['skippedSteps'])
             : {},
         lastStep:
-          typeof raw.lastStep === 'string'
-            ? (raw.lastStep as WizardState['lastStep'])
-            : undefined,
+          typeof raw.lastStep === 'string' ? (raw.lastStep as WizardState['lastStep']) : undefined,
         updatedAt: typeof raw.updatedAt === 'string' ? raw.updatedAt : undefined,
         updatedBy: typeof raw.updatedBy === 'string' ? raw.updatedBy : undefined,
       };
     },
 
-    async saveWizardState(
-      datasetId: string,
-      state: WizardState,
-      actorUid: string,
-    ): Promise<void> {
+    async saveWizardState(datasetId: string, state: WizardState, actorUid: string): Promise<void> {
       await setDoc(doc(db(), 'datasets', datasetId, 'wizard', 'state'), {
         skippedSteps: state.skippedSteps ?? {},
         ...(state.lastStep ? { lastStep: state.lastStep } : {}),

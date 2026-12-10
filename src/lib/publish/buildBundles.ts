@@ -112,8 +112,7 @@ export function summarise(
     softDeletedCounts[type] = collected.softDeletedIds[type].length;
   }
 
-  const requiresTodoAck =
-    collected.config.isDemo && validation.todoVerifyHits.length > 0;
+  const requiresTodoAck = collected.config.isDemo && validation.todoVerifyHits.length > 0;
 
   return {
     datasetId: collected.config.id,

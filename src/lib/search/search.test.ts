@@ -141,7 +141,15 @@ function makeDataset(): DatasetData {
         tags: ['practical', 'coding'],
         open24x7: false,
         timings: {
-          weekly: { mon: [['09:00', '17:00']], tue: [], wed: [], thu: [], fri: [], sat: [], sun: [] },
+          weekly: {
+            mon: [['09:00', '17:00']],
+            tue: [],
+            wed: [],
+            thu: [],
+            fri: [],
+            sat: [],
+            sun: [],
+          },
         },
         contacts: [],
         documents: [],
@@ -160,7 +168,15 @@ function makeDataset(): DatasetData {
         tags: ['practical', 'physics'],
         open24x7: false,
         timings: {
-          weekly: { mon: [['09:00', '17:00']], tue: [], wed: [], thu: [], fri: [], sat: [], sun: [] },
+          weekly: {
+            mon: [['09:00', '17:00']],
+            tue: [],
+            wed: [],
+            thu: [],
+            fri: [],
+            sat: [],
+            sun: [],
+          },
         },
         contacts: [],
         documents: [],

@@ -3,6 +3,7 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { APP_NAME } from '../../app/constants';
 import { useActiveDataset } from '../../app/layout';
 import {
+  ArtefactIllustration,
   BrassArrow,
   BrassMic,
   CategoryThumb,
@@ -41,7 +42,7 @@ import {
 } from './hooks/useUserT';
 import { useVoiceSearch } from './hooks/useVoiceSearch';
 import LanguageChooser from './LanguageChooser';
-import { PortalShell, renderArtefact } from './PortalShell';
+import { PortalShell } from './PortalShell';
 import { cacheEmergencyContacts } from './services/emergencyCache';
 
 const ROLE_ARTEFACT_CONFIG: readonly {
@@ -242,7 +243,10 @@ export function Home() {
     }
   };
 
-  const updatedShort = formatShortDate(dataset.meta.publishedAt ?? dataset.meta.updatedAt, language);
+  const updatedShort = formatShortDate(
+    dataset.meta.publishedAt ?? dataset.meta.updatedAt,
+    language,
+  );
 
   return (
     <PortalShell datasetId={datasetId} activeTab="home" backdrop="gradient">
@@ -392,7 +396,10 @@ export function Home() {
         <TicketDivider />
 
         {filteredRows.length === 0 ? (
-          <p lang={language} className="pi-mono py-6 text-center text-[13px] text-[var(--ink-muted)]">
+          <p
+            lang={language}
+            className="pi-mono py-6 text-center text-[13px] text-[var(--ink-muted)]"
+          >
             {ut('home.noLocations')}
           </p>
         ) : (
@@ -403,11 +410,7 @@ export function Home() {
                 to={`${basePath}/l/${loc.id}`}
                 lang={language}
                 leading={
-                  <CategoryThumb
-                    category={loc.category}
-                    locationId={loc.id}
-                    tags={loc.tags}
-                  />
+                  <CategoryThumb category={loc.category} locationId={loc.id} tags={loc.tags} />
                 }
                 meta={getText(loc.whereText, language)}
                 title={getText(loc.name, language)}
@@ -455,7 +458,7 @@ export function Home() {
                 to={`${basePath}/l/${loc.id}`}
                 tiltIndex={idx}
                 lang={language}
-                artefact={renderArtefact(getArtefactKindForLocation(loc), 96)}
+                artefact={<ArtefactIllustration kind={getArtefactKindForLocation(loc)} size={96} />}
                 caption={formatStatusLabel(status, ut, language, 'caption')}
                 title={getText(loc.name, language)}
               />

@@ -1,5 +1,11 @@
 import { strToU8, zipSync } from 'fflate';
-import { collection, doc, getDocFromServer, getDocsFromServer, type Firestore } from 'firebase/firestore';
+import {
+  collection,
+  doc,
+  getDocFromServer,
+  getDocsFromServer,
+  type Firestore,
+} from 'firebase/firestore';
 import type { DraftContentType } from '../../data/adminService';
 import { mergeBundleChunks, type BundleChunkDocLike } from '../../data/fallbackChain';
 import {
@@ -42,11 +48,15 @@ export async function exportLiveSnapshotZip(
 ): Promise<{ zipBytes: Uint8Array; counts: Record<string, number> }> {
   const configSnap = await getDocFromServer(doc(db, 'datasets', datasetId, 'config', 'app'));
   if (!configSnap.exists()) {
-    throw new Error(`No published live config found for "${datasetId}". Publish first before exporting.`);
+    throw new Error(
+      `No published live config found for "${datasetId}". Publish first before exporting.`,
+    );
   }
   const config = DatasetConfigSchema.parse(configSnap.data());
 
-  const bundlesSnap = await getDocsFromServer(collection(db, 'datasets', datasetId, 'live_bundles'));
+  const bundlesSnap = await getDocsFromServer(
+    collection(db, 'datasets', datasetId, 'live_bundles'),
+  );
   const docsByType = new Map<DraftContentType, BundleChunkDocLike[]>();
   for (const d of bundlesSnap.docs) {
     const raw = d.data() as Record<string, unknown>;

@@ -5,8 +5,11 @@
   font-style: normal;
   font-display: swap;
   font-weight: 400;
-  src: url('@fontsource/noto-serif-kannada/files/noto-serif-kannada-kannada-400-normal.woff2') format('woff2');
-  unicode-range: U+0951-0952,U+0964-0965,U+0C80-0CF3,U+1CD0,U+1CD2-1CD3,U+1CDA,U+1CF2,U+1CF4,U+200C-200D,U+20B9,U+25CC,U+A830-A835;
+  src: url('@fontsource/noto-serif-kannada/files/noto-serif-kannada-kannada-400-normal.woff2')
+    format('woff2');
+  unicode-range:
+    U+0951-0952, U+0964-0965, U+0C80-0CF3, U+1CD0, U+1CD2-1CD3, U+1CDA, U+1CF2, U+1CF4, U+200C-200D,
+    U+20B9, U+25CC, U+A830-A835;
 }
 
 @font-face {
@@ -14,8 +17,11 @@
   font-style: normal;
   font-display: swap;
   font-weight: 500;
-  src: url('@fontsource/noto-serif-kannada/files/noto-serif-kannada-kannada-500-normal.woff2') format('woff2');
-  unicode-range: U+0951-0952,U+0964-0965,U+0C80-0CF3,U+1CD0,U+1CD2-1CD3,U+1CDA,U+1CF2,U+1CF4,U+200C-200D,U+20B9,U+25CC,U+A830-A835;
+  src: url('@fontsource/noto-serif-kannada/files/noto-serif-kannada-kannada-500-normal.woff2')
+    format('woff2');
+  unicode-range:
+    U+0951-0952, U+0964-0965, U+0C80-0CF3, U+1CD0, U+1CD2-1CD3, U+1CDA, U+1CF2, U+1CF4, U+200C-200D,
+    U+20B9, U+25CC, U+A830-A835;
 }
 
 @font-face {
@@ -23,8 +29,11 @@
   font-style: normal;
   font-display: swap;
   font-weight: 600;
-  src: url('@fontsource/noto-serif-kannada/files/noto-serif-kannada-kannada-600-normal.woff2') format('woff2');
-  unicode-range: U+0951-0952,U+0964-0965,U+0C80-0CF3,U+1CD0,U+1CD2-1CD3,U+1CDA,U+1CF2,U+1CF4,U+200C-200D,U+20B9,U+25CC,U+A830-A835;
+  src: url('@fontsource/noto-serif-kannada/files/noto-serif-kannada-kannada-600-normal.woff2')
+    format('woff2');
+  unicode-range:
+    U+0951-0952, U+0964-0965, U+0C80-0CF3, U+1CD0, U+1CD2-1CD3, U+1CDA, U+1CF2, U+1CF4, U+200C-200D,
+    U+20B9, U+25CC, U+A830-A835;
 }
 
 @font-face {
@@ -32,8 +41,11 @@
   font-style: normal;
   font-display: swap;
   font-weight: 400;
-  src: url('@fontsource/noto-sans-kannada/files/noto-sans-kannada-kannada-400-normal.woff2') format('woff2');
-  unicode-range: U+0951-0952,U+0964-0965,U+0C80-0CF3,U+1CD0,U+1CD2-1CD3,U+1CDA,U+1CF2,U+1CF4,U+200C-200D,U+20B9,U+25CC,U+A830-A835;
+  src: url('@fontsource/noto-sans-kannada/files/noto-sans-kannada-kannada-400-normal.woff2')
+    format('woff2');
+  unicode-range:
+    U+0951-0952, U+0964-0965, U+0C80-0CF3, U+1CD0, U+1CD2-1CD3, U+1CDA, U+1CF2, U+1CF4, U+200C-200D,
+    U+20B9, U+25CC, U+A830-A835;
 }
 
 @font-face {
@@ -41,8 +53,11 @@
   font-style: normal;
   font-display: swap;
   font-weight: 600;
-  src: url('@fontsource/noto-sans-kannada/files/noto-sans-kannada-kannada-600-normal.woff2') format('woff2');
-  unicode-range: U+0951-0952,U+0964-0965,U+0C80-0CF3,U+1CD0,U+1CD2-1CD3,U+1CDA,U+1CF2,U+1CF4,U+200C-200D,U+20B9,U+25CC,U+A830-A835;
+  src: url('@fontsource/noto-sans-kannada/files/noto-sans-kannada-kannada-600-normal.woff2')
+    format('woff2');
+  unicode-range:
+    U+0951-0952, U+0964-0965, U+0C80-0CF3, U+1CD0, U+1CD2-1CD3, U+1CDA, U+1CF2, U+1CF4, U+200C-200D,
+    U+20B9, U+25CC, U+A830-A835;
 }
 
 @font-face {
@@ -50,6 +65,9 @@
   font-style: normal;
   font-display: swap;
   font-weight: 700;
-  src: url('@fontsource/noto-sans-kannada/files/noto-sans-kannada-kannada-700-normal.woff2') format('woff2');
-  unicode-range: U+0951-0952,U+0964-0965,U+0C80-0CF3,U+1CD0,U+1CD2-1CD3,U+1CDA,U+1CF2,U+1CF4,U+200C-200D,U+20B9,U+25CC,U+A830-A835;
+  src: url('@fontsource/noto-sans-kannada/files/noto-sans-kannada-kannada-700-normal.woff2')
+    format('woff2');
+  unicode-range:
+    U+0951-0952, U+0964-0965, U+0C80-0CF3, U+1CD0, U+1CD2-1CD3, U+1CDA, U+1CF2, U+1CF4, U+200C-200D,
+    U+20B9, U+25CC, U+A830-A835;
 }

@@ -122,7 +122,10 @@ export function AdminLoginPage() {
           {isFirebaseEnabled ? (
             <form onSubmit={(e) => void handleSubmit(e)} className="space-y-4">
               <div>
-                <label htmlFor="admin-email" className="pi-mono block text-[12px] font-bold text-[var(--ink)]">
+                <label
+                  htmlFor="admin-email"
+                  className="pi-mono block text-[12px] font-bold text-[var(--ink)]"
+                >
                   Email address
                 </label>
                 <input
@@ -138,7 +141,10 @@ export function AdminLoginPage() {
               </div>
 
               <div>
-                <label htmlFor="admin-password" className="pi-mono block text-[12px] font-bold text-[var(--ink)]">
+                <label
+                  htmlFor="admin-password"
+                  className="pi-mono block text-[12px] font-bold text-[var(--ink)]"
+                >
                   Password
                 </label>
                 <input

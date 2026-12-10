@@ -36,7 +36,14 @@ export function GinkgoLeaf({ size, className, title, src }: ArtefactProps) {
           'M44 56 L60 19',
           'M44 56 L67 28',
         ].map((d) => (
-          <path key={d} d={d} stroke="#DCE5A0" strokeWidth="0.7" opacity="0.52" strokeLinecap="round" />
+          <path
+            key={d}
+            d={d}
+            stroke="#DCE5A0"
+            strokeWidth="0.7"
+            opacity="0.52"
+            strokeLinecap="round"
+          />
         ))}
       </g>
     </ArtefactFrame>

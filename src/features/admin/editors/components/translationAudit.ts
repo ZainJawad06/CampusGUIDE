@@ -76,7 +76,10 @@ export function summariseMissingTranslations(
       ...loc.contacts.map((c) => c.label),
       ...loc.documents.map((d) => d.label),
     ];
-    if (loc.description && Object.values(loc.description).some((v) => typeof v === 'string' && v.trim())) {
+    if (
+      loc.description &&
+      Object.values(loc.description).some((v) => typeof v === 'string' && v.trim())
+    ) {
       fields.push(loc.description);
     }
     inspectItem(fields);

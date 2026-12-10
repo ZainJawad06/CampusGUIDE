@@ -909,7 +909,9 @@
   background-image:
     radial-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 0),
     linear-gradient(180deg, var(--navy-900) 0%, var(--navy-800) 100%);
-  background-size: 18px 18px, 100% 100%;
+  background-size:
+    18px 18px,
+    100% 100%;
   color: var(--ink);
 }
 

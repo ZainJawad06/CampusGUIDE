@@ -41,10 +41,3 @@ export function canAccessDataset(user: AdminUser | null, datasetId: string): boo
   }
   return user.datasetIds.includes(datasetId);
 }
-
-export function canPublishDataset(user: AdminUser | null, datasetId: string): boolean {
-  if (!canAccessDataset(user, datasetId) || !user) {
-    return false;
-  }
-  return user.role === 'owner' || user.role === 'supervisor';
-}

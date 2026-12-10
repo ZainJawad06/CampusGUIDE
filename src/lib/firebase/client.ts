@@ -75,8 +75,7 @@ export function getFirebaseApp(): FirebaseApp {
 }
 
 function createFirestoreInstance(app: FirebaseApp): Firestore {
-  const canUseIndexedDb =
-    typeof window !== 'undefined' && typeof window.indexedDB !== 'undefined';
+  const canUseIndexedDb = typeof window !== 'undefined' && typeof window.indexedDB !== 'undefined';
 
   if (canUseIndexedDb) {
     try {

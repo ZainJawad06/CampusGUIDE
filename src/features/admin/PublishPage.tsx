@@ -49,9 +49,7 @@ export function PublishPage() {
       createFirestoreAdminService().listPublishLogs(datasetId),
     ]);
     setSummary(preview.summary);
-    setMissingAudit(
-      summariseMissingTranslations(preview.collected, preview.draftConfig.languages),
-    );
+    setMissingAudit(summariseMissingTranslations(preview.collected, preview.draftConfig.languages));
     setLogs(publishLogs);
     setError(null);
   }, [datasetId]);
@@ -142,10 +140,7 @@ export function PublishPage() {
   };
 
   const canClickPublish = Boolean(
-    summary &&
-      summary.canPublish &&
-      (!summary.requiresTodoAck || todoAck) &&
-      !publishing,
+    summary && summary.canPublish && (!summary.requiresTodoAck || todoAck) && !publishing,
   );
 
   return (
@@ -179,12 +174,18 @@ export function PublishPage() {
         </div>
 
         {error && (
-          <div role="alert" className="rounded border border-danger/40 bg-red-50 p-3 text-sm text-danger">
+          <div
+            role="alert"
+            className="rounded border border-danger/40 bg-red-50 p-3 text-sm text-danger"
+          >
             {error}
           </div>
         )}
         {successMsg && (
-          <div role="status" className="rounded border border-success/40 bg-green-50 p-3 text-sm text-success">
+          <div
+            role="status"
+            className="rounded border border-success/40 bg-green-50 p-3 text-sm text-success"
+          >
             {successMsg}
           </div>
         )}
@@ -208,9 +209,7 @@ export function PublishPage() {
             {summary.validation.todoVerifyHits.length > 0 && (
               <section
                 className={`space-y-2 rounded-md border p-4 text-xs ${
-                  summary.isDemo
-                    ? 'border-warning/60 bg-amber-50'
-                    : 'border-danger/60 bg-red-50'
+                  summary.isDemo ? 'border-warning/60 bg-amber-50' : 'border-danger/60 bg-red-50'
                 }`}
               >
                 <h2 className="text-sm font-bold text-text">
@@ -298,7 +297,9 @@ export function PublishPage() {
             <section className="space-y-3 rounded-md border border-border p-4">
               <h2 className="text-sm font-bold text-text">Draft vs. Live Changes</h2>
               {!summary.hasChanges ? (
-                <p className="text-sm text-text-muted">Nothing to publish — live data matches drafts.</p>
+                <p className="text-sm text-text-muted">
+                  Nothing to publish — live data matches drafts.
+                </p>
               ) : (
                 <div className="space-y-2 text-xs">
                   {summary.diff.configChanged && (
@@ -312,9 +313,9 @@ export function PublishPage() {
                     if (!d.hasChanges) return null;
                     return (
                       <div key={type} className="rounded bg-surface-muted p-2">
-                        <strong className="capitalize">{type}:</strong>{' '}
-                        {d.added.length} added{d.added.length > 0 ? ` (${d.added.join(', ')})` : ''},{' '}
-                        {d.changed.length} changed
+                        <strong className="capitalize">{type}:</strong> {d.added.length} added
+                        {d.added.length > 0 ? ` (${d.added.join(', ')})` : ''}, {d.changed.length}{' '}
+                        changed
                         {d.changed.length > 0
                           ? ` (${d.changed.map((c) => `${c.id}[${c.changedFields.join(',')}]`).join('; ')})`
                           : ''}
@@ -380,9 +381,8 @@ export function PublishPage() {
                       ) : null}
                     </div>
                     <div>
-                      <strong>Validation:</strong>{' '}
-                      {summary.validation.blockingErrors.length} blocking errors ·{' '}
-                      {summary.validation.warnings.length} warnings
+                      <strong>Validation:</strong> {summary.validation.blockingErrors.length}{' '}
+                      blocking errors · {summary.validation.warnings.length} warnings
                     </div>
                   </div>
 

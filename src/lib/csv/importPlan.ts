@@ -82,7 +82,12 @@ export function buildCollectionImportPreview(
     defaultPolicy?: ExistingCollisionPolicy;
     rowOverrides?: Record<string, ExistingCollisionPolicy>;
     rowNumberByKey?: Map<string, number>;
-    failedRows?: Array<{ rowNumber: number; key: string; errors: CsvIssue[]; warnings: CsvIssue[] }>;
+    failedRows?: Array<{
+      rowNumber: number;
+      key: string;
+      errors: CsvIssue[];
+      warnings: CsvIssue[];
+    }>;
   } = {},
 ): CollectionImportPreview {
   const defaultPolicy: ExistingCollisionPolicy = options.defaultPolicy ?? 'skip';

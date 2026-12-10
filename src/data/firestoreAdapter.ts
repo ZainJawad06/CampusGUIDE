@@ -182,11 +182,7 @@ export function createFirestoreDataService(options: FirestoreAdapterOptions = {}
     const config = DatasetConfigSchema.parse(configSnap.data());
     if (config.status !== 'active') return null;
 
-    return assembleDatasetFromBundleDocs(
-      config,
-      bundlesSnap,
-      mode === 'server' ? 'live' : 'cache',
-    );
+    return assembleDatasetFromBundleDocs(config, bundlesSnap, mode === 'server' ? 'live' : 'cache');
   }
 
   return {
@@ -253,7 +249,6 @@ export function createFirestoreDataService(options: FirestoreAdapterOptions = {}
       let lastSignature = '';
       let lastAssembled: DatasetData | null = null;
       let deliveredFromFirestore = false;
-      let devReadLogged = false;
 
       const serveBundledFallback = (): void => {
         clearTimeout(fallbackTimer);
@@ -293,17 +288,6 @@ export function createFirestoreDataService(options: FirestoreAdapterOptions = {}
               serveBundledFallback();
             }
             return;
-          }
-          if (
-            import.meta.env.DEV &&
-            !import.meta.env.VITEST &&
-            !devReadLogged &&
-            !latestBundles.metadata.fromCache
-          ) {
-            devReadLogged = true;
-            console.info(
-              `[CampusGuide DEV] Firestore visitor session reads for "${datasetId}": ${1 + latestBundles.docs.length} docs (1 config + ${latestBundles.docs.length} bundles)`,
-            );
           }
           const sig = `${source}|${JSON.stringify(latestConfig)}|${assembled.meta.version}|${assembled.meta.updatedAt}`;
           if (sig === lastSignature) {

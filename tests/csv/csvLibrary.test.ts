@@ -39,9 +39,7 @@ describe('CSV Library — Templates & Timing Grammar', () => {
       const raw = fs.readFileSync(templatePath, 'utf8');
       const firstLine = raw.replace(/^\uFEFF/, '').split(/\r?\n/)[0] ?? '';
       const headerCols = firstLine.split(',');
-      expect(headerCols, `${spec.templateFilename} headers mismatch`).toEqual([
-        ...spec.columns,
-      ]);
+      expect(headerCols, `${spec.templateFilename} headers mismatch`).toEqual([...spec.columns]);
     }
   });
 
@@ -88,8 +86,20 @@ describe('CSV Library — Templates & Timing Grammar', () => {
       warns: 1, // <= 16h outside late-night triggers verification warning
       formatted: '17:00-08:00',
     },
-    { cell: '17:00-09:00', intervals: [['17:00', '09:00']], errs: 1, warns: 0, formatted: '17:00-09:00' },
-    { cell: '09:00-09:00', intervals: [['09:00', '09:00']], errs: 1, warns: 0, formatted: '09:00-09:00' },
+    {
+      cell: '17:00-09:00',
+      intervals: [['17:00', '09:00']],
+      errs: 1,
+      warns: 0,
+      formatted: '17:00-09:00',
+    },
+    {
+      cell: '09:00-09:00',
+      intervals: [['09:00', '09:00']],
+      errs: 1,
+      warns: 0,
+      formatted: '09:00-09:00',
+    },
     {
       cell: '09:00-13:00;12:30-17:00',
       intervals: [
@@ -141,10 +151,7 @@ describe('CSV Library — Demo Dataset Round-Trip', () => {
   };
 
   const demoCsvTexts = Object.fromEntries(
-    CSV_FILE_TYPES.map((ft) => [
-      ft,
-      fs.readFileSync(path.join(DEMO_CSV_DIR, `${ft}.csv`), 'utf8'),
-    ]),
+    CSV_FILE_TYPES.map((ft) => [ft, fs.readFileSync(path.join(DEMO_CSV_DIR, `${ft}.csv`), 'utf8')]),
   ) as Record<CsvFileType, string>;
 
   it('parses every demo CSV into records matching demo/*.json deeply (normalizing explicit empty strings & JSON-only updatedAt)', () => {
@@ -221,7 +228,9 @@ describe('CSV Library — Error & Excel Damage Catalogue', () => {
 
     const rowObjects: Record<string, string>[] = [];
     for (let i = 2; i <= 13; i += 1) {
-      rowObjects.push(makeLocRow({ id: `LOC-${i}`, name_en: `Block ${i}`, whereText_en: `Where ${i}` }));
+      rowObjects.push(
+        makeLocRow({ id: `LOC-${i}`, name_en: `Block ${i}`, whereText_en: `Where ${i}` }),
+      );
     }
     // Row 14: closing time before opening time (17:00-09:00 >= 16h span)
     rowObjects.push(makeLocRow({ id: 'LOC-14', timings_mon: '17:00-09:00' }));
@@ -252,15 +261,39 @@ describe('CSV Library — Error & Excel Damage Catalogue', () => {
     const errorMsgs = res.issues.filter((i) => i.severity === 'error').map((i) => i.message);
     const warnMsgs = res.issues.filter((i) => i.severity === 'warning').map((i) => i.message);
 
-    expect(errorMsgs.some((m) => m.includes('row 14:') && m.includes('closing time before opening time'))).toBe(true);
-    expect(errorMsgs.some((m) => m.includes('row 15:') && m.includes('literal pipe "|"'))).toBe(true);
-    expect(errorMsgs.some((m) => m.includes('row 15:') && m.includes('contacts_label_en has 2 items but contacts_phone has 1'))).toBe(true);
-    expect(errorMsgs.some((m) => m.includes('row 16:') && m.includes('duplicate id "LOC-2"'))).toBe(true);
-    expect(errorMsgs.some((m) => m.includes('row 16:') && m.includes('unknown category "badcat"'))).toBe(true);
-    expect(errorMsgs.some((m) => m.includes('row 16:') && m.includes('invalid boolean "maybe"'))).toBe(true);
-    expect(errorMsgs.some((m) => m.includes('row 16:') && m.includes('missing required English text in name_en'))).toBe(true);
+    expect(
+      errorMsgs.some(
+        (m) => m.includes('row 14:') && m.includes('closing time before opening time'),
+      ),
+    ).toBe(true);
+    expect(errorMsgs.some((m) => m.includes('row 15:') && m.includes('literal pipe "|"'))).toBe(
+      true,
+    );
+    expect(
+      errorMsgs.some(
+        (m) =>
+          m.includes('row 15:') &&
+          m.includes('contacts_label_en has 2 items but contacts_phone has 1'),
+      ),
+    ).toBe(true);
+    expect(errorMsgs.some((m) => m.includes('row 16:') && m.includes('duplicate id "LOC-2"'))).toBe(
+      true,
+    );
+    expect(
+      errorMsgs.some((m) => m.includes('row 16:') && m.includes('unknown category "badcat"')),
+    ).toBe(true);
+    expect(
+      errorMsgs.some((m) => m.includes('row 16:') && m.includes('invalid boolean "maybe"')),
+    ).toBe(true);
+    expect(
+      errorMsgs.some(
+        (m) => m.includes('row 16:') && m.includes('missing required English text in name_en'),
+      ),
+    ).toBe(true);
 
-    expect(warnMsgs.some((m) => m.includes('row 15:') && m.includes('scientific notation'))).toBe(true);
+    expect(warnMsgs.some((m) => m.includes('row 15:') && m.includes('scientific notation'))).toBe(
+      true,
+    );
     expect(warnMsgs.some((m) => m.includes('row 15:') && m.includes('TODO-VERIFY'))).toBe(true);
   });
 
@@ -278,25 +311,35 @@ describe('CSV Library — Error & Excel Damage Catalogue', () => {
     const ovRes = mapOverridesCsv(ovCsv, { enabledLanguages: ['en'] });
     const ovErrors = ovRes.issues.filter((i) => i.severity === 'error').map((i) => i.message);
     expect(ovErrors.some((m) => m.includes('invalid date "08/12/2026"'))).toBe(true);
-    expect(ovErrors.some((m) => m.includes('hours must be empty when override type is "closed"'))).toBe(true);
     expect(
-      ovRes.issues.some((i) => i.severity === 'warning' && i.message.includes('not enabled in this dataset')),
+      ovErrors.some((m) => m.includes('hours must be empty when override type is "closed"')),
+    ).toBe(true);
+    expect(
+      ovRes.issues.some(
+        (i) => i.severity === 'warning' && i.message.includes('not enabled in this dataset'),
+      ),
     ).toBe(true);
 
     const notCsv = `${UTF8_BOM}id,text_en,startAt,endAt,severity,locationId,extra_col\r\nN1,Test,2026-12-08 17:00,2026-12-08 09:00,info,,foo\r\n`;
     const notRes = mapNoticesCsv(notCsv, { enabledLanguages: ['en'] });
     expect(
-      notRes.issues.some((i) => i.severity === 'error' && i.message.includes('must be after startAt')),
+      notRes.issues.some(
+        (i) => i.severity === 'error' && i.message.includes('must be after startAt'),
+      ),
     ).toBe(true);
     expect(
-      notRes.issues.some((i) => i.severity === 'warning' && i.message.includes('unknown column "extra_col" ignored')),
+      notRes.issues.some(
+        (i) => i.severity === 'warning' && i.message.includes('unknown column "extra_col" ignored'),
+      ),
     ).toBe(true);
   });
 
   it('detects missing required columns, journey gaps, ambiguity < 2 options, and cross-file broken references', () => {
     const badHeaderLoc = `${UTF8_BOM}id,category,deleted,name_en,open24x7\r\nLOC-1,academic,FALSE,Lab,FALSE\r\n`;
     const badLocRes = mapLocationsCsv(badHeaderLoc, { enabledLanguages: ['en'] });
-    expect(badLocRes.fileErrors).toContain('missing required column "whereText_en" in locations.csv');
+    expect(badLocRes.fileErrors).toContain(
+      'missing required column "whereText_en" in locations.csv',
+    );
 
     const jCsv = serializeCsvRows('journeys', [
       { id: 'student', role: 'student', title_en: 'Student' },

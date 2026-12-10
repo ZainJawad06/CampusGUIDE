@@ -5,12 +5,7 @@ export const CAMPUS_TIMEZONE = 'Asia/Kolkata';
 
 export type DayKey = 'mon' | 'tue' | 'wed' | 'thu' | 'fri' | 'sat' | 'sun';
 
-export type OpenStatusState =
-  | 'open'
-  | 'closing_soon'
-  | 'closed'
-  | 'override_closed'
-  | 'no_timings';
+export type OpenStatusState = 'open' | 'closing_soon' | 'closed' | 'override_closed' | 'no_timings';
 
 export interface NextOpenInfo {
   when: 'today' | 'tomorrow' | 'weekday';
@@ -108,7 +103,10 @@ function parseMinutes(hhmm: string): number {
   return Number(hStr ?? 0) * 60 + Number(mStr ?? 0);
 }
 
-function addDaysToDateStr(dateStr: string, offsetDays: number): { dateStr: string; weekday: DayKey } {
+function addDaysToDateStr(
+  dateStr: string,
+  offsetDays: number,
+): { dateStr: string; weekday: DayKey } {
   const [y, m, d] = dateStr.split('-').map(Number);
   const utc = new Date(Date.UTC(y ?? 2026, (m ?? 1) - 1, (d ?? 1) + offsetDays));
   const year = utc.getUTCFullYear();
@@ -297,8 +295,7 @@ export function getOpenStatus(
     const evalResult = evaluateIntervalsNow(specialHours, [], nowMinutes);
     if (evalResult.isOpen && evalResult.minutesLeft !== undefined) {
       return {
-        state:
-          evalResult.minutesLeft <= CLOSING_SOON_THRESHOLD_MINUTES ? 'closing_soon' : 'open',
+        state: evalResult.minutesLeft <= CLOSING_SOON_THRESHOLD_MINUTES ? 'closing_soon' : 'open',
         closesAt: evalResult.closesAt,
         minutesLeft: evalResult.minutesLeft,
         reason: todayOverride.reason,
@@ -358,11 +355,7 @@ export function getOpenStatus(
  * Formats a canonical HH:MM string according to the user's 12-hour or 24-hour preference.
  * When `hour12` is omitted, respects the browser/locale default.
  */
-export function formatTimeOfDay(
-  hhmm: string,
-  locale: string = 'en-IN',
-  hour12?: boolean,
-): string {
+export function formatTimeOfDay(hhmm: string, locale: string = 'en-IN', hour12?: boolean): string {
   const [hStr, mStr] = hhmm.split(':');
   const h = Number(hStr ?? 0);
   const m = Number(mStr ?? 0);

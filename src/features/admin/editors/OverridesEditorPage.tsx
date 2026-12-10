@@ -15,10 +15,13 @@ export function OverridesEditorPage() {
   const { datasetId = '' } = useParams<{ datasetId: string }>();
   const { admin, getDatasetRole } = useAdminContext();
   const isSupervisor = roleMeetsMinimum(getDatasetRole(datasetId), 'supervisor');
-  const { config, items, loading, error: loadError, refresh } = useDraftCollection(
-    datasetId,
-    'overrides',
-  );
+  const {
+    config,
+    items,
+    loading,
+    error: loadError,
+    refresh,
+  } = useDraftCollection(datasetId, 'overrides');
   const { items: locWrappers } = useDraftCollection(datasetId, 'locations');
 
   const languages: readonly LanguageCode[] = config?.languages ?? ['en'];
@@ -47,12 +50,11 @@ export function OverridesEditorPage() {
     setConflictMsg(null);
     setStatusMsg(null);
 
-    const suggestedId =
-      editing.id.trim() || `${editing.date}_${editing.scope || 'all'}`;
+    const suggestedId = editing.id.trim() || `${editing.date}_${editing.scope || 'all'}`;
     const candidate: Override = {
       ...editing,
       id: suggestedId,
-      hours: editing.type === 'closed' ? undefined : editing.hours ?? [],
+      hours: editing.type === 'closed' ? undefined : (editing.hours ?? []),
     };
 
     if (isCreating && items.some((w) => w.docId === candidate.id)) {
@@ -103,7 +105,11 @@ export function OverridesEditorPage() {
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h1 className="text-xl font-bold text-text">Holidays &amp; Exam Overrides (Drafts)</h1>
         <div className="flex gap-2">
-          <button type="button" onClick={() => void refresh()} className="rounded border border-border px-3 py-1.5 text-xs">
+          <button
+            type="button"
+            onClick={() => void refresh()}
+            className="rounded border border-border px-3 py-1.5 text-xs"
+          >
             Refresh
           </button>
           <button
@@ -128,13 +134,25 @@ export function OverridesEditorPage() {
         </div>
       </div>
 
-      {loadError && <div className="rounded border border-danger/40 bg-red-50 p-3 text-xs text-danger">{loadError}</div>}
-      {statusMsg && <div className="rounded border border-success/40 bg-green-50 p-3 text-xs text-success">{statusMsg}</div>}
+      {loadError && (
+        <div className="rounded border border-danger/40 bg-red-50 p-3 text-xs text-danger">
+          {loadError}
+        </div>
+      )}
+      {statusMsg && (
+        <div className="rounded border border-success/40 bg-green-50 p-3 text-xs text-success">
+          {statusMsg}
+        </div>
+      )}
 
       <div className="grid gap-6 lg:grid-cols-[280px_1fr]">
         <div className="space-y-2">
           <label className="inline-flex items-center gap-1.5 text-xs">
-            <input type="checkbox" checked={showDeleted} onChange={(e) => setShowDeleted(e.target.checked)} />
+            <input
+              type="checkbox"
+              checked={showDeleted}
+              onChange={(e) => setShowDeleted(e.target.checked)}
+            />
             <span>Show deleted</span>
           </label>
           {loading ? (
@@ -144,7 +162,10 @@ export function OverridesEditorPage() {
               {visible.map((w) => {
                 const ovr = w.data as unknown as Override;
                 return (
-                  <li key={w.docId} className="flex items-start justify-between rounded border border-border p-2.5 text-xs">
+                  <li
+                    key={w.docId}
+                    className="flex items-start justify-between rounded border border-border p-2.5 text-xs"
+                  >
                     <button
                       type="button"
                       onClick={() => {
@@ -170,7 +191,13 @@ export function OverridesEditorPage() {
                             type="button"
                             onClick={() =>
                               void createFirestoreAdminService()
-                                .setDraftDeleted(datasetId, 'overrides', ovr.id, false, admin?.uid ?? 'admin')
+                                .setDraftDeleted(
+                                  datasetId,
+                                  'overrides',
+                                  ovr.id,
+                                  false,
+                                  admin?.uid ?? 'admin',
+                                )
                                 .then(refresh)
                             }
                             className="text-primary hover:underline"
@@ -196,7 +223,13 @@ export function OverridesEditorPage() {
                           type="button"
                           onClick={() =>
                             void createFirestoreAdminService()
-                              .setDraftDeleted(datasetId, 'overrides', ovr.id, true, admin?.uid ?? 'admin')
+                              .setDraftDeleted(
+                                datasetId,
+                                'overrides',
+                                ovr.id,
+                                true,
+                                admin?.uid ?? 'admin',
+                              )
                               .then(refresh)
                           }
                           className="text-danger hover:underline"
@@ -226,7 +259,11 @@ export function OverridesEditorPage() {
                   onOverwrite={() => void saveOverride(true)}
                 />
               )}
-              {formError && <div className="rounded border border-danger/40 bg-red-50 p-3 text-xs text-danger">{formError}</div>}
+              {formError && (
+                <div className="rounded border border-danger/40 bg-red-50 p-3 text-xs text-danger">
+                  {formError}
+                </div>
+              )}
 
               <div className="grid gap-3 sm:grid-cols-3">
                 <div>
@@ -241,7 +278,9 @@ export function OverridesEditorPage() {
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-text">Date (YYYY-MM-DD) *</label>
+                  <label className="block text-xs font-semibold text-text">
+                    Date (YYYY-MM-DD) *
+                  </label>
                   <input
                     type="date"
                     required
@@ -266,7 +305,8 @@ export function OverridesEditorPage() {
                       setEditing({
                         ...editing,
                         type: t,
-                        hours: t === 'special' ? editing.hours ?? [['09:00', '14:00']] : undefined,
+                        hours:
+                          t === 'special' ? (editing.hours ?? [['09:00', '14:00']]) : undefined,
                       });
                     }}
                     className="mt-1 w-full rounded border border-border px-3 py-2 text-sm"

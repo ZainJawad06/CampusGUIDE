@@ -69,7 +69,9 @@ export async function exportDatasetSnapshot(
     const docs = docsByType.get(type) ?? [];
     const merged = mergeBundleChunks(type, docs);
     if (!merged) {
-      throw new Error(`Dataset "${datasetId}" live bundle "${type}" is missing or has mismatched chunks.`);
+      throw new Error(
+        `Dataset "${datasetId}" live bundle "${type}" is missing or has mismatched chunks.`,
+      );
     }
     const validated = SCHEMAS[type].parse(merged.items);
     counts[type] = validated.length;

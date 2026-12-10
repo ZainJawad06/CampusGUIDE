@@ -48,13 +48,13 @@ export function hasFirebaseConfig(env: FirebaseEnvConfig = readFirebaseEnv()): b
     return true;
   }
   return Boolean(
-    env.VITE_FIREBASE_API_KEY &&
-      env.VITE_FIREBASE_PROJECT_ID &&
-      env.VITE_FIREBASE_APP_ID,
+    env.VITE_FIREBASE_API_KEY && env.VITE_FIREBASE_PROJECT_ID && env.VITE_FIREBASE_APP_ID,
   );
 }
 
-export function resolveFirebaseOptions(env: FirebaseEnvConfig = readFirebaseEnv()): FirebaseOptions {
+export function resolveFirebaseOptions(
+  env: FirebaseEnvConfig = readFirebaseEnv(),
+): FirebaseOptions {
   if (isEmulatorMode(env)) {
     return {
       apiKey: env.VITE_FIREBASE_API_KEY || DEFAULT_EMULATOR_OPTIONS.apiKey,

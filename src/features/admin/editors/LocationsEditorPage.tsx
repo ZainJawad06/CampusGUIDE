@@ -1,11 +1,7 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import { useParams, useSearchParams } from 'react-router-dom';
 import { createFirestoreAdminService } from '../../../data/firestoreAdminService';
-import {
-  LOCATION_CATEGORIES,
-  LocationIdSchema,
-  LocationSchema,
-} from '../../../data/schemas';
+import { LOCATION_CATEGORIES, LocationIdSchema, LocationSchema } from '../../../data/schemas';
 import type {
   AmbiguityGroup,
   Journey,
@@ -57,10 +53,13 @@ export function LocationsEditorPage() {
   const issueFilter = searchParams.get('filter') ?? '';
   const { admin, getDatasetRole } = useAdminContext();
   const isSupervisor = roleMeetsMinimum(getDatasetRole(datasetId), 'supervisor');
-  const { config, items, loading, error: loadError, refresh } = useDraftCollection(
-    datasetId,
-    'locations',
-  );
+  const {
+    config,
+    items,
+    loading,
+    error: loadError,
+    refresh,
+  } = useDraftCollection(datasetId, 'locations');
 
   const languages: readonly LanguageCode[] = config?.languages ?? ['en'];
 
@@ -100,10 +99,7 @@ export function LocationsEditorPage() {
     refs: LocationReferenceHit[];
   } | null>(null);
 
-  const allLocations = useMemo(
-    () => items.map((w) => w.data as unknown as Location),
-    [items],
-  );
+  const allLocations = useMemo(() => items.map((w) => w.data as unknown as Location), [items]);
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -204,7 +200,9 @@ export function LocationsEditorPage() {
       setIsCreating(false);
       setEditing(parsed.data);
       setBaselineSnapshot(JSON.stringify(parsed.data));
-      setStatusMsg(`Saved draft "${parsed.data.id}". Remember: a Supervisor must Publish for visitors to see changes.`);
+      setStatusMsg(
+        `Saved draft "${parsed.data.id}". Remember: a Supervisor must Publish for visitors to see changes.`,
+      );
       await refresh();
     } catch (err) {
       const msg = err instanceof Error ? err.message : 'Save failed.';
@@ -238,7 +236,9 @@ export function LocationsEditorPage() {
       locations: allLocations,
       journeys: journeys.filter((x) => !x.deleted).map((x) => x.data as unknown as Journey),
       situations: situations.filter((x) => !x.deleted).map((x) => x.data as unknown as Situation),
-      ambiguity: ambiguity.filter((x) => !x.deleted).map((x) => x.data as unknown as AmbiguityGroup),
+      ambiguity: ambiguity
+        .filter((x) => !x.deleted)
+        .map((x) => x.data as unknown as AmbiguityGroup),
       notices: notices.filter((x) => !x.deleted).map((x) => x.data as unknown as Notice),
       overrides: overrides.filter((x) => !x.deleted).map((x) => x.data as unknown as Override),
     });
@@ -308,12 +308,18 @@ export function LocationsEditorPage() {
       </div>
 
       {loadError && (
-        <div role="alert" className="rounded border border-danger/40 bg-red-50 p-3 text-sm text-danger">
+        <div
+          role="alert"
+          className="rounded border border-danger/40 bg-red-50 p-3 text-sm text-danger"
+        >
           {loadError}
         </div>
       )}
       {statusMsg && (
-        <div role="status" className="rounded border border-success/40 bg-green-50 p-3 text-sm text-success">
+        <div
+          role="status"
+          className="rounded border border-success/40 bg-green-50 p-3 text-sm text-success"
+        >
           {statusMsg}
         </div>
       )}
@@ -324,12 +330,14 @@ export function LocationsEditorPage() {
             Soft-delete {deleteCandidate.loc.name.en} ({deleteCandidate.loc.id})?
           </h2>
           {deleteCandidate.refs.length === 0 ? (
-            <p className="text-xs text-text">No other active draft items reference this location.</p>
+            <p className="text-xs text-text">
+              No other active draft items reference this location.
+            </p>
           ) : (
             <div className="space-y-1">
               <p className="text-xs font-semibold text-danger">
-                Where is this used ({deleteCandidate.refs.length} reference(s)) — Publish will
-                block until these references are updated:
+                Where is this used ({deleteCandidate.refs.length} reference(s)) — Publish will block
+                until these references are updated:
               </p>
               <ul className="list-disc pl-5 text-xs text-text">
                 {deleteCandidate.refs.map((r, i) => (
@@ -593,7 +601,10 @@ export function LocationsEditorPage() {
                 />
               )}
               {formError && (
-                <div role="alert" className="rounded border border-danger/40 bg-red-50 p-3 text-xs text-danger">
+                <div
+                  role="alert"
+                  className="rounded border border-danger/40 bg-red-50 p-3 text-xs text-danger"
+                >
                   {formError}
                 </div>
               )}

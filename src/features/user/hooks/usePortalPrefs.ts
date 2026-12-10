@@ -101,9 +101,7 @@ export function useChecklistTicks(datasetId: string, role: UserRole | null) {
     storageKey ? { [storageKey]: readStringArray(storageKey) } : {},
   );
 
-  const tickedIds = storageKey
-    ? (cache[storageKey] ?? readStringArray(storageKey))
-    : [];
+  const tickedIds = storageKey ? (cache[storageKey] ?? readStringArray(storageKey)) : [];
 
   const toggleTick = useCallback(
     (stepKey: string) => {
@@ -138,18 +136,14 @@ export function usePackedTicks(datasetId: string, role: UserRole | null) {
     storageKey ? { [storageKey]: readStringArray(storageKey) } : {},
   );
 
-  const packedKeys = storageKey
-    ? (cache[storageKey] ?? readStringArray(storageKey))
-    : [];
+  const packedKeys = storageKey ? (cache[storageKey] ?? readStringArray(storageKey)) : [];
 
   const togglePacked = useCallback(
     (key: string) => {
       if (!storageKey) return;
       setCache((prev) => {
         const current = prev[storageKey] ?? readStringArray(storageKey);
-        const next = current.includes(key)
-          ? current.filter((k) => k !== key)
-          : [...current, key];
+        const next = current.includes(key) ? current.filter((k) => k !== key) : [...current, key];
         safeSet(storageKey, JSON.stringify(next));
         return { ...prev, [storageKey]: next };
       });

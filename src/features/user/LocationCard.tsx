@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useLocation, useParams } from 'react-router-dom';
 import { useActiveDataset } from '../../app/layout';
-import { getArtefactKindForLocation } from '../../components/artefacts';
+import { ArtefactIllustration, getArtefactKindForLocation } from '../../components/artefacts';
 import { ArtefactTile } from '../../components/ArtefactTile';
 import { Button } from '../../components/Button';
 import { NotFoundView } from '../../components/NotFoundView';
@@ -18,7 +18,7 @@ import FeedbackSheet from './FeedbackSheet';
 import { shouldShowLanguageChooser } from './hooks/usePortalPrefs';
 import { formatShortDate, formatStatusLabel, useUserT } from './hooks/useUserT';
 import LanguageChooser from './LanguageChooser';
-import { PortalShell, renderArtefact } from './PortalShell';
+import { PortalShell } from './PortalShell';
 import { cacheEmergencyContacts } from './services/emergencyCache';
 
 /**
@@ -243,7 +243,9 @@ export function LocationCard() {
                     to={`${basePath}/l/${near.id}`}
                     tiltIndex={idx}
                     lang={language}
-                    artefact={renderArtefact(getArtefactKindForLocation(near), 88)}
+                    artefact={
+                      <ArtefactIllustration kind={getArtefactKindForLocation(near)} size={88} />
+                    }
                     caption={formatStatusLabel(nearStatus, ut, language, 'compact')}
                     title={getText(near.name, language)}
                   />

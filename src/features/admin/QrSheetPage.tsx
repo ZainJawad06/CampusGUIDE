@@ -202,8 +202,8 @@ export function QrSheetPage() {
 
         {publishedLocations.length === 0 && (
           <div className="rounded border border-amber-300 bg-amber-50 p-3 text-xs text-amber-950">
-            No published locations found yet. Publish drafts first, or enable the draft toggle
-            below for test previews.
+            No published locations found yet. Publish drafts first, or enable the draft toggle below
+            for test previews.
           </div>
         )}
 

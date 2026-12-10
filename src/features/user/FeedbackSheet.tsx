@@ -217,12 +217,7 @@ function FeedbackSheetInner({
                 </legend>
                 <div className="flex flex-wrap gap-2">
                   {FEEDBACK_TYPES.map((ft) => (
-                    <Chip
-                      key={ft}
-                      active={type === ft}
-                      lang={language}
-                      onClick={() => setType(ft)}
-                    >
+                    <Chip key={ft} active={type === ft} lang={language} onClick={() => setType(ft)}>
                       {ut(`portal.feedback.types.${ft}`)}
                     </Chip>
                   ))}

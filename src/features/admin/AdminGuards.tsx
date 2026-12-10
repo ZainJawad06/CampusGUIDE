@@ -35,7 +35,10 @@ export function RequirePlatformOwner({ children }: { children: ReactNode }) {
       <div className="mx-auto max-w-lg">
         <PaperCard as="section" ariaLabelledBy="owner-denied-title">
           <div role="alert" className="space-y-3">
-            <h1 id="owner-denied-title" className="pi-serif text-[24px] text-[var(--terracotta-ink)]">
+            <h1
+              id="owner-denied-title"
+              className="pi-serif text-[24px] text-[var(--terracotta-ink)]"
+            >
               Access Denied
             </h1>
             <p className="pi-mono text-[13px] text-[var(--ink-muted)]">
@@ -72,12 +75,15 @@ export function RequireDatasetRole({
       <div className="mx-auto max-w-lg">
         <PaperCard as="section" ariaLabelledBy="access-denied-title">
           <div role="alert" className="space-y-3">
-            <h1 id="access-denied-title" className="pi-serif text-[24px] text-[var(--terracotta-ink)]">
+            <h1
+              id="access-denied-title"
+              className="pi-serif text-[24px] text-[var(--terracotta-ink)]"
+            >
               Access Denied
             </h1>
             <p className="pi-mono text-[13px] text-[var(--ink-muted)]">
-              Your account ({role ?? user?.role ?? 'anonymous'}) does not have{' '}
-              <code>{min}</code> permission for dataset <code>{datasetId}</code>.
+              Your account ({role ?? user?.role ?? 'anonymous'}) does not have <code>{min}</code>{' '}
+              permission for dataset <code>{datasetId}</code>.
             </p>
             <div>
               <Link to="/admin" className="pi-btn pi-btn--primary">

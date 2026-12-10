@@ -5,8 +5,9 @@
   font-style: normal;
   font-display: swap;
   font-weight: 400;
-  src: url('@fontsource/noto-serif-telugu/files/noto-serif-telugu-telugu-400-normal.woff2') format('woff2');
-  unicode-range: U+0951-0952,U+0964-0965,U+0C00-0C7F,U+1CDA,U+1CF2,U+200C-200D,U+25CC;
+  src: url('@fontsource/noto-serif-telugu/files/noto-serif-telugu-telugu-400-normal.woff2')
+    format('woff2');
+  unicode-range: U+0951-0952, U+0964-0965, U+0C00-0C7F, U+1CDA, U+1CF2, U+200C-200D, U+25CC;
 }
 
 @font-face {
@@ -14,8 +15,9 @@
   font-style: normal;
   font-display: swap;
   font-weight: 500;
-  src: url('@fontsource/noto-serif-telugu/files/noto-serif-telugu-telugu-500-normal.woff2') format('woff2');
-  unicode-range: U+0951-0952,U+0964-0965,U+0C00-0C7F,U+1CDA,U+1CF2,U+200C-200D,U+25CC;
+  src: url('@fontsource/noto-serif-telugu/files/noto-serif-telugu-telugu-500-normal.woff2')
+    format('woff2');
+  unicode-range: U+0951-0952, U+0964-0965, U+0C00-0C7F, U+1CDA, U+1CF2, U+200C-200D, U+25CC;
 }
 
 @font-face {
@@ -23,8 +25,9 @@
   font-style: normal;
   font-display: swap;
   font-weight: 600;
-  src: url('@fontsource/noto-serif-telugu/files/noto-serif-telugu-telugu-600-normal.woff2') format('woff2');
-  unicode-range: U+0951-0952,U+0964-0965,U+0C00-0C7F,U+1CDA,U+1CF2,U+200C-200D,U+25CC;
+  src: url('@fontsource/noto-serif-telugu/files/noto-serif-telugu-telugu-600-normal.woff2')
+    format('woff2');
+  unicode-range: U+0951-0952, U+0964-0965, U+0C00-0C7F, U+1CDA, U+1CF2, U+200C-200D, U+25CC;
 }
 
 @font-face {
@@ -32,8 +35,9 @@
   font-style: normal;
   font-display: swap;
   font-weight: 400;
-  src: url('@fontsource/noto-sans-telugu/files/noto-sans-telugu-telugu-400-normal.woff2') format('woff2');
-  unicode-range: U+0951-0952,U+0964-0965,U+0C00-0C7F,U+1CDA,U+1CF2,U+200C-200D,U+25CC;
+  src: url('@fontsource/noto-sans-telugu/files/noto-sans-telugu-telugu-400-normal.woff2')
+    format('woff2');
+  unicode-range: U+0951-0952, U+0964-0965, U+0C00-0C7F, U+1CDA, U+1CF2, U+200C-200D, U+25CC;
 }
 
 @font-face {
@@ -41,8 +45,9 @@
   font-style: normal;
   font-display: swap;
   font-weight: 600;
-  src: url('@fontsource/noto-sans-telugu/files/noto-sans-telugu-telugu-600-normal.woff2') format('woff2');
-  unicode-range: U+0951-0952,U+0964-0965,U+0C00-0C7F,U+1CDA,U+1CF2,U+200C-200D,U+25CC;
+  src: url('@fontsource/noto-sans-telugu/files/noto-sans-telugu-telugu-600-normal.woff2')
+    format('woff2');
+  unicode-range: U+0951-0952, U+0964-0965, U+0C00-0C7F, U+1CDA, U+1CF2, U+200C-200D, U+25CC;
 }
 
 @font-face {
@@ -50,6 +55,7 @@
   font-style: normal;
   font-display: swap;
   font-weight: 700;
-  src: url('@fontsource/noto-sans-telugu/files/noto-sans-telugu-telugu-700-normal.woff2') format('woff2');
-  unicode-range: U+0951-0952,U+0964-0965,U+0C00-0C7F,U+1CDA,U+1CF2,U+200C-200D,U+25CC;
+  src: url('@fontsource/noto-sans-telugu/files/noto-sans-telugu-telugu-700-normal.woff2')
+    format('woff2');
+  unicode-range: U+0951-0952, U+0964-0965, U+0C00-0C7F, U+1CDA, U+1CF2, U+200C-200D, U+25CC;
 }

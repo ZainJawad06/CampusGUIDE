@@ -29,9 +29,21 @@ export function TearCalendar({
         {/* Back shadow page */}
         <rect x="12" y="13" width="42" height="44" rx="4" fill="#D5CCB8" />
         {/* Main crisp cream page */}
-        <rect x="10" y="11" width="42" height="44" rx="4" fill="#FAF6EC" stroke="#C7BCA6" strokeWidth="0.9" />
+        <rect
+          x="10"
+          y="11"
+          width="42"
+          height="44"
+          rx="4"
+          fill="#FAF6EC"
+          stroke="#C7BCA6"
+          strokeWidth="0.9"
+        />
         {/* Top terracotta header strip */}
-        <path d="M10 15 A4 4 0 0 1 14 11 H48 A4 4 0 0 1 52 15 V25 H10 Z" fill="url(#pi-grad-terracotta)" />
+        <path
+          d="M10 15 A4 4 0 0 1 14 11 H48 A4 4 0 0 1 52 15 V25 H10 Z"
+          fill="url(#pi-grad-terracotta)"
+        />
         {/* Spiral binding rings */}
         {[18, 26, 34, 42].map((cx) => (
           <g key={cx}>

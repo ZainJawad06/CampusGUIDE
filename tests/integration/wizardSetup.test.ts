@@ -1,11 +1,6 @@
 // @vitest-environment node
 import { deleteApp, initializeApp, type FirebaseApp } from 'firebase/app';
-import {
-  connectAuthEmulator,
-  getAuth,
-  signInWithEmailAndPassword,
-  signOut,
-} from 'firebase/auth';
+import { connectAuthEmulator, getAuth, signInWithEmailAndPassword, signOut } from 'firebase/auth';
 import {
   connectFirestoreEmulator,
   getFirestore,
@@ -47,15 +42,13 @@ describe('Emulator integration: setup wizard progresses dataset from incomplete 
     const adminDb = getAdminFirestore(adminApp);
     const adminAuth = getAdminAuth(adminApp);
 
-    const user = await adminAuth
-      .getUserByEmail('wizard-ed@example.invalid')
-      .catch(() =>
-        adminAuth.createUser({
-          email: 'wizard-ed@example.invalid',
-          password: 'password123',
-          displayName: 'Wizard Editor',
-        }),
-      );
+    const user = await adminAuth.getUserByEmail('wizard-ed@example.invalid').catch(() =>
+      adminAuth.createUser({
+        email: 'wizard-ed@example.invalid',
+        password: 'password123',
+        displayName: 'Wizard Editor',
+      }),
+    );
     editorUid = user.uid;
 
     const dsRef = adminDb.collection('datasets').doc(DATASET_ID);
@@ -177,7 +170,12 @@ describe('Emulator integration: setup wizard progresses dataset from incomplete 
       updatedAt: new Date().toISOString(),
       deleted: false,
     };
-    await svc.saveDraftDoc(DATASET_ID, 'locations', loc as unknown as Record<string, unknown>, editorUid);
+    await svc.saveDraftDoc(
+      DATASET_ID,
+      'locations',
+      loc as unknown as Record<string, unknown>,
+      editorUid,
+    );
 
     // Step 3: add emergency contact
     await svc.saveDraftDoc(

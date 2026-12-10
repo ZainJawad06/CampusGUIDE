@@ -30,7 +30,9 @@ async function main(): Promise<void> {
 
   if (createAuth) {
     if (target.prod) {
-      throw new Error('--create-auth is for local emulator testing only. Create production Auth users in Firebase Console.');
+      throw new Error(
+        '--create-auth is for local emulator testing only. Create production Auth users in Firebase Console.',
+      );
     }
     if (!password || password.length < 6) {
       throw new Error('--create-auth requires --password with at least 6 characters.');
@@ -69,20 +71,15 @@ async function main(): Promise<void> {
     if (role !== 'editor' && role !== 'supervisor') {
       throw new Error(`Invalid --role "${role}". Expected "editor" or "supervisor".`);
     }
-    await db
-      .collection('datasets')
-      .doc(datasetId)
-      .collection('members')
-      .doc(uid)
-      .set({
-        uid,
-        role,
-        name,
-        email,
-        active: true,
-        createdAt: FieldValue.serverTimestamp(),
-        createdBy: 'create-admin-script',
-      });
+    await db.collection('datasets').doc(datasetId).collection('members').doc(uid).set({
+      uid,
+      role,
+      name,
+      email,
+      active: true,
+      createdAt: FieldValue.serverTimestamp(),
+      createdBy: 'create-admin-script',
+    });
   }
 
   console.log(

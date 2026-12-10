@@ -1,15 +1,15 @@
 export { ArtefactDefs, ArtefactFrame, type ArtefactProps } from './ArtefactDefs';
-export { BirdStamp } from './BirdStamp';
-export { BrassBook } from './BrassBook';
-export { BrassTag } from './BrassTag';
+export { ArtefactIllustration, type ArtefactIllustrationProps } from './ArtefactIllustration';
 export {
-  CategoryThumb,
   getArtefactKindForLocation,
   resolveCategoryThumbKind,
   type ArtefactKind,
   type CategoryThumbKind,
-  type CategoryThumbProps,
-} from './CategoryThumb';
+} from './artefactKinds';
+export { BirdStamp } from './BirdStamp';
+export { BrassBook } from './BrassBook';
+export { BrassTag } from './BrassTag';
+export { CategoryThumb, type CategoryThumbProps } from './CategoryThumb';
 export { Envelope } from './Envelope';
 export { GinkgoLeaf } from './GinkgoLeaf';
 export { IdCardPrint } from './IdCardPrint';

@@ -20,7 +20,6 @@ import {
   FeedbackPage,
   HomePage,
   JourneysEditorPage,
-  LiveCheckPage,
   LocationPage,
   LocationsEditorPage,
   MembersPage,
@@ -73,14 +72,6 @@ export function createAppRoutes(): RouteObject[] {
       path: '/admin/login',
       element: wrap(<AdminLoginPage />),
     },
-    ...(import.meta.env.DEV
-      ? [
-          {
-            path: '/dev/live/:datasetId',
-            element: wrap(<LiveCheckPage />),
-          },
-        ]
-      : []),
     {
       path: '/admin',
       element: wrap(<AdminLayout />),

@@ -75,7 +75,10 @@ export function More() {
               <h2 lang={language} className="pi-serif text-[20px] text-[var(--ink)]">
                 {ut('portal.more.reportProblem')}
               </h2>
-              <p lang={language} className="pi-mono text-[12px] text-[var(--ink-muted)] break-words">
+              <p
+                lang={language}
+                className="pi-mono text-[12px] text-[var(--ink-muted)] break-words"
+              >
                 {ut('portal.more.reportSub')}
               </p>
             </div>

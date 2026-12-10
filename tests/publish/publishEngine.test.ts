@@ -76,7 +76,10 @@ function makeBaseRaw(): Partial<RawDraftCollectionMap> {
   const gate = makeLocation();
   const lib = makeLibLocation();
   return {
-    locations: [gate as unknown as Record<string, unknown>, lib as unknown as Record<string, unknown>],
+    locations: [
+      gate as unknown as Record<string, unknown>,
+      lib as unknown as Record<string, unknown>,
+    ],
     journeys: [
       {
         role: 'student',
@@ -165,17 +168,32 @@ describe('publish validation engine', () => {
     const report = validateDrafts(collected);
 
     expect(report.ok).toBe(false);
-    expect(report.blockingErrors.some((e) => e.collection === 'locations' && e.field === 'category')).toBe(true);
-    expect(report.blockingErrors.some((e) => e.collection === 'locations' && e.message.includes('Duplicate id'))).toBe(true);
-    expect(report.blockingErrors.some((e) => e.collection === 'locations' && e.field === 'name.en')).toBe(true);
-    expect(report.blockingErrors.some((e) => e.collection === 'journeys' && e.message.includes('Duplicate journey'))).toBe(true);
+    expect(
+      report.blockingErrors.some((e) => e.collection === 'locations' && e.field === 'category'),
+    ).toBe(true);
+    expect(
+      report.blockingErrors.some(
+        (e) => e.collection === 'locations' && e.message.includes('Duplicate id'),
+      ),
+    ).toBe(true);
+    expect(
+      report.blockingErrors.some((e) => e.collection === 'locations' && e.field === 'name.en'),
+    ).toBe(true);
+    expect(
+      report.blockingErrors.some(
+        (e) => e.collection === 'journeys' && e.message.includes('Duplicate journey'),
+      ),
+    ).toBe(true);
   });
 
   it('catches broken and soft-deleted location references across all collections', () => {
     const raw = makeBaseRaw();
     // Soft-delete LIB-MAIN while everything still references it
     raw.locations = [
-      makeLocation({ id: 'GATE-MAIN', nearbyIds: ['LIB-MAIN', 'MISSING-LOC'] }) as unknown as Record<string, unknown>,
+      makeLocation({
+        id: 'GATE-MAIN',
+        nearbyIds: ['LIB-MAIN', 'MISSING-LOC'],
+      }) as unknown as Record<string, unknown>,
       makeLocation({ id: 'LIB-MAIN', deleted: true }) as unknown as Record<string, unknown>,
     ];
     raw.overrides = [
@@ -193,11 +211,21 @@ describe('publish validation engine', () => {
 
     expect(report.ok).toBe(false);
     const messages = report.blockingErrors.map((e) => `${e.collection}:${e.field}:${e.message}`);
-    expect(messages.some((m) => m.includes('locations:nearbyIds[0]:references soft-deleted'))).toBe(true);
-    expect(messages.some((m) => m.includes('locations:nearbyIds[1]:references missing'))).toBe(true);
-    expect(messages.some((m) => m.includes('situations:locationIds[0]:references soft-deleted'))).toBe(true);
-    expect(messages.some((m) => m.includes('ambiguity:options[1].locationId:references soft-deleted'))).toBe(true);
-    expect(messages.some((m) => m.includes('notices:locationId:references soft-deleted'))).toBe(true);
+    expect(messages.some((m) => m.includes('locations:nearbyIds[0]:references soft-deleted'))).toBe(
+      true,
+    );
+    expect(messages.some((m) => m.includes('locations:nearbyIds[1]:references missing'))).toBe(
+      true,
+    );
+    expect(
+      messages.some((m) => m.includes('situations:locationIds[0]:references soft-deleted')),
+    ).toBe(true);
+    expect(
+      messages.some((m) => m.includes('ambiguity:options[1].locationId:references soft-deleted')),
+    ).toBe(true);
+    expect(messages.some((m) => m.includes('notices:locationId:references soft-deleted'))).toBe(
+      true,
+    );
     expect(messages.some((m) => m.includes('overrides:scope:references soft-deleted'))).toBe(true);
   });
 
@@ -244,7 +272,10 @@ describe('publish validation engine', () => {
         id: 'GATE-MAIN',
         timings: {
           weekly: {
-            mon: [['09:00', '13:00'], ['12:30', '17:00']],
+            mon: [
+              ['09:00', '13:00'],
+              ['12:30', '17:00'],
+            ],
             tue: [['17:00', '09:00']],
             wed: [],
             thu: [],
@@ -261,12 +292,38 @@ describe('publish validation engine', () => {
     const report = validateDrafts(collected);
 
     expect(report.ok).toBe(false);
-    expect(report.blockingErrors.some((e) => e.collection === 'journeys' && e.message.includes('expected 2, got 3'))).toBe(true);
-    expect(report.blockingErrors.some((e) => e.collection === 'notices' && e.field === 'endAt')).toBe(true);
-    expect(report.blockingErrors.some((e) => e.collection === 'overrides' && e.field === 'date')).toBe(true);
-    expect(report.blockingErrors.some((e) => e.collection === 'overrides' && e.id === 'OVR-SPECIAL-EMPTY')).toBe(true);
-    expect(report.blockingErrors.some((e) => e.collection === 'locations' && e.field === 'timings.weekly.mon' && e.message.includes('overlapping'))).toBe(true);
-    expect(report.blockingErrors.some((e) => e.collection === 'locations' && e.field === 'timings.weekly.tue' && e.message.includes('closing time before opening time'))).toBe(true);
+    expect(
+      report.blockingErrors.some(
+        (e) => e.collection === 'journeys' && e.message.includes('expected 2, got 3'),
+      ),
+    ).toBe(true);
+    expect(
+      report.blockingErrors.some((e) => e.collection === 'notices' && e.field === 'endAt'),
+    ).toBe(true);
+    expect(
+      report.blockingErrors.some((e) => e.collection === 'overrides' && e.field === 'date'),
+    ).toBe(true);
+    expect(
+      report.blockingErrors.some(
+        (e) => e.collection === 'overrides' && e.id === 'OVR-SPECIAL-EMPTY',
+      ),
+    ).toBe(true);
+    expect(
+      report.blockingErrors.some(
+        (e) =>
+          e.collection === 'locations' &&
+          e.field === 'timings.weekly.mon' &&
+          e.message.includes('overlapping'),
+      ),
+    ).toBe(true);
+    expect(
+      report.blockingErrors.some(
+        (e) =>
+          e.collection === 'locations' &&
+          e.field === 'timings.weekly.tue' &&
+          e.message.includes('closing time before opening time'),
+      ),
+    ).toBe(true);
   });
 
   it('scans TODO-VERIFY recursively across nested L10n and arrays; blocks non-demo and warns demo', () => {
@@ -293,7 +350,9 @@ describe('publish validation engine', () => {
     const nonDemoReport = validateDrafts(nonDemoCollected);
     expect(nonDemoReport.ok).toBe(false);
     expect(nonDemoReport.todoVerifyHits).toHaveLength(2);
-    expect(nonDemoReport.blockingErrors.some((e) => e.field.includes('documents[0].label.en'))).toBe(true);
+    expect(
+      nonDemoReport.blockingErrors.some((e) => e.field.includes('documents[0].label.en')),
+    ).toBe(true);
 
     // Demo warns and requires explicit acknowledgement
     const demoCollected = collectDrafts(makeConfig({ isDemo: true }), raw);
@@ -396,7 +455,10 @@ describe('diff, stamping, no-op publish, and chunking', () => {
     // Modify GATE-MAIN tags and add a new emergency contact
     const modifiedRaw = makeBaseRaw();
     modifiedRaw.locations = [
-      makeLocation({ id: 'GATE-MAIN', tags: ['gate', 'updated'] }) as unknown as Record<string, unknown>,
+      makeLocation({ id: 'GATE-MAIN', tags: ['gate', 'updated'] }) as unknown as Record<
+        string,
+        unknown
+      >,
       makeLibLocation() as unknown as Record<string, unknown>,
     ];
     modifiedRaw.emergency = [
@@ -430,7 +492,10 @@ describe('diff, stamping, no-op publish, and chunking', () => {
     });
 
     // Only locations and emergency rewritten, at version 2
-    expect(bundles2.map((b) => `${b.type}:v${b.version}`)).toEqual(['locations:v2', 'emergency:v2']);
+    expect(bundles2.map((b) => `${b.type}:v${b.version}`)).toEqual([
+      'locations:v2',
+      'emergency:v2',
+    ]);
 
     const locWrite = bundles2.find((b) => b.type === 'locations')!;
     const publishedLocations = locWrite.docs[0]!.data.items as Location[];

@@ -57,9 +57,7 @@ export function SearchLogPage() {
 
   const handleDeleteSelected = async () => {
     const svc = createFirestoreAdminService();
-    const toDelete = grouped
-      .filter((g) => selectedKeys.has(g.key))
-      .flatMap((g) => g.docIds);
+    const toDelete = grouped.filter((g) => selectedKeys.has(g.key)).flatMap((g) => g.docIds);
 
     try {
       await Promise.all(toDelete.map((id) => svc.deleteSearchLogEntry(datasetId, id)));
@@ -100,7 +98,10 @@ export function SearchLogPage() {
       </div>
 
       {error && (
-        <div role="alert" className="rounded border border-danger/40 bg-red-50 p-3 text-xs text-danger">
+        <div
+          role="alert"
+          className="rounded border border-danger/40 bg-red-50 p-3 text-xs text-danger"
+        >
           {error}
         </div>
       )}

@@ -1,12 +1,7 @@
 // @vitest-environment node
 import path from 'node:path';
 import { deleteApp, initializeApp, type FirebaseApp } from 'firebase/app';
-import {
-  connectAuthEmulator,
-  getAuth,
-  signInWithEmailAndPassword,
-  signOut,
-} from 'firebase/auth';
+import { connectAuthEmulator, getAuth, signInWithEmailAndPassword, signOut } from 'firebase/auth';
 import {
   connectFirestoreEmulator,
   getFirestore,
@@ -45,8 +40,7 @@ describe('Emulator integration: live publish propagation, editor block, and data
       process.env.FIREBASE_AUTH_EMULATOR_HOST = '127.0.0.1:9099';
     }
 
-    const adminApp =
-      getAdminApps()[0] ?? initAdminApp({ projectId: PROJECT_ID });
+    const adminApp = getAdminApps()[0] ?? initAdminApp({ projectId: PROJECT_ID });
     const adminDb = getAdminFirestore(adminApp);
     const adminAuth = getAdminAuth(adminApp);
 
@@ -121,7 +115,12 @@ describe('Emulator integration: live publish propagation, editor block, and data
     const authOrigin = `http://${process.env.FIREBASE_AUTH_EMULATOR_HOST}`;
 
     adminClientApp = initializeApp(
-      { apiKey: 'demo-key', authDomain: 'localhost', projectId: PROJECT_ID, appId: '1:1:web:admin' },
+      {
+        apiKey: 'demo-key',
+        authDomain: 'localhost',
+        projectId: PROJECT_ID,
+        appId: '1:1:web:admin',
+      },
       'integration-admin-client',
     );
     const adminClientAuth = getAuth(adminClientApp);
@@ -157,7 +156,10 @@ describe('Emulator integration: live publish propagation, editor block, and data
     try {
       // 1. Wait for initial live snapshot on public client
       await new Promise<void>((resolve, reject) => {
-        const timer = setTimeout(() => reject(new Error('Timed out waiting for initial live snapshot')), 5000);
+        const timer = setTimeout(
+          () => reject(new Error('Timed out waiting for initial live snapshot')),
+          5000,
+        );
         unsubDemo = publicService.subscribeDataset(
           'demo',
           (data) => {

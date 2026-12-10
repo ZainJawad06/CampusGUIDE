@@ -62,7 +62,10 @@ export function AdminDatasetsPage() {
       <PaperCard notched>
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h1 id="admin-datasets-title" className="pi-serif text-[28px] leading-tight text-[var(--ink)]">
+            <h1
+              id="admin-datasets-title"
+              className="pi-serif text-[28px] leading-tight text-[var(--ink)]"
+            >
               Managed Datasets
             </h1>
             <p className="pi-mono mt-1 text-[12px] text-[var(--ink-muted)]">

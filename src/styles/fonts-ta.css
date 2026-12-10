@@ -5,8 +5,9 @@
   font-style: normal;
   font-display: swap;
   font-weight: 400;
-  src: url('@fontsource/noto-serif-tamil/files/noto-serif-tamil-tamil-400-normal.woff2') format('woff2');
-  unicode-range: U+0964-0965,U+0B82-0BFA,U+200C-200D,U+20B9,U+25CC;
+  src: url('@fontsource/noto-serif-tamil/files/noto-serif-tamil-tamil-400-normal.woff2')
+    format('woff2');
+  unicode-range: U+0964-0965, U+0B82-0BFA, U+200C-200D, U+20B9, U+25CC;
 }
 
 @font-face {
@@ -14,8 +15,9 @@
   font-style: normal;
   font-display: swap;
   font-weight: 500;
-  src: url('@fontsource/noto-serif-tamil/files/noto-serif-tamil-tamil-500-normal.woff2') format('woff2');
-  unicode-range: U+0964-0965,U+0B82-0BFA,U+200C-200D,U+20B9,U+25CC;
+  src: url('@fontsource/noto-serif-tamil/files/noto-serif-tamil-tamil-500-normal.woff2')
+    format('woff2');
+  unicode-range: U+0964-0965, U+0B82-0BFA, U+200C-200D, U+20B9, U+25CC;
 }
 
 @font-face {
@@ -23,8 +25,9 @@
   font-style: normal;
   font-display: swap;
   font-weight: 600;
-  src: url('@fontsource/noto-serif-tamil/files/noto-serif-tamil-tamil-600-normal.woff2') format('woff2');
-  unicode-range: U+0964-0965,U+0B82-0BFA,U+200C-200D,U+20B9,U+25CC;
+  src: url('@fontsource/noto-serif-tamil/files/noto-serif-tamil-tamil-600-normal.woff2')
+    format('woff2');
+  unicode-range: U+0964-0965, U+0B82-0BFA, U+200C-200D, U+20B9, U+25CC;
 }
 
 @font-face {
@@ -32,8 +35,9 @@
   font-style: normal;
   font-display: swap;
   font-weight: 400;
-  src: url('@fontsource/noto-sans-tamil/files/noto-sans-tamil-tamil-400-normal.woff2') format('woff2');
-  unicode-range: U+0964-0965,U+0B82-0BFA,U+200C-200D,U+20B9,U+25CC;
+  src: url('@fontsource/noto-sans-tamil/files/noto-sans-tamil-tamil-400-normal.woff2')
+    format('woff2');
+  unicode-range: U+0964-0965, U+0B82-0BFA, U+200C-200D, U+20B9, U+25CC;
 }
 
 @font-face {
@@ -41,8 +45,9 @@
   font-style: normal;
   font-display: swap;
   font-weight: 600;
-  src: url('@fontsource/noto-sans-tamil/files/noto-sans-tamil-tamil-600-normal.woff2') format('woff2');
-  unicode-range: U+0964-0965,U+0B82-0BFA,U+200C-200D,U+20B9,U+25CC;
+  src: url('@fontsource/noto-sans-tamil/files/noto-sans-tamil-tamil-600-normal.woff2')
+    format('woff2');
+  unicode-range: U+0964-0965, U+0B82-0BFA, U+200C-200D, U+20B9, U+25CC;
 }
 
 @font-face {
@@ -50,6 +55,7 @@
   font-style: normal;
   font-display: swap;
   font-weight: 700;
-  src: url('@fontsource/noto-sans-tamil/files/noto-sans-tamil-tamil-700-normal.woff2') format('woff2');
-  unicode-range: U+0964-0965,U+0B82-0BFA,U+200C-200D,U+20B9,U+25CC;
+  src: url('@fontsource/noto-sans-tamil/files/noto-sans-tamil-tamil-700-normal.woff2')
+    format('woff2');
+  unicode-range: U+0964-0965, U+0B82-0BFA, U+200C-200D, U+20B9, U+25CC;
 }

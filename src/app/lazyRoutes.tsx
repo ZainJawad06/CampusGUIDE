@@ -102,9 +102,6 @@ export const AdminPlaceholderPage = lazy(() =>
     default: m.AdminPlaceholderPage,
   })),
 );
-export const LiveCheckPage = lazy(() =>
-  import('../features/dev/LiveCheck').then((m) => ({ default: m.LiveCheckPage })),
-);
 
 export function RouteSuspense({ children }: { children: ReactNode }) {
   return (

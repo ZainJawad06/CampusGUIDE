@@ -91,7 +91,10 @@ export function DayTimingsRow({
       {intervals.length > 0 && (
         <div className="flex flex-wrap gap-2">
           {intervals.map(([open, close], idx) => (
-            <div key={idx} className="inline-flex items-center gap-1 rounded bg-surface-muted px-2 py-1">
+            <div
+              key={idx}
+              className="inline-flex items-center gap-1 rounded bg-surface-muted px-2 py-1"
+            >
               <input
                 type="text"
                 disabled={disabled}

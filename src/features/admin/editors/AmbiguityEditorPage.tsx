@@ -15,10 +15,13 @@ export function AmbiguityEditorPage() {
   const { datasetId = '' } = useParams<{ datasetId: string }>();
   const { admin, getDatasetRole } = useAdminContext();
   const isSupervisor = roleMeetsMinimum(getDatasetRole(datasetId), 'supervisor');
-  const { config, items, loading, error: loadError, refresh } = useDraftCollection(
-    datasetId,
-    'ambiguity',
-  );
+  const {
+    config,
+    items,
+    loading,
+    error: loadError,
+    refresh,
+  } = useDraftCollection(datasetId, 'ambiguity');
   const { items: locWrappers } = useDraftCollection(datasetId, 'locations');
 
   const languages: readonly LanguageCode[] = config?.languages ?? ['en'];
@@ -132,8 +135,16 @@ export function AmbiguityEditorPage() {
         </div>
       </div>
 
-      {loadError && <div className="rounded border border-danger/40 bg-red-50 p-3 text-xs text-danger">{loadError}</div>}
-      {statusMsg && <div className="rounded border border-success/40 bg-green-50 p-3 text-xs text-success">{statusMsg}</div>}
+      {loadError && (
+        <div className="rounded border border-danger/40 bg-red-50 p-3 text-xs text-danger">
+          {loadError}
+        </div>
+      )}
+      {statusMsg && (
+        <div className="rounded border border-success/40 bg-green-50 p-3 text-xs text-success">
+          {statusMsg}
+        </div>
+      )}
 
       <div className="grid gap-6 lg:grid-cols-[280px_1fr]">
         <div className="space-y-2">
@@ -145,7 +156,11 @@ export function AmbiguityEditorPage() {
             className="w-full rounded border border-border px-3 py-2 text-sm"
           />
           <label className="inline-flex items-center gap-1.5 text-xs">
-            <input type="checkbox" checked={showDeleted} onChange={(e) => setShowDeleted(e.target.checked)} />
+            <input
+              type="checkbox"
+              checked={showDeleted}
+              onChange={(e) => setShowDeleted(e.target.checked)}
+            />
             <span>Show deleted</span>
           </label>
 
@@ -156,7 +171,10 @@ export function AmbiguityEditorPage() {
               {filtered.map((w) => {
                 const g = w.data as unknown as AmbiguityGroup;
                 return (
-                  <li key={w.docId} className="flex items-start justify-between rounded border border-border p-2.5 text-xs">
+                  <li
+                    key={w.docId}
+                    className="flex items-start justify-between rounded border border-border p-2.5 text-xs"
+                  >
                     <button
                       type="button"
                       onClick={() => {
@@ -182,7 +200,13 @@ export function AmbiguityEditorPage() {
                             type="button"
                             onClick={() =>
                               void createFirestoreAdminService()
-                                .setDraftDeleted(datasetId, 'ambiguity', g.id, false, admin?.uid ?? 'admin')
+                                .setDraftDeleted(
+                                  datasetId,
+                                  'ambiguity',
+                                  g.id,
+                                  false,
+                                  admin?.uid ?? 'admin',
+                                )
                                 .then(refresh)
                             }
                             className="text-primary hover:underline"
@@ -208,7 +232,13 @@ export function AmbiguityEditorPage() {
                           type="button"
                           onClick={() =>
                             void createFirestoreAdminService()
-                              .setDraftDeleted(datasetId, 'ambiguity', g.id, true, admin?.uid ?? 'admin')
+                              .setDraftDeleted(
+                                datasetId,
+                                'ambiguity',
+                                g.id,
+                                true,
+                                admin?.uid ?? 'admin',
+                              )
                               .then(refresh)
                           }
                           className="text-danger hover:underline"
@@ -238,7 +268,11 @@ export function AmbiguityEditorPage() {
                   onOverwrite={() => void saveGroup(true)}
                 />
               )}
-              {formError && <div className="rounded border border-danger/40 bg-red-50 p-3 text-xs text-danger">{formError}</div>}
+              {formError && (
+                <div className="rounded border border-danger/40 bg-red-50 p-3 text-xs text-danger">
+                  {formError}
+                </div>
+              )}
 
               <div>
                 <label className="block text-xs font-semibold text-text">Group ID *</label>

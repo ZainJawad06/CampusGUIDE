@@ -121,8 +121,8 @@ export function SettingsEditorPage() {
           role="alert"
           className="rounded-md border border-warning/50 bg-amber-50 p-3 text-sm text-warning"
         >
-          <strong>Placeholder QR Base URL detected:</strong> <code>{config.qrBaseUrl}</code>.
-          Update this to your real Firebase Hosting domain before printing QR stickers.
+          <strong>Placeholder QR Base URL detected:</strong> <code>{config.qrBaseUrl}</code>. Update
+          this to your real Firebase Hosting domain before printing QR stickers.
         </div>
       )}
 
@@ -134,12 +134,18 @@ export function SettingsEditorPage() {
         />
       )}
       {error && (
-        <div role="alert" className="rounded border border-danger/40 bg-red-50 p-3 text-xs text-danger">
+        <div
+          role="alert"
+          className="rounded border border-danger/40 bg-red-50 p-3 text-xs text-danger"
+        >
           {error}
         </div>
       )}
       {message && (
-        <div role="status" className="rounded border border-success/40 bg-green-50 p-3 text-xs text-success">
+        <div
+          role="status"
+          className="rounded border border-success/40 bg-green-50 p-3 text-xs text-success"
+        >
           {message}
         </div>
       )}

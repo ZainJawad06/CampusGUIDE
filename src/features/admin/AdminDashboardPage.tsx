@@ -82,7 +82,10 @@ export function AdminDashboardPage() {
   return (
     <section aria-labelledby="admin-dashboard-title" className="space-y-6">
       <div>
-        <h1 id="admin-dashboard-title" className="pi-serif text-[26px] leading-tight text-[var(--ink)]">
+        <h1
+          id="admin-dashboard-title"
+          className="pi-serif text-[26px] leading-tight text-[var(--ink)]"
+        >
           Dashboard — {datasetId}
         </h1>
         <p className="pi-mono mt-1 text-[13px] text-[var(--ink-muted)]">

@@ -99,10 +99,7 @@ function deriveFromAdminUser(u: AdminUser): {
   return { admin, memberships };
 }
 
-function toSummaryAdminUser(
-  admin: AdminRecord,
-  memberships: DatasetMember[],
-): AdminUser {
+function toSummaryAdminUser(admin: AdminRecord, memberships: DatasetMember[]): AdminUser {
   const activeMemberships = memberships.filter((m) => m.active);
   const hasSupervisor = activeMemberships.some((m) => m.role === 'supervisor');
   const role: AdminUser['role'] = admin.isPlatformOwner
@@ -172,9 +169,7 @@ export function AuthProvider({ children, initialUser = null }: AuthProviderProps
   const [memberships, setMemberships] = useState<DatasetMember[]>(() =>
     initialUser ? deriveFromAdminUser(initialUser).memberships : [],
   );
-  const [loading, setLoading] = useState<boolean>(
-    () => firebaseEnabled && isInitialAdminPath(),
-  );
+  const [loading, setLoading] = useState<boolean>(() => firebaseEnabled && isInitialAdminPath());
   const [authError, setAuthError] = useState<string | null>(null);
 
   const ensureAuthListener = useCallback(() => {

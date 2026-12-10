@@ -34,10 +34,12 @@ One deployment serves multiple completely isolated datasets under `public/data/<
   - Supervisors+: `members` (manage Editors by UID; Platform Owner can manage Supervisors), `publish` (fresh validation, diff summary, `TODO-VERIFY` guard, atomic publish transaction, `publish_log`, `.zip` live snapshot export).
 
 ### Firebase Environment Recorded
+
 - **Emulator alias (`default`)**: `demo-campusguide`
 - **Production alias (`prod`)**: `campusguide-demo-be450` (Spark plan, Firestore region `asia-south1`, Email/Password Auth + Hosting enabled; Platform Owner `admins/wqfH6KuNlHR1KyDCgvzliIakhcJ3`, secrets kept strictly in gitignored `.env.local`).
 
 Firestore Scoped Role Model (`docs/FIRESTORE_MODEL.md`):
+
 - `admins/{uid}`: identity record `{ name, email, active, isPlatformOwner, createdAt, createdBy }`.
 - `datasets/{datasetId}/members/{uid}`: `{ uid, role: "editor" | "supervisor", name, email, active, createdAt, createdBy }`. A user can hold different roles across different datasets.
 - `AdminUser` in `src/data/schemas/admin.ts` is preserved for dev fake auth and `tests/guards.test.tsx`.
@@ -51,6 +53,7 @@ Firestore Scoped Role Model (`docs/FIRESTORE_MODEL.md`):
 - **Self-hosted Fonts**: `@fontsource/noto-sans` (`5.3.1`), `@fontsource/noto-sans-kannada` (`5.3.1`), `@fontsource/noto-sans-devanagari` (`5.3.2`), `@fontsource/noto-sans-tamil` (`5.3.1`), `@fontsource/noto-sans-telugu` (`5.3.1`)
 
 Dependencies added in Prompt 3 (pinned exact versions > 14 days old):
+
 - `firebase` (`13.4.0`) — Modular Auth and Firestore SDK with persistent multi-tab cache and emulator support.
 - `fflate` (`0.7.5`) — Client-side `.zip` generation for live dataset snapshot export.
 - `papaparse` (`5.7.1`) + `@types/papaparse` (`5.5.2`) — RFC 4180 CSV parser/serializer (used in Session 3B).
@@ -131,7 +134,4 @@ Dependencies added in Prompt 3 (pinned exact versions > 14 days old):
 
 ## Decisions
 
-1–6. *(From Prompt 1 — unchanged)*
-7. **Dataset folder layout**: Bundled datasets remain at `public/data/<datasetId>/` (matching Prompt 1) rather than `public/data/datasets/<id>/`; `public/data/library/` is ignored by `datasets.json`.
-8. **Shared timing grammar placement**: Implemented `src/lib/csv/timingGrammar.ts` so editors (3A) and CSV import/export (3B) share one timing parser/validator without modifying `src/lib/hours/` (reserved for Prompt 4).
-9. **Supervisor `admins/{uid}` creation guard**: Supervisors creating a new Editor record pass `createdForDataset: datasetId` on `admins/{uid}` creation so `firestore.rules` can verify caller Supervisor status in a single rule evaluation without needing Cloud Functions.
+1–6. _(From Prompt 1 — unchanged)_ 7. **Dataset folder layout**: Bundled datasets remain at `public/data/<datasetId>/` (matching Prompt 1) rather than `public/data/datasets/<id>/`; `public/data/library/` is ignored by `datasets.json`. 8. **Shared timing grammar placement**: Implemented `src/lib/csv/timingGrammar.ts` so editors (3A) and CSV import/export (3B) share one timing parser/validator without modifying `src/lib/hours/` (reserved for Prompt 4). 9. **Supervisor `admins/{uid}` creation guard**: Supervisors creating a new Editor record pass `createdForDataset: datasetId` on `admins/{uid}` creation so `firestore.rules` can verify caller Supervisor status in a single rule evaluation without needing Cloud Functions.

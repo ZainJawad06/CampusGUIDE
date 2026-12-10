@@ -1,9 +1,5 @@
 import type { DraftContentType } from '../../data/adminService';
-import {
-  BUNDLE_SCHEMA_VERSION,
-  MAX_BUNDLE_BYTES,
-  type LiveBundleDoc,
-} from './types';
+import { BUNDLE_SCHEMA_VERSION, MAX_BUNDLE_BYTES, type LiveBundleDoc } from './types';
 
 const encoder = new TextEncoder();
 

@@ -99,11 +99,14 @@ export async function seedDatasetToFirestore(
     { merge: true },
   );
 
-  await dsRef.collection('draft_config').doc('app').set({
-    ...config,
-    updatedAt: new Date().toISOString(),
-    updatedBy: actorUid,
-  });
+  await dsRef
+    .collection('draft_config')
+    .doc('app')
+    .set({
+      ...config,
+      updatedAt: new Date().toISOString(),
+      updatedBy: actorUid,
+    });
 
   // Clear existing drafts when --overwrite is set
   if (options.overwrite) {

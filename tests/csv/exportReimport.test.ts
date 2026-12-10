@@ -105,7 +105,9 @@ describe('CSV Export & Re-import Unchanged Verification (3B-3)', () => {
   it('builds a native-speaker language review CSV with UTF-8 BOM', () => {
     const csv = buildLanguageReviewCsv(demoJson.locations, 'ta');
     expect(csv.startsWith('\uFEFF')).toBe(true);
-    expect(csv).toContain('locationId,category,field,english,current_ta,suggested_ta,reviewer_name,notes');
+    expect(csv).toContain(
+      'locationId,category,field,english,current_ta,suggested_ta,reviewer_name,notes',
+    );
     expect(csv).toContain('HOSTEL-OFFICE');
   });
 });
