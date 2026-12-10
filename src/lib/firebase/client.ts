@@ -20,6 +20,8 @@ export interface FirebaseEnvConfig {
   VITE_FIREBASE_APP_ID?: string;
   VITE_FIREBASE_AUTH_EMULATOR_HOST?: string;
   VITE_FIREBASE_FIRESTORE_EMULATOR_HOST?: string;
+  VITE_ENABLE_APP_CHECK?: string;
+  VITE_FIREBASE_APP_CHECK_SITE_KEY?: string;
 }
 
 const DEFAULT_EMULATOR_OPTIONS: FirebaseOptions = {
@@ -47,6 +49,8 @@ function readEnv(): FirebaseEnvConfig {
     VITE_FIREBASE_APP_ID: import.meta.env.VITE_FIREBASE_APP_ID,
     VITE_FIREBASE_AUTH_EMULATOR_HOST: import.meta.env.VITE_FIREBASE_AUTH_EMULATOR_HOST,
     VITE_FIREBASE_FIRESTORE_EMULATOR_HOST: import.meta.env.VITE_FIREBASE_FIRESTORE_EMULATOR_HOST,
+    VITE_ENABLE_APP_CHECK: import.meta.env.VITE_ENABLE_APP_CHECK,
+    VITE_FIREBASE_APP_CHECK_SITE_KEY: import.meta.env.VITE_FIREBASE_APP_CHECK_SITE_KEY,
   };
 }
 
@@ -88,6 +92,28 @@ export function resolveFirebaseOptions(env: FirebaseEnvConfig = readEnv()): Fire
   };
 }
 
+let appCheckInitialized = false;
+
+function initOptionalAppCheck(app: FirebaseApp, env: FirebaseEnvConfig): void {
+  if (appCheckInitialized) return;
+  if (typeof window === 'undefined' || isEmulatorMode(env)) return;
+  if (env.VITE_ENABLE_APP_CHECK !== 'true') return;
+  const siteKey = env.VITE_FIREBASE_APP_CHECK_SITE_KEY?.trim();
+  if (!siteKey) return;
+
+  appCheckInitialized = true;
+  void import('firebase/app-check')
+    .then(({ initializeAppCheck, ReCaptchaV3Provider }) => {
+      initializeAppCheck(app, {
+        provider: new ReCaptchaV3Provider(siteKey),
+        isTokenAutoRefreshEnabled: true,
+      });
+    })
+    .catch(() => {
+      appCheckInitialized = false;
+    });
+}
+
 export function getFirebaseApp(): FirebaseApp {
   if (cachedApp) {
     return cachedApp;
@@ -96,6 +122,7 @@ export function getFirebaseApp(): FirebaseApp {
   const existing = getApps()[0];
   if (existing) {
     cachedApp = existing;
+    initOptionalAppCheck(cachedApp, readEnv());
     return cachedApp;
   }
 
@@ -107,6 +134,7 @@ export function getFirebaseApp(): FirebaseApp {
   }
 
   cachedApp = initializeApp(resolveFirebaseOptions(env));
+  initOptionalAppCheck(cachedApp, env);
   return cachedApp;
 }
 

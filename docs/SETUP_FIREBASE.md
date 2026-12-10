@@ -71,7 +71,17 @@ Or create the document manually in the Firestore Console at path `admins/<UID>` 
 
 Before launch, check current Firebase Spark plan limits in the Firebase Console (**Usage and billing**):
 - Master Plan baseline expectation: roughly **50,000 Firestore reads/day** and **20,000 writes/day**.
-- Because CampusGuide publishes one bundle document per content type (`live_bundles/*`) instead of one document per location, a visitor session consumes ~9 document reads instead of ~100+.
+- Because CampusGuide publishes one bundle document per content type (`live_bundles/*`) instead of one document per location, a visitor session consumes ~8 document reads instead of ~100+.
+
+## 9. Optional: Enable Firebase App Check (Spam Protection)
+
+CampusGuide ships with App Check **disabled by default** (`VITE_ENABLE_APP_CHECK=false`) so demos, local emulators, and Spark projects without reCAPTCHA work out of the box. To enable App Check in production:
+1. In Google Cloud / reCAPTCHA Admin, register a **reCAPTCHA v3** site key for your production Firebase Hosting domain (and custom domain, if any).
+2. In Firebase Console -> **App Check -> Apps**, register your Web app with the reCAPTCHA v3 secret key (Spark plan supports reCAPTCHA v3; do not enforce until tested).
+3. In `.env.local` (never committed), set:
+   - `VITE_ENABLE_APP_CHECK=true`
+   - `VITE_FIREBASE_APP_CHECK_SITE_KEY=<your-recaptcha-v3-site-key>`
+4. Rebuild and deploy, verify valid tokens appear in App Check metrics, and only then click **Enforce** on Cloud Firestore in the Firebase Console.
 
 ## Local Emulator Ports
 

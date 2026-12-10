@@ -20,7 +20,7 @@ import {
 } from './hooks/usePortalPrefs';
 import { formatStatusLabel, useUserT } from './hooks/useUserT';
 import { PortalShell } from './PortalShell';
-import { cacheEmergencyContacts } from './services/outbox';
+import { cacheEmergencyContacts } from './services/emergencyCache';
 
 /**
  * C4. First-day Checklist screen with 4 role chips, live progress bar,

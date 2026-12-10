@@ -19,7 +19,7 @@ import { shouldShowLanguageChooser } from './hooks/usePortalPrefs';
 import { formatShortDate, formatStatusLabel, useUserT } from './hooks/useUserT';
 import LanguageChooser from './LanguageChooser';
 import { PortalShell, renderArtefact } from './PortalShell';
-import { cacheEmergencyContacts } from './services/outbox';
+import { cacheEmergencyContacts } from './services/emergencyCache';
 
 /**
  * C5. Location card (/c/:datasetId/l/:locationId) — the QR landing page (Feature 6).

@@ -8,25 +8,28 @@ import { PageHeader } from '../../components/PageHeader';
 import { PaperCard } from '../../components/PaperCard';
 import { StatusStamp } from '../../components/StatusStamp';
 import { TicketDivider } from '../../components/TicketDivider';
+import { useDataService } from '../../data/provider';
 import { getText } from '../../data/schemas';
 import type { Location } from '../../data/types';
 import { getOpenStatus } from '../../lib/hours';
 import { createSearchIndex, runSearchWithIndex, type SearchOutcome } from '../../lib/search';
+import { sanitizeForLog } from '../../lib/search/sanitize';
 import DidYouMean from './DidYouMean';
 import FeedbackSheet from './FeedbackSheet';
 import { formatStatusLabel, useUserT } from './hooks/useUserT';
 import { useVoiceSearch } from './hooks/useVoiceSearch';
 import NoResult from './NoResult';
 import { PortalShell } from './PortalShell';
-import { cacheEmergencyContacts, enqueueZeroResultSearch } from './services/outbox';
+import { cacheEmergencyContacts } from './services/emergencyCache';
 
 /**
  * C3. Search screen — handles all 5 outcomes (single redirect, emergency situation,
- * situation/list, DidYouMean ambiguity, NoResult + debounced sanitized outbox logging)
+ * situation/list, DidYouMean ambiguity, NoResult + debounced sanitized search logging)
  * plus Web Speech voice search and optional ?debug=voice matrix panel.
  */
 export function Search() {
   const dataset = useActiveDataset();
+  const dataService = useDataService();
   const navigate = useNavigate();
   const routerLocation = useLocation();
   const [searchParams, setSearchParams] = useSearchParams();
@@ -50,6 +53,7 @@ export function Search() {
 
   const inputRef = useRef<HTMLInputElement | null>(null);
   const autoNavigatedForRef = useRef<string>('');
+  const loggedQueriesRef = useRef<Set<string>>(new Set());
 
   const datasetId = dataset.config.id;
   const basePath = `/c/${datasetId}`;
@@ -98,18 +102,28 @@ export function Search() {
     }
   }, [submittedQuery, activeQuery, outcome, navigate, basePath, routerLocation]);
 
-  // Debounced, sanitized, deduplicated logging for zero-result queries -> local outbox
+  // Debounced, sanitized, deduplicated logging for zero-result queries -> DataService
   useEffect(() => {
     if (!activeQuery || outcome?.outcome !== 'none') return;
     const timer = window.setTimeout(() => {
-      enqueueZeroResultSearch({
-        datasetId,
-        rawQuery: activeQuery,
-        lang: language,
-      });
+      const sanitized = sanitizeForLog(activeQuery);
+      if (!sanitized) return;
+      const dedupeKey = `${datasetId}:${language}:${sanitized.toLowerCase()}`;
+      if (loggedQueriesRef.current.has(dedupeKey)) return;
+      loggedQueriesRef.current.add(dedupeKey);
+      void dataService
+        .logSearch(datasetId, {
+          query: sanitized,
+          lang: language,
+          createdAt: new Date().toISOString(),
+          count: 1,
+        })
+        .catch(() => {
+          // Never disrupt search UI when offline or rate-limited
+        });
     }, 700);
     return () => window.clearTimeout(timer);
-  }, [activeQuery, outcome, datasetId, language]);
+  }, [activeQuery, outcome, datasetId, language, dataService]);
 
   const voice = useVoiceSearch({
     language,
@@ -428,6 +442,7 @@ export function Search() {
         open={feedbackOpen}
         onClose={() => setFeedbackOpen(false)}
         datasetId={datasetId}
+        locations={dataset.locations}
         defaultType="other"
         initialMessage={activeQuery ? `Missing info for: ${activeQuery}` : ''}
       />

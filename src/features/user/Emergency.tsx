@@ -9,7 +9,7 @@ import { getText } from '../../data/schemas';
 import type { EmergencyContact } from '../../data/types';
 import { useUserT } from './hooks/useUserT';
 import { PortalShell } from './PortalShell';
-import { cacheEmergencyContacts, getCachedEmergencyContacts } from './services/outbox';
+import { cacheEmergencyContacts, getCachedEmergencyContacts } from './services/emergencyCache';
 
 /**
  * C6. Full-screen navy Emergency panel (/c/:datasetId/emergency).

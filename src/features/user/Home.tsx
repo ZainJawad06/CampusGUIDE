@@ -41,7 +41,7 @@ import {
 import { useVoiceSearch } from './hooks/useVoiceSearch';
 import LanguageChooser from './LanguageChooser';
 import { PortalShell, renderArtefact } from './PortalShell';
-import { cacheEmergencyContacts } from './services/outbox';
+import { cacheEmergencyContacts } from './services/emergencyCache';
 
 const ROLE_ARTEFACT_CONFIG: readonly {
   role: UserRole;

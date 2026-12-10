@@ -163,7 +163,7 @@ export function createFirestoreDataService(options: FirestoreAdapterOptions = {}
   const bundled = options.bundledAdapter ?? createMockDataService();
   const timeoutMs = options.timeoutMs ?? DEFAULT_FALLBACK_TIMEOUT_MS;
   const searchGuard = new ClientWriteGuard({ minIntervalMs: 800 });
-  const feedbackGuard = new ClientWriteGuard({ minIntervalMs: 3000 });
+  const feedbackGuard = new ClientWriteGuard({ minIntervalMs: 30_000 });
 
   async function readFirestoreDataset(
     datasetId: string,

@@ -146,6 +146,7 @@ export function More() {
         open={feedbackOpen}
         onClose={() => setFeedbackOpen(false)}
         datasetId={datasetId}
+        locations={dataset.locations}
       />
     </PortalShell>
   );
