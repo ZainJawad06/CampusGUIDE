@@ -39,8 +39,56 @@ export interface DatasetValidationReport {
 
 export interface ValidationSummary {
   ok: boolean;
+  strict: boolean;
   indexErrors: string[];
   datasets: DatasetValidationReport[];
+}
+
+export interface ValidateDataOptions {
+  strict?: boolean;
+}
+
+export function isPlaceholderPhone(phone: string): boolean {
+  const trimmed = phone.trim();
+  if (!trimmed) return true;
+  if (/TODO-VERIFY|XXXXX|UNVERIFIED/i.test(trimmed)) return true;
+  const digits = trimmed.replace(/\D/g, '');
+  if (digits.length < 7) return true;
+  if (/00000/.test(digits)) return true;
+  return false;
+}
+
+export function isPlaceholderQrUrl(url: string): boolean {
+  const lower = url.trim().toLowerCase();
+  if (!lower) return true;
+  return (
+    lower.includes('example.invalid') ||
+    lower.includes('example.com') ||
+    lower.includes('localhost') ||
+    lower.includes('127.0.0.1')
+  );
+}
+
+function collectTodoVerifyHits(
+  node: unknown,
+  currentPath: string,
+  hits: Array<{ path: string; value: string }>,
+): void {
+  if (typeof node === 'string') {
+    if (node.includes('TODO-VERIFY')) {
+      hits.push({ path: currentPath, value: node });
+    }
+    return;
+  }
+  if (Array.isArray(node)) {
+    node.forEach((item, idx) => collectTodoVerifyHits(item, `${currentPath}[${idx}]`, hits));
+    return;
+  }
+  if (typeof node === 'object' && node !== null) {
+    for (const [k, v] of Object.entries(node)) {
+      collectTodoVerifyHits(v, `${currentPath}.${k}`, hits);
+    }
+  }
 }
 
 async function readJsonFile(
@@ -113,7 +161,11 @@ function collectDisallowedLanguageKeys(
   }
 }
 
-export async function validateDataDirectory(dataRoot: string): Promise<ValidationSummary> {
+export async function validateDataDirectory(
+  dataRoot: string,
+  options: ValidateDataOptions = {},
+): Promise<ValidationSummary> {
+  const strict = Boolean(options.strict);
   const indexPath = path.join(dataRoot, 'datasets.json');
   const indexErrors: string[] = [];
   const datasets: DatasetValidationReport[] = [];
@@ -122,6 +174,7 @@ export async function validateDataDirectory(dataRoot: string): Promise<Validatio
   if (!indexRead.ok) {
     return {
       ok: false,
+      strict,
       indexErrors: [`datasets.json: ${indexRead.error}`],
       datasets: [],
     };
@@ -131,6 +184,7 @@ export async function validateDataDirectory(dataRoot: string): Promise<Validatio
   if (!indexParsed.success) {
     return {
       ok: false,
+      strict,
       indexErrors: formatZodError(indexParsed.error).map((e) => `datasets.json -> ${e}`),
       datasets: [],
     };
@@ -305,6 +359,67 @@ export async function validateDataDirectory(dataRoot: string): Promise<Validatio
       return { lang, coveredItems, totalItems, percent };
     });
 
+    if (strict) {
+      const strictCollections: Array<[string, unknown]> = [
+        ['config.json', config],
+        ['locations.json', locations],
+        ['journeys.json', journeys],
+        ['situations.json', situations],
+        ['ambiguity.json', ambiguity],
+        ['notices.json', notices],
+        ['emergency.json', emergency],
+        ['overrides.json', overrides],
+      ];
+      for (const [fileName, payload] of strictCollections) {
+        if (!payload) continue;
+        const hits: Array<{ path: string; value: string }> = [];
+        collectTodoVerifyHits(payload, fileName, hits);
+        for (const hit of hits) {
+          crossRefErrors.push(`STRICT: ${hit.path} still contains TODO-VERIFY ("${hit.value}")`);
+        }
+      }
+
+      if (config) {
+        if (isPlaceholderPhone(config.supervisor.phone)) {
+          crossRefErrors.push(
+            `STRICT: config.json supervisor.phone ("${config.supervisor.phone}") is still a placeholder`,
+          );
+        }
+        if (isPlaceholderQrUrl(config.qrBaseUrl)) {
+          crossRefErrors.push(
+            `STRICT: config.json qrBaseUrl ("${config.qrBaseUrl}") still points to a placeholder/local domain`,
+          );
+        }
+      }
+
+      if (emergency) {
+        for (const contact of emergency) {
+          if (isPlaceholderPhone(contact.phone)) {
+            crossRefErrors.push(
+              `STRICT: emergency.json (${contact.id}) phone "${contact.phone}" is still a placeholder`,
+            );
+          }
+          if (/\(demo\)|TODO-VERIFY/i.test(contact.label.en)) {
+            crossRefErrors.push(
+              `STRICT: emergency.json (${contact.id}) label "${contact.label.en}" is marked as Demo/unverified`,
+            );
+          }
+        }
+      }
+
+      if (locations) {
+        for (const loc of locations) {
+          for (const contact of loc.contacts) {
+            if (isPlaceholderPhone(contact.phone)) {
+              crossRefErrors.push(
+                `STRICT: locations.json (${loc.id}) contact "${contact.label.en}" phone "${contact.phone}" is still a placeholder`,
+              );
+            }
+          }
+        }
+      }
+    }
+
     const datasetOk = files.every((f) => f.ok) && crossRefErrors.length === 0;
     datasets.push({
       datasetId: entry.id,
@@ -316,7 +431,7 @@ export async function validateDataDirectory(dataRoot: string): Promise<Validatio
   }
 
   const ok = indexErrors.length === 0 && datasets.every((d) => d.ok);
-  return { ok, indexErrors, datasets };
+  return { ok, strict, indexErrors, datasets };
 }
 
 function printReport(summary: ValidationSummary): void {
@@ -359,8 +474,9 @@ function printReport(summary: ValidationSummary): void {
 }
 
 async function main(): Promise<void> {
+  const strict = process.argv.includes('--strict');
   const dataRoot = path.resolve(process.cwd(), 'public', 'data');
-  const summary = await validateDataDirectory(dataRoot);
+  const summary = await validateDataDirectory(dataRoot, { strict });
   printReport(summary);
   if (!summary.ok) {
     process.exitCode = 1;

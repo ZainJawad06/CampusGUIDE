@@ -11,6 +11,7 @@ import { PaperCard } from '../../components/PaperCard';
 import { SectionLabel } from '../../components/SectionLabel';
 import { StatusStamp } from '../../components/StatusStamp';
 import { getText } from '../../data/schemas';
+import { isVerifiedDisplayPhone } from '../../data/sanitize';
 import type { Location } from '../../data/types';
 import { getOpenStatus, useCampusNow, useOpenStatus } from '../../lib/hours';
 import CarryCard from './CarryCard';
@@ -182,38 +183,44 @@ export function LocationCard() {
         ) : null}
 
         {/* 4. Contacts with large tap-to-call buttons */}
-        {location.contacts.length > 0 ? (
-          <PaperCard as="section" ariaLabel={ut('portal.location.contacts')}>
-            <h2 lang={language} className="pi-card-title pb-3">
-              {ut('portal.location.contacts')}
-            </h2>
-            <div className="space-y-2.5">
-              {location.contacts.map((contact, idx) => (
-                <div
-                  key={`${contact.phone}-${idx}`}
-                  className="flex flex-wrap items-center justify-between gap-3 border-t border-[var(--paper-edge)] pt-3 first:border-t-0 first:pt-0"
-                >
-                  <div className="min-w-0 flex-1">
-                    <p
-                      lang={language}
-                      className="pi-serif text-[18px] leading-snug text-[var(--ink)] break-words"
-                    >
-                      {getText(contact.label, language)}
-                    </p>
-                    <p className="pi-mono text-[13px] text-[var(--ink-muted)]">{contact.phone}</p>
-                  </div>
-                  <Button
-                    href={`tel:${contact.phone.replace(/\s+/g, '')}`}
-                    variant="danger"
-                    aria-label={`${ut('portal.location.call')} ${getText(contact.label, language)}`}
+        {(() => {
+          const verifiedContacts = location.contacts.filter((c) =>
+            isVerifiedDisplayPhone(c.phone, dataset.config.isDemo),
+          );
+          if (verifiedContacts.length === 0) return null;
+          return (
+            <PaperCard as="section" ariaLabel={ut('portal.location.contacts')}>
+              <h2 lang={language} className="pi-card-title pb-3">
+                {ut('portal.location.contacts')}
+              </h2>
+              <div className="space-y-2.5">
+                {verifiedContacts.map((contact, idx) => (
+                  <div
+                    key={`${contact.phone}-${idx}`}
+                    className="flex flex-wrap items-center justify-between gap-3 border-t border-[var(--paper-edge)] pt-3 first:border-t-0 first:pt-0"
                   >
-                    {ut('portal.location.call')}
-                  </Button>
-                </div>
-              ))}
-            </div>
-          </PaperCard>
-        ) : null}
+                    <div className="min-w-0 flex-1">
+                      <p
+                        lang={language}
+                        className="pi-serif text-[18px] leading-snug text-[var(--ink)] break-words"
+                      >
+                        {getText(contact.label, language)}
+                      </p>
+                      <p className="pi-mono text-[13px] text-[var(--ink-muted)]">{contact.phone}</p>
+                    </div>
+                    <Button
+                      href={`tel:${contact.phone.replace(/\s+/g, '')}`}
+                      variant="danger"
+                      aria-label={`${ut('portal.location.call')} ${getText(contact.label, language)}`}
+                    >
+                      {ut('portal.location.call')}
+                    </Button>
+                  </div>
+                ))}
+              </div>
+            </PaperCard>
+          );
+        })()}
 
         {/* 5. Description (serif body, 17px, comfortable line-height) */}
         {location.description ? (

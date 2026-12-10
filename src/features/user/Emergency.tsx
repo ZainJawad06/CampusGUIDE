@@ -5,6 +5,7 @@ import { BrassClose } from '../../components/artefacts';
 import { Button } from '../../components/Button';
 import { PaperCard } from '../../components/PaperCard';
 import { getText } from '../../data/schemas';
+import { isVerifiedDisplayPhone } from '../../data/sanitize';
 import type { DatasetData, EmergencyContact } from '../../data/types';
 import { useUserT } from './hooks/useUserT';
 import { PortalShell } from './PortalShell';
@@ -30,12 +31,14 @@ export function Emergency() {
   }, [datasetId, dataset?.emergency]);
 
   const contacts: EmergencyContact[] = useMemo(() => {
+    const allowDemo = dataset?.config.isDemo ?? datasetId === DEFAULT_DATASET_ID;
     const live = dataset?.emergency ?? [];
-    if (live.length > 0) {
-      return [...live].sort((a, b) => a.order - b.order);
-    }
-    return getCachedEmergencyContacts(datasetId);
-  }, [dataset?.emergency, datasetId]);
+    const base =
+      live.length > 0
+        ? [...live].sort((a, b) => a.order - b.order)
+        : getCachedEmergencyContacts(datasetId);
+    return base.filter((c) => isVerifiedDisplayPhone(c.phone, allowDemo));
+  }, [dataset?.config.isDemo, dataset?.emergency, datasetId]);
 
   const handleClose = () => {
     if (window.history.length > 1) {

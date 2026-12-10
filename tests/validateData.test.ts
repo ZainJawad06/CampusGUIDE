@@ -90,4 +90,15 @@ describe('validate:data script', () => {
       await fs.rm(tmpRoot, { recursive: true, force: true });
     }
   });
+
+  it('fails in --strict mode when public/data still contains TODO-VERIFY or placeholder emergency phones', async () => {
+    const publicDataRoot = path.resolve(process.cwd(), 'public', 'data');
+    const summary = await validateDataDirectory(publicDataRoot, { strict: true });
+    expect(summary.ok).toBe(false);
+    const demoErrors = summary.datasets.find((d) => d.datasetId === 'demo')?.crossRefErrors ?? [];
+    expect(demoErrors.some((e) => e.includes('EMG-SECURITY') && e.includes('placeholder'))).toBe(
+      true,
+    );
+    expect(demoErrors.some((e) => e.includes('TODO-VERIFY'))).toBe(true);
+  });
 });
