@@ -9,7 +9,9 @@ import {
 describe('sanitize helpers', () => {
   it('strips phone numbers and email addresses and collapses whitespace', () => {
     expect(
-      sanitizeFeedbackMessage('  Call me at +91 98765 43210 or email student.test@college.edu   thanks! '),
+      sanitizeFeedbackMessage(
+        '  Call me at +91 98765 43210 or email student.test@college.edu   thanks! ',
+      ),
     ).toBe('Call me at or email thanks!');
     expect(sanitizeSearchQuery('reach 9876543210   room')).toBe('reach room');
     expect(sanitizeText('   ', 100)).toBe('');

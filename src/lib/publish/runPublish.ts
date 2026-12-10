@@ -56,9 +56,7 @@ export async function loadFreshPublishPreview(
   delete rawDraftConfig.updatedBy;
   const draftConfig = DatasetConfigSchema.parse(rawDraftConfig);
 
-  const liveConfigSnap = await getDocFromServer(
-    doc(db, 'datasets', datasetId, 'config', 'app'),
-  );
+  const liveConfigSnap = await getDocFromServer(doc(db, 'datasets', datasetId, 'config', 'app'));
   const liveConfig = liveConfigSnap.exists()
     ? DatasetConfigSchema.parse(liveConfigSnap.data())
     : null;
@@ -66,9 +64,7 @@ export async function loadFreshPublishPreview(
   const rawCollections: Partial<RawDraftCollectionMap> = {};
   await Promise.all(
     BUNDLE_TYPES.map(async (type) => {
-      const snap = await getDocsFromServer(
-        collection(db, 'datasets', datasetId, `draft_${type}`),
-      );
+      const snap = await getDocsFromServer(collection(db, 'datasets', datasetId, `draft_${type}`));
       rawCollections[type] = snap.docs.map((d) =>
         decodeFirestoreDoc(type, d.data() as Record<string, unknown>),
       );
@@ -144,7 +140,9 @@ export async function runPublish(
     throw new Error('Nothing to publish.');
   }
   if (summary.requiresTodoAck && !options.acknowledgeDemoTodoVerify) {
-    throw new Error('Demo dataset contains TODO-VERIFY markers; explicit acknowledgement is required.');
+    throw new Error(
+      'Demo dataset contains TODO-VERIFY markers; explicit acknowledgement is required.',
+    );
   }
 
   const verifiedAtIso = new Date().toISOString();

@@ -48,7 +48,10 @@ function localInputToIsoWithTz(localVal: string, timeZone: string): string {
   if (!localVal) return '';
   const base = localVal.length === 16 ? `${localVal}:00` : localVal;
   const approxDate = new Date(`${base}Z`);
-  const offset = getTimeZoneOffsetString(timeZone, Number.isNaN(approxDate.getTime()) ? new Date() : approxDate);
+  const offset = getTimeZoneOffsetString(
+    timeZone,
+    Number.isNaN(approxDate.getTime()) ? new Date() : approxDate,
+  );
   return `${base}${offset}`;
 }
 
@@ -56,10 +59,13 @@ export function NoticesEditorPage() {
   const { datasetId = '' } = useParams<{ datasetId: string }>();
   const { admin, getDatasetRole } = useAdminContext();
   const isSupervisor = roleMeetsMinimum(getDatasetRole(datasetId), 'supervisor');
-  const { config, items, loading, error: loadError, refresh } = useDraftCollection(
-    datasetId,
-    'notices',
-  );
+  const {
+    config,
+    items,
+    loading,
+    error: loadError,
+    refresh,
+  } = useDraftCollection(datasetId, 'notices');
   const { items: locWrappers } = useDraftCollection(datasetId, 'locations');
 
   const languages: readonly LanguageCode[] = config?.languages ?? ['en'];
@@ -148,10 +154,16 @@ export function NoticesEditorPage() {
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
           <h1 className="text-xl font-bold text-text">Notices (Drafts)</h1>
-          <p className="text-xs text-text-muted">Times edited in dataset timezone: <code>{timezone}</code></p>
+          <p className="text-xs text-text-muted">
+            Times edited in dataset timezone: <code>{timezone}</code>
+          </p>
         </div>
         <div className="flex gap-2">
-          <button type="button" onClick={() => void refresh()} className="rounded border border-border px-3 py-1.5 text-xs">
+          <button
+            type="button"
+            onClick={() => void refresh()}
+            className="rounded border border-border px-3 py-1.5 text-xs"
+          >
             Refresh
           </button>
           <button
@@ -179,13 +191,25 @@ export function NoticesEditorPage() {
         </div>
       </div>
 
-      {loadError && <div className="rounded border border-danger/40 bg-red-50 p-3 text-xs text-danger">{loadError}</div>}
-      {statusMsg && <div className="rounded border border-success/40 bg-green-50 p-3 text-xs text-success">{statusMsg}</div>}
+      {loadError && (
+        <div className="rounded border border-danger/40 bg-red-50 p-3 text-xs text-danger">
+          {loadError}
+        </div>
+      )}
+      {statusMsg && (
+        <div className="rounded border border-success/40 bg-green-50 p-3 text-xs text-success">
+          {statusMsg}
+        </div>
+      )}
 
       <div className="grid gap-6 lg:grid-cols-[280px_1fr]">
         <div className="space-y-2">
           <label className="inline-flex items-center gap-1.5 text-xs">
-            <input type="checkbox" checked={showDeleted} onChange={(e) => setShowDeleted(e.target.checked)} />
+            <input
+              type="checkbox"
+              checked={showDeleted}
+              onChange={(e) => setShowDeleted(e.target.checked)}
+            />
             <span>Show deleted</span>
           </label>
           {loading ? (
@@ -195,7 +219,10 @@ export function NoticesEditorPage() {
               {visible.map((w) => {
                 const n = w.data as unknown as Notice;
                 return (
-                  <li key={w.docId} className="flex items-start justify-between rounded border border-border p-2.5 text-xs">
+                  <li
+                    key={w.docId}
+                    className="flex items-start justify-between rounded border border-border p-2.5 text-xs"
+                  >
                     <button
                       type="button"
                       onClick={() => {
@@ -221,7 +248,13 @@ export function NoticesEditorPage() {
                             type="button"
                             onClick={() =>
                               void createFirestoreAdminService()
-                                .setDraftDeleted(datasetId, 'notices', n.id, false, admin?.uid ?? 'admin')
+                                .setDraftDeleted(
+                                  datasetId,
+                                  'notices',
+                                  n.id,
+                                  false,
+                                  admin?.uid ?? 'admin',
+                                )
                                 .then(refresh)
                             }
                             className="text-primary hover:underline"
@@ -247,7 +280,13 @@ export function NoticesEditorPage() {
                           type="button"
                           onClick={() =>
                             void createFirestoreAdminService()
-                              .setDraftDeleted(datasetId, 'notices', n.id, true, admin?.uid ?? 'admin')
+                              .setDraftDeleted(
+                                datasetId,
+                                'notices',
+                                n.id,
+                                true,
+                                admin?.uid ?? 'admin',
+                              )
                               .then(refresh)
                           }
                           className="text-danger hover:underline"
@@ -277,7 +316,11 @@ export function NoticesEditorPage() {
                   onOverwrite={() => void saveNotice(true)}
                 />
               )}
-              {formError && <div className="rounded border border-danger/40 bg-red-50 p-3 text-xs text-danger">{formError}</div>}
+              {formError && (
+                <div className="rounded border border-danger/40 bg-red-50 p-3 text-xs text-danger">
+                  {formError}
+                </div>
+              )}
 
               <div className="grid gap-3 sm:grid-cols-2">
                 <div>

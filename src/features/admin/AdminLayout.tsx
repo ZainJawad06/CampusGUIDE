@@ -1,23 +1,42 @@
+import { useEffect } from 'react';
 import { Link, Outlet } from 'react-router-dom';
 import { APP_NAME, DEFAULT_DATASET_ID } from '../../app/constants';
+import { ArtefactDefs } from '../../components/artefacts';
+import { ensureLanguageFontsLoaded } from '../../i18n';
+import { SUPPORTED_LANGUAGE_CODES } from '../../i18n/languages';
 import { useAdminContext } from './AdminContext';
 import { RequireAuth } from './AdminGuards';
 
 export function AdminLayout() {
-  const { admin, isPlatformOwner, logout } = useAdminContext();
+  const { admin, isPlatformOwner, logout, ensureAuthListener } = useAdminContext();
+
+  useEffect(() => {
+    ensureAuthListener();
+  }, [ensureAuthListener]);
+
+  // Ensure all 5 script subsets are available when editors inspect multi-language tabs
+  useEffect(() => {
+    for (const code of SUPPORTED_LANGUAGE_CODES) {
+      ensureLanguageFontsLoaded(code);
+    }
+  }, []);
 
   return (
     <RequireAuth>
-      <div className="flex min-h-screen flex-col bg-surface-muted text-text print:bg-white">
-        <header className="border-b border-border bg-surface print:hidden">
+      <div className="pi-admin-shell flex min-h-screen flex-col print:bg-white">
+        <ArtefactDefs />
+        <header className="pi-admin-header border-b border-white/10 bg-[var(--navy-900)]/95 print:hidden">
           <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3">
             <div className="flex flex-wrap items-center gap-4">
-              <Link to="/admin" className="text-lg font-bold text-primary hover:underline">
-                {APP_NAME} Admin
+              <Link to="/admin" className="pi-wordmark text-[24px] no-underline hover:opacity-90">
+                {APP_NAME}{' '}
+                <span className="pi-mono ml-1 rounded bg-[var(--terracotta)] px-1.5 py-0.5 text-[11px] font-bold uppercase tracking-wider text-[var(--cream-text)] align-middle">
+                  Admin
+                </span>
               </Link>
               <Link
                 to={`/c/${DEFAULT_DATASET_ID}`}
-                className="text-sm text-text-muted hover:text-text hover:underline"
+                className="pi-mono inline-flex min-h-[36px] items-center text-[13px] text-[var(--cream-muted)] hover:text-[var(--cream-text)] hover:underline"
               >
                 Public Portal
               </Link>
@@ -25,13 +44,13 @@ export function AdminLayout() {
                 <>
                   <Link
                     to="/admin/platform/datasets"
-                    className="text-sm font-medium text-text hover:text-primary hover:underline"
+                    className="pi-mono inline-flex min-h-[36px] items-center text-[13px] font-bold text-[var(--cream-text)] hover:text-[var(--terracotta-on-navy)] hover:underline"
                   >
                     Platform Datasets
                   </Link>
                   <Link
                     to="/admin/platform/admins"
-                    className="text-sm font-medium text-text hover:text-primary hover:underline"
+                    className="pi-mono inline-flex min-h-[36px] items-center text-[13px] font-bold text-[var(--cream-text)] hover:text-[var(--terracotta-on-navy)] hover:underline"
                   >
                     Platform Admins
                   </Link>
@@ -39,14 +58,14 @@ export function AdminLayout() {
               )}
             </div>
 
-            <div className="flex items-center gap-3">
-              <span className="text-sm text-text-muted">
+            <div className="flex flex-wrap items-center gap-3">
+              <span className="pi-mono text-[12px] text-[var(--cream-muted)]">
                 {admin?.name} ({isPlatformOwner ? 'Platform Owner' : admin?.email})
               </span>
               <button
                 type="button"
                 onClick={() => void logout()}
-                className="min-h-[44px] rounded-md border border-border px-3 py-1.5 text-sm font-medium hover:bg-surface-muted"
+                className="pi-mono min-h-[40px] cursor-pointer rounded-[10px] border border-[var(--paper-edge)]/40 bg-[var(--paper-soft)] px-3.5 py-1.5 text-[12px] font-bold text-[var(--ink)] transition-colors hover:bg-[var(--paper)]"
               >
                 Sign out
               </button>
@@ -54,7 +73,7 @@ export function AdminLayout() {
           </div>
         </header>
 
-        <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6">
+        <main className="pi-admin-root mx-auto w-full max-w-6xl flex-1 px-4 py-6 print:max-w-none print:p-0">
           <Outlet />
         </main>
       </div>

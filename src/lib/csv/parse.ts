@@ -47,8 +47,7 @@ export function decodeCsvBytes(bytes: Uint8Array): {
   hasBom: boolean;
   invalidUtf8: boolean;
 } {
-  const hasBom =
-    bytes.length >= 3 && bytes[0] === 0xef && bytes[1] === 0xbb && bytes[2] === 0xbf;
+  const hasBom = bytes.length >= 3 && bytes[0] === 0xef && bytes[1] === 0xbb && bytes[2] === 0xbf;
 
   let invalidUtf8 = false;
   try {

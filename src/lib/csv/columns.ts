@@ -82,14 +82,7 @@ export const CSV_FILE_SPECS: Record<CsvFileType, CsvFileSpec> = {
     fileType: 'situations',
     filename: 'situations.csv',
     templateFilename: 'situations.template.csv',
-    columns: [
-      'id',
-      'isEmergency',
-      ...LANG_COLS('phrases'),
-      'phrases_roman',
-      'tags',
-      'locationIds',
-    ],
+    columns: ['id', 'isEmergency', ...LANG_COLS('phrases'), 'phrases_roman', 'tags', 'locationIds'],
     requiredBaseColumns: ['id', 'isEmergency', 'phrases_en', 'locationIds'],
   },
   ambiguity: {
@@ -150,7 +143,10 @@ export function extractColumnLanguage(column: string): LanguageCode | null {
 /**
  * Auto-detects the CSV file type from header columns (falling back to filename if needed).
  */
-export function detectCsvFileType(headers: readonly string[], filename?: string): CsvFileType | null {
+export function detectCsvFileType(
+  headers: readonly string[],
+  filename?: string,
+): CsvFileType | null {
   const headerSet = new Set(headers.map((h) => h.trim()).filter(Boolean));
   let bestType: CsvFileType | null = null;
   let bestScore = -1;

@@ -9,7 +9,7 @@ import { StatusStamp } from '../../components/StatusStamp';
 import { TicketDivider } from '../../components/TicketDivider';
 import { getText, USER_ROLES } from '../../data/schemas';
 import type { Location, UserRole } from '../../data/types';
-import { getOpenStatus } from '../../lib/hours';
+import { getOpenStatus, useCampusNow } from '../../lib/hours';
 import CarryCard from './CarryCard';
 import {
   getSavedRole,
@@ -20,7 +20,7 @@ import {
 } from './hooks/usePortalPrefs';
 import { formatStatusLabel, useUserT } from './hooks/useUserT';
 import { PortalShell } from './PortalShell';
-import { cacheEmergencyContacts } from './services/outbox';
+import { cacheEmergencyContacts } from './services/emergencyCache';
 
 /**
  * C4. First-day Checklist screen with 4 role chips, live progress bar,
@@ -42,7 +42,7 @@ export function Checklist() {
 
   const [expandedStepKey, setExpandedStepKey] = useState<string | null>(null);
   const [resetToast, setResetToast] = useState(false);
-  const [nowTick, setNowTick] = useState<number>(() => Date.now());
+  const nowDate = useCampusNow();
 
   const { tickedIds, toggleTick, resetTicks } = useChecklistTicks(datasetId, activeRole);
   const { packedKeys, togglePacked, resetPacked } = usePackedTicks(datasetId, activeRole);
@@ -55,15 +55,9 @@ export function Checklist() {
     saveRole(datasetId, activeRole);
   }, [datasetId, activeRole]);
 
-  useEffect(() => {
-    const id = window.setInterval(() => setNowTick(Date.now()), 30_000);
-    return () => window.clearInterval(id);
-  }, []);
-
-  const nowDate = useMemo(() => new Date(nowTick), [nowTick]);
-
   const locationMap = useMemo(
-    () => new Map<string, Location>(dataset.locations.filter((l) => !l.deleted).map((l) => [l.id, l])),
+    () =>
+      new Map<string, Location>(dataset.locations.filter((l) => !l.deleted).map((l) => [l.id, l])),
     [dataset.locations],
   );
 
@@ -157,7 +151,10 @@ export function Checklist() {
         <TicketDivider />
 
         {sortedSteps.length === 0 ? (
-          <p lang={language} className="pi-mono py-6 text-center text-[13px] text-[var(--ink-muted)]">
+          <p
+            lang={language}
+            className="pi-mono py-6 text-center text-[13px] text-[var(--ink-muted)]"
+          >
             {ut('portal.checklist.empty')}
           </p>
         ) : (
@@ -265,11 +262,7 @@ export function Checklist() {
                         onTogglePacked={togglePacked}
                       />
 
-                      <Button
-                        to={`${basePath}/l/${loc.id}`}
-                        variant="primary"
-                        fullWidth
-                      >
+                      <Button to={`${basePath}/l/${loc.id}`} variant="primary" fullWidth>
                         {ut('portal.checklist.openDetails')}
                       </Button>
                     </div>

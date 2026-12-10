@@ -1,10 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { DraftRecordWrapper } from '../../src/data/firestoreAdminService';
-import {
-  buildCsvImportSession,
-  detectUploadedCsvFile,
-  serializeCsvRows,
-} from '../../src/lib/csv';
+import { buildCsvImportSession, detectUploadedCsvFile, serializeCsvRows } from '../../src/lib/csv';
 
 describe('CSV Import Session Preview & Collision Policy', () => {
   it('classifies new, update, unchanged, and error rows and honors skip/update policies + existing draft location union', () => {

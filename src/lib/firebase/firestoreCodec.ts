@@ -119,7 +119,10 @@ export function decodeFirestoreDoc(
   return raw;
 }
 
-export function encodeBundleItemsForFirestore<T>(type: DraftContentType, items: readonly T[]): unknown[] {
+export function encodeBundleItemsForFirestore<T>(
+  type: DraftContentType,
+  items: readonly T[],
+): unknown[] {
   if (type !== 'locations' && type !== 'overrides') {
     return [...items];
   }

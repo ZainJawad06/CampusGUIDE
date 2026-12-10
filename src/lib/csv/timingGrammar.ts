@@ -161,11 +161,7 @@ export function formatTimingCell(intervals: readonly TimePair[]): string {
   if (intervals.length === 0) {
     return '';
   }
-  if (
-    intervals.length === 1 &&
-    intervals[0]?.[0] === '00:00' &&
-    intervals[0]?.[1] === '23:59'
-  ) {
+  if (intervals.length === 1 && intervals[0]?.[0] === '00:00' && intervals[0]?.[1] === '23:59') {
     return '24h';
   }
   return intervals.map(([open, close]) => `${open}-${close}`).join(';');

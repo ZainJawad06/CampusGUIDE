@@ -45,14 +45,6 @@ function getSpeechRecognitionCtor(): SpeechRecognitionCtor | null {
 
 export type VoiceErrorCode = 'not-allowed' | 'no-speech' | 'network' | 'generic';
 
-export interface VoiceMatrixRecord {
-  browser: string;
-  lang: string;
-  status: 'ok' | 'error';
-  detail: string;
-  at: string;
-}
-
 export interface UseVoiceSearchOptions {
   language: LanguageCode;
   onTranscript: (text: string, isFinal: boolean) => void;
@@ -66,7 +58,6 @@ export interface UseVoiceSearchResult {
   toggleListening: () => void;
   stopListening: () => void;
   speechLang: string;
-  matrixLog: readonly VoiceMatrixRecord[];
 }
 
 /**
@@ -83,25 +74,12 @@ export function useVoiceSearch({
 
   const [listening, setListening] = useState(false);
   const [errorCode, setErrorCode] = useState<VoiceErrorCode | null>(null);
-  const [matrixLog, setMatrixLog] = useState<VoiceMatrixRecord[]>([]);
 
   const recRef = useRef<SpeechRecognitionLike | null>(null);
   const onTranscriptRef = useRef(onTranscript);
   useEffect(() => {
     onTranscriptRef.current = onTranscript;
   }, [onTranscript]);
-
-  const recordMatrix = useCallback(
-    (status: 'ok' | 'error', detail: string) => {
-      const browser =
-        typeof navigator !== 'undefined' ? navigator.userAgent.slice(0, 60) : 'unknown';
-      setMatrixLog((prev) => [
-        { browser, lang: speechLang, status, detail, at: new Date().toISOString() },
-        ...prev.slice(0, 14),
-      ]);
-    },
-    [speechLang],
-  );
 
   const stopListening = useCallback(() => {
     try {
@@ -156,9 +134,6 @@ export function useVoiceSearch({
         const trimmed = combined.trim();
         if (trimmed) {
           onTranscriptRef.current(trimmed, isFinal);
-          if (isFinal) {
-            recordMatrix('ok', trimmed);
-          }
         }
       };
 
@@ -174,7 +149,6 @@ export function useVoiceSearch({
         } else if (code !== 'aborted') {
           setErrorCode('generic');
         }
-        recordMatrix('error', code);
       };
 
       rec.onend = () => {
@@ -183,12 +157,11 @@ export function useVoiceSearch({
 
       recRef.current = rec;
       rec.start();
-    } catch (err) {
+    } catch {
       setListening(false);
       setErrorCode('generic');
-      recordMatrix('error', err instanceof Error ? err.message : 'start_failed');
     }
-  }, [ctor, listening, speechLang, stopListening, recordMatrix]);
+  }, [ctor, listening, speechLang, stopListening]);
 
   const clearError = useCallback(() => setErrorCode(null), []);
 
@@ -200,6 +173,5 @@ export function useVoiceSearch({
     toggleListening,
     stopListening,
     speechLang,
-    matrixLog,
   };
 }

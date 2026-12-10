@@ -14,10 +14,13 @@ export function JourneysEditorPage() {
   const { datasetId = '' } = useParams<{ datasetId: string }>();
   const { admin, getDatasetRole } = useAdminContext();
   const isSupervisor = roleMeetsMinimum(getDatasetRole(datasetId), 'supervisor');
-  const { config, items, loading, error: loadError, refresh } = useDraftCollection(
-    datasetId,
-    'journeys',
-  );
+  const {
+    config,
+    items,
+    loading,
+    error: loadError,
+    refresh,
+  } = useDraftCollection(datasetId, 'journeys');
   const { items: locWrappers } = useDraftCollection(datasetId, 'locations');
 
   const languages: readonly LanguageCode[] = config?.languages ?? ['en'];
@@ -34,10 +37,7 @@ export function JourneysEditorPage() {
   const [conflictMsg, setConflictMsg] = useState<string | null>(null);
   const [statusMsg, setStatusMsg] = useState<string | null>(null);
 
-  const byRole = useMemo(
-    () => new Map(items.map((w) => [w.docId as UserRole, w])),
-    [items],
-  );
+  const byRole = useMemo(() => new Map(items.map((w) => [w.docId as UserRole, w])), [items]);
 
   const startRole = (role: UserRole) => {
     const existing = byRole.get(role);
@@ -109,7 +109,9 @@ export function JourneysEditorPage() {
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
           <h1 className="text-xl font-bold text-text">Journeys / First-Day Checklists (Drafts)</h1>
-          <p className="text-xs text-text-muted">One checklist per role (student, parent, visitor, applicant).</p>
+          <p className="text-xs text-text-muted">
+            One checklist per role (student, parent, visitor, applicant).
+          </p>
         </div>
         <div className="flex items-center gap-3">
           <label className="inline-flex items-center gap-1.5 text-xs">
@@ -131,12 +133,18 @@ export function JourneysEditorPage() {
       </div>
 
       {loadError && (
-        <div role="alert" className="rounded border border-danger/40 bg-red-50 p-3 text-sm text-danger">
+        <div
+          role="alert"
+          className="rounded border border-danger/40 bg-red-50 p-3 text-sm text-danger"
+        >
           {loadError}
         </div>
       )}
       {statusMsg && (
-        <div role="status" className="rounded border border-success/40 bg-green-50 p-3 text-sm text-success">
+        <div
+          role="status"
+          className="rounded border border-success/40 bg-green-50 p-3 text-sm text-success"
+        >
           {statusMsg}
         </div>
       )}
@@ -150,7 +158,10 @@ export function JourneysEditorPage() {
               const w = byRole.get(role);
               if (w?.deleted && !showDeleted) {
                 return (
-                  <div key={role} className="rounded border border-border p-2.5 text-xs text-text-muted">
+                  <div
+                    key={role}
+                    className="rounded border border-border p-2.5 text-xs text-text-muted"
+                  >
                     <code>{role}</code> (soft-deleted)
                   </div>
                 );
@@ -185,7 +196,13 @@ export function JourneysEditorPage() {
                             type="button"
                             onClick={() =>
                               void createFirestoreAdminService()
-                                .setDraftDeleted(datasetId, 'journeys', role, false, admin?.uid ?? 'admin')
+                                .setDraftDeleted(
+                                  datasetId,
+                                  'journeys',
+                                  role,
+                                  false,
+                                  admin?.uid ?? 'admin',
+                                )
                                 .then(refresh)
                             }
                             className="text-primary hover:underline"
@@ -211,7 +228,13 @@ export function JourneysEditorPage() {
                           type="button"
                           onClick={() =>
                             void createFirestoreAdminService()
-                              .setDraftDeleted(datasetId, 'journeys', role, true, admin?.uid ?? 'admin')
+                              .setDraftDeleted(
+                                datasetId,
+                                'journeys',
+                                role,
+                                true,
+                                admin?.uid ?? 'admin',
+                              )
                               .then(refresh)
                           }
                           className="text-danger hover:underline"
@@ -242,7 +265,10 @@ export function JourneysEditorPage() {
                 />
               )}
               {formError && (
-                <div role="alert" className="rounded border border-danger/40 bg-red-50 p-3 text-xs text-danger">
+                <div
+                  role="alert"
+                  className="rounded border border-danger/40 bg-red-50 p-3 text-xs text-danger"
+                >
                   {formError}
                 </div>
               )}
@@ -269,7 +295,10 @@ export function JourneysEditorPage() {
                     onClick={() =>
                       setEditing({
                         ...editing,
-                        steps: reindexSteps([...editing.steps, { order: editing.steps.length + 1, locationId: '' }]),
+                        steps: reindexSteps([
+                          ...editing.steps,
+                          { order: editing.steps.length + 1, locationId: '' },
+                        ]),
                       })
                     }
                     className="rounded border border-primary/40 bg-surface px-2.5 py-1 text-xs font-semibold text-primary"

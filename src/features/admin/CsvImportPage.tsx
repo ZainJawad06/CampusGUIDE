@@ -144,7 +144,8 @@ export function CsvImportPage() {
       session.previews
         .filter((p) => p.fileErrors.length === 0)
         .reduce(
-          (sum, p) => sum + p.rows.filter((r) => r.action === 'insert' || r.action === 'update').length,
+          (sum, p) =>
+            sum + p.rows.filter((r) => r.action === 'insert' || r.action === 'update').length,
           0,
         ),
     [session.previews],
@@ -210,9 +211,9 @@ export function CsvImportPage() {
         role="note"
         className="rounded border border-amber-400 bg-amber-50 p-3 text-sm text-amber-950"
       >
-        <strong>Important Excel notice:</strong> Save your Excel file as{' '}
-        <strong>CSV UTF-8</strong>, or Kannada, Hindi, Tamil and Telugu text will turn into
-        garbage. Limits: 5 MB and 5,000 rows per file.
+        <strong>Important Excel notice:</strong> Save your Excel file as <strong>CSV UTF-8</strong>,
+        or Kannada, Hindi, Tamil and Telugu text will turn into garbage. Limits: 5 MB and 5,000 rows
+        per file.
       </div>
 
       {loadError && (
@@ -279,9 +280,7 @@ export function CsvImportPage() {
               <li key={file.id} className="flex flex-wrap items-center justify-between gap-2 p-2">
                 <div>
                   <span className="font-semibold text-text">{file.filename}</span>{' '}
-                  <span className="text-text-muted">
-                    ({(file.sizeBytes / 1024).toFixed(1)} KB)
-                  </span>
+                  <span className="text-text-muted">({(file.sizeBytes / 1024).toFixed(1)} KB)</span>
                   {file.sizeError && (
                     <span className="ml-2 text-red-700 font-medium">{file.sizeError}</span>
                   )}
@@ -454,7 +453,9 @@ export function CsvImportPage() {
                                   }}
                                   className="rounded border border-border px-2 py-0.5 text-xs hover:bg-surface-muted"
                                 >
-                                  {row.action === 'update' ? 'Update (switch to Skip)' : 'Skip (switch to Update)'}
+                                  {row.action === 'update'
+                                    ? 'Update (switch to Skip)'
+                                    : 'Skip (switch to Update)'}
                                 </button>
                               ) : (
                                 <span className="text-text-muted">{row.action}</span>

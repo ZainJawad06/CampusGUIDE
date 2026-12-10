@@ -73,9 +73,7 @@ function getLocationChipStatus(
   loc: Location,
   languages: readonly LanguageCode[],
 ): { label: 'complete' | 'needs translation' | 'needs timings'; cls: string } {
-  const missingTrans = languages.some(
-    (l) => !loc.name?.[l]?.trim() || !loc.whereText?.[l]?.trim(),
-  );
+  const missingTrans = languages.some((l) => !loc.name?.[l]?.trim() || !loc.whereText?.[l]?.trim());
   const hasTimings =
     loc.open24x7 ||
     Object.values(loc.timings?.weekly ?? {}).some((arr) => Array.isArray(arr) && arr.length > 0);
@@ -258,7 +256,17 @@ export function SetupWizardPage() {
         ambiguity,
         skippedSteps: wizardState.skippedSteps,
       }),
-    [datasetId, config, locations, emergency, overrides, journeys, situations, ambiguity, wizardState],
+    [
+      datasetId,
+      config,
+      locations,
+      emergency,
+      overrides,
+      journeys,
+      situations,
+      ambiguity,
+      wizardState,
+    ],
   );
 
   const languages: readonly LanguageCode[] = config?.languages ?? ['en'];
@@ -625,12 +633,18 @@ export function SetupWizardPage() {
         </div>
       )}
       {formError && (
-        <div role="alert" className="rounded border border-red-300 bg-red-50 p-3 text-sm text-red-900">
+        <div
+          role="alert"
+          className="rounded border border-red-300 bg-red-50 p-3 text-sm text-red-900"
+        >
           {formError}
         </div>
       )}
       {statusMsg && (
-        <div role="status" className="rounded border border-green-300 bg-green-50 p-3 text-sm text-green-900">
+        <div
+          role="status"
+          className="rounded border border-green-300 bg-green-50 p-3 text-sm text-green-900"
+        >
           {statusMsg}
         </div>
       )}
@@ -653,7 +667,9 @@ export function SetupWizardPage() {
       {/* Step 1: Config */}
       {activeStep === 'config' && config && (
         <div className="rounded border border-border p-4 space-y-4">
-          <h2 className="text-base font-bold text-text">Step 1: College &amp; Supervisor Details</h2>
+          <h2 className="text-base font-bold text-text">
+            Step 1: College &amp; Supervisor Details
+          </h2>
           {config.qrBaseUrl.includes('example.invalid') && (
             <div className="rounded border border-amber-400 bg-amber-50 p-3 text-xs text-amber-950">
               <code>qrBaseUrl</code> is still placeholder <code>https://example.invalid</code>. Set
@@ -663,7 +679,8 @@ export function SetupWizardPage() {
           <div className="text-xs text-text-muted">
             Languages: <code>{config.languages.join(', ')}</code> · Timezone:{' '}
             <code>{config.timezone}</code>{' '}
-            {!isOwner && '(Read-only for non-owners; ask Platform Owner to edit languages/timezone)'}
+            {!isOwner &&
+              '(Read-only for non-owners; ask Platform Owner to edit languages/timezone)'}
           </div>
           <L10nField
             label="Campus / College Name"
@@ -782,7 +799,9 @@ export function SetupWizardPage() {
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
               <h2 className="text-base font-bold text-text">
-                Step 2: Locations ({isCreatingLoc ? 'New Location' : `Location ${locIndex + 1} of ${locations.length}`})
+                Step 2: Locations (
+                {isCreatingLoc ? 'New Location' : `Location ${locIndex + 1} of ${locations.length}`}
+                )
               </h2>
               <p className="text-xs text-text-muted">
                 Jump to an existing location or create a new card below.
@@ -875,7 +894,9 @@ export function SetupWizardPage() {
           <TimingsEditor
             open24x7={editingLoc.open24x7}
             timings={editingLoc.timings}
-            onChange={({ open24x7, timings }) => setEditingLoc({ ...editingLoc, open24x7, timings })}
+            onChange={({ open24x7, timings }) =>
+              setEditingLoc({ ...editingLoc, open24x7, timings })
+            }
           />
           <ContactsEditor
             contacts={editingLoc.contacts}
@@ -1224,7 +1245,9 @@ export function SetupWizardPage() {
                   type="text"
                   placeholder="SIT-HUNGRY"
                   value={editingSit.id}
-                  onChange={(e) => setEditingSit({ ...editingSit, id: e.target.value.toUpperCase() })}
+                  onChange={(e) =>
+                    setEditingSit({ ...editingSit, id: e.target.value.toUpperCase() })
+                  }
                   className="mt-1 w-full rounded border border-border px-2 py-1.5 text-sm font-mono"
                 />
               </label>

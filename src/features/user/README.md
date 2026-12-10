@@ -4,17 +4,17 @@ All user-facing screens are exported as **default components** and wired into th
 
 ## Route Mapping
 
-| Screen | Default Export File | Route Path |
-|---|---|---|
-| Home (with first-run `LanguageChooser`) | `src/features/user/Home.tsx` | `/c/:datasetId` |
-| Search (with `DidYouMean`, `NoResult`, voice) | `src/features/user/Search.tsx` | `/c/:datasetId/search` |
-| First-Day Checklist (with `CarryCard` accordion) | `src/features/user/Checklist.tsx` | `/c/:datasetId/checklist/:role?` |
-| Location Card (QR landing page) | `src/features/user/LocationCard.tsx` | `/c/:datasetId/l/:locationId` |
-| Emergency Panel (offline-cached) | `src/features/user/Emergency.tsx` | `/c/:datasetId/emergency` |
-| More & Privacy Note | `src/features/user/More.tsx` | `/c/:datasetId/privacy` (add `/c/:datasetId/more` alias in Prompt 5) |
-| First-run Language Chooser (embedded) | `src/features/user/LanguageChooser.tsx` | Shown inline on first visit / from `More` |
-| Feedback Bottom Sheet | `src/features/user/FeedbackSheet.tsx` | Mounted by `LocationCard`, `Search`, `More` |
-| Component & Artefact Dev Gallery | `src/features/user/DevGallery.tsx` | Route-less (import manually to inspect all components) |
+| Screen                                           | Default Export File                     | Route Path                                                           |
+| ------------------------------------------------ | --------------------------------------- | -------------------------------------------------------------------- |
+| Home (with first-run `LanguageChooser`)          | `src/features/user/Home.tsx`            | `/c/:datasetId`                                                      |
+| Search (with `DidYouMean`, `NoResult`, voice)    | `src/features/user/Search.tsx`          | `/c/:datasetId/search`                                               |
+| First-Day Checklist (with `CarryCard` accordion) | `src/features/user/Checklist.tsx`       | `/c/:datasetId/checklist/:role?`                                     |
+| Location Card (QR landing page)                  | `src/features/user/LocationCard.tsx`    | `/c/:datasetId/l/:locationId`                                        |
+| Emergency Panel (offline-cached)                 | `src/features/user/Emergency.tsx`       | `/c/:datasetId/emergency`                                            |
+| More & Privacy Note                              | `src/features/user/More.tsx`            | `/c/:datasetId/privacy` (add `/c/:datasetId/more` alias in Prompt 5) |
+| First-run Language Chooser (embedded)            | `src/features/user/LanguageChooser.tsx` | Shown inline on first visit / from `More`                            |
+| Feedback Bottom Sheet                            | `src/features/user/FeedbackSheet.tsx`   | Mounted by `LocationCard`, `Search`, `More`                          |
+| Component & Artefact Dev Gallery                 | `src/features/user/DevGallery.tsx`      | Route-less (import manually to inspect all components)               |
 
 ## Prompt 5 Handoff Notes
 

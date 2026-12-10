@@ -1,9 +1,10 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import {
   createFirestoreAdminService,
   type PublishLogRecord,
 } from '../../data/firestoreAdminService';
+import { useDialogFocusTrap } from '../../lib/a11y/useDialogFocusTrap';
 import { getFirebaseDb } from '../../lib/firebase/client';
 import {
   BUNDLE_TYPES,
@@ -13,6 +14,7 @@ import {
 } from '../../lib/publish';
 import { useAdminContext } from './AdminContext';
 import { RequireDatasetRole } from './AdminGuards';
+import { summariseMissingTranslations } from './editors/components/translationAudit';
 import { exportLiveSnapshotZip } from './snapshotZip';
 
 function getIssueLink(datasetId: string, collection: string): string {
@@ -25,6 +27,13 @@ export function PublishPage() {
   const { admin } = useAdminContext();
 
   const [summary, setSummary] = useState<PublishSummary | null>(null);
+  const [missingAudit, setMissingAudit] = useState<{
+    itemsWithMissingCount: number;
+    byLang: Record<string, number>;
+  } | null>(null);
+  const [confirmOpen, setConfirmOpen] = useState(false);
+  const confirmDialogRef = useRef<HTMLDivElement | null>(null);
+  useDialogFocusTrap(confirmOpen, confirmDialogRef, () => setConfirmOpen(false));
   const [logs, setLogs] = useState<PublishLogRecord[]>([]);
   const [loading, setLoading] = useState(true);
   const [publishing, setPublishing] = useState(false);
@@ -40,6 +49,7 @@ export function PublishPage() {
       createFirestoreAdminService().listPublishLogs(datasetId),
     ]);
     setSummary(preview.summary);
+    setMissingAudit(summariseMissingTranslations(preview.collected, preview.draftConfig.languages));
     setLogs(publishLogs);
     setError(null);
   }, [datasetId]);
@@ -54,6 +64,9 @@ export function PublishPage() {
       .then(([preview, publishLogs]) => {
         if (!active) return;
         setSummary(preview.summary);
+        setMissingAudit(
+          summariseMissingTranslations(preview.collected, preview.draftConfig.languages),
+        );
         setLogs(publishLogs);
         setLoading(false);
       })
@@ -127,10 +140,7 @@ export function PublishPage() {
   };
 
   const canClickPublish = Boolean(
-    summary &&
-      summary.canPublish &&
-      (!summary.requiresTodoAck || todoAck) &&
-      !publishing,
+    summary && summary.canPublish && (!summary.requiresTodoAck || todoAck) && !publishing,
   );
 
   return (
@@ -164,12 +174,18 @@ export function PublishPage() {
         </div>
 
         {error && (
-          <div role="alert" className="rounded border border-danger/40 bg-red-50 p-3 text-sm text-danger">
+          <div
+            role="alert"
+            className="rounded border border-danger/40 bg-red-50 p-3 text-sm text-danger"
+          >
             {error}
           </div>
         )}
         {successMsg && (
-          <div role="status" className="rounded border border-success/40 bg-green-50 p-3 text-sm text-success">
+          <div
+            role="status"
+            className="rounded border border-success/40 bg-green-50 p-3 text-sm text-success"
+          >
             {successMsg}
           </div>
         )}
@@ -193,9 +209,7 @@ export function PublishPage() {
             {summary.validation.todoVerifyHits.length > 0 && (
               <section
                 className={`space-y-2 rounded-md border p-4 text-xs ${
-                  summary.isDemo
-                    ? 'border-warning/60 bg-amber-50'
-                    : 'border-danger/60 bg-red-50'
+                  summary.isDemo ? 'border-warning/60 bg-amber-50' : 'border-danger/60 bg-red-50'
                 }`}
               >
                 <h2 className="text-sm font-bold text-text">
@@ -283,7 +297,9 @@ export function PublishPage() {
             <section className="space-y-3 rounded-md border border-border p-4">
               <h2 className="text-sm font-bold text-text">Draft vs. Live Changes</h2>
               {!summary.hasChanges ? (
-                <p className="text-sm text-text-muted">Nothing to publish — live data matches drafts.</p>
+                <p className="text-sm text-text-muted">
+                  Nothing to publish — live data matches drafts.
+                </p>
               ) : (
                 <div className="space-y-2 text-xs">
                   {summary.diff.configChanged && (
@@ -297,9 +313,9 @@ export function PublishPage() {
                     if (!d.hasChanges) return null;
                     return (
                       <div key={type} className="rounded bg-surface-muted p-2">
-                        <strong className="capitalize">{type}:</strong>{' '}
-                        {d.added.length} added{d.added.length > 0 ? ` (${d.added.join(', ')})` : ''},{' '}
-                        {d.changed.length} changed
+                        <strong className="capitalize">{type}:</strong> {d.added.length} added
+                        {d.added.length > 0 ? ` (${d.added.join(', ')})` : ''}, {d.changed.length}{' '}
+                        changed
                         {d.changed.length > 0
                           ? ` (${d.changed.map((c) => `${c.id}[${c.changedFields.join(',')}]`).join('; ')})`
                           : ''}
@@ -315,17 +331,89 @@ export function PublishPage() {
                 <button
                   type="button"
                   disabled={!canClickPublish}
-                  onClick={() => void handlePublish()}
+                  onClick={() => setConfirmOpen(true)}
                   className="min-h-[44px] rounded bg-primary px-5 py-2 text-sm font-semibold text-white hover:bg-primary-hover disabled:opacity-50"
                 >
                   {publishing
                     ? 'Publishing...'
                     : !summary.hasChanges
                       ? 'Nothing to publish'
-                      : 'Publish Live Bundles'}
+                      : 'Review Summary & Publish'}
                 </button>
               </div>
             </section>
+
+            {confirmOpen && (
+              <div
+                className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4"
+                role="dialog"
+                aria-modal="true"
+                aria-labelledby="publish-confirm-title"
+              >
+                <div
+                  ref={confirmDialogRef}
+                  tabIndex={-1}
+                  className="w-full max-w-lg space-y-4 rounded-[14px] border border-[var(--paper-edge)] bg-[var(--paper)] p-5 text-[var(--ink)] shadow-[var(--shadow)]"
+                >
+                  <h2 id="publish-confirm-title" className="pi-serif text-[24px] text-[var(--ink)]">
+                    Confirm Publish Summary
+                  </h2>
+                  <div className="space-y-2 rounded-[10px] border border-[var(--paper-edge)] bg-[var(--paper-soft)] p-3 text-xs">
+                    <div>
+                      <strong>Items changed:</strong>{' '}
+                      {BUNDLE_TYPES.reduce((acc, t) => {
+                        const d = summary.diff.byType[t];
+                        return acc + d.added.length + d.changed.length + d.removed.length;
+                      }, 0) + (summary.diff.configChanged ? 1 : 0)}
+                    </div>
+                    <div>
+                      <strong>Items with missing translations:</strong>{' '}
+                      {missingAudit?.itemsWithMissingCount ?? 0}
+                      {missingAudit && missingAudit.itemsWithMissingCount > 0 ? (
+                        <span className="ml-1 text-[var(--ochre-ink)]">
+                          (
+                          {Object.entries(missingAudit.byLang)
+                            .filter(([, n]) => n > 0)
+                            .map(([l, n]) => `${l.toUpperCase()}: ${n}`)
+                            .join(', ')}
+                          )
+                        </span>
+                      ) : null}
+                    </div>
+                    <div>
+                      <strong>Validation:</strong> {summary.validation.blockingErrors.length}{' '}
+                      blocking errors · {summary.validation.warnings.length} warnings
+                    </div>
+                  </div>
+
+                  <p className="text-xs text-[var(--ink-muted)]">
+                    Publishing updates the live bundles immediately for all visitors and stamps{' '}
+                    <code>verifiedAt</code> and <code>verifiedBy</code> on changed items.
+                  </p>
+
+                  <div className="flex flex-wrap justify-end gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setConfirmOpen(false)}
+                      className="min-h-[44px] rounded-[10px] border border-[var(--paper-edge)] bg-[var(--paper-soft)] px-4 py-2 text-xs font-bold"
+                    >
+                      Cancel
+                    </button>
+                    <button
+                      type="button"
+                      disabled={!canClickPublish}
+                      onClick={() => {
+                        setConfirmOpen(false);
+                        void handlePublish();
+                      }}
+                      className="min-h-[44px] rounded-[10px] bg-[var(--terracotta)] px-5 py-2 text-xs font-bold text-[var(--cream-text)] hover:bg-[var(--terracotta-hover)] disabled:opacity-50"
+                    >
+                      {publishing ? 'Publishing...' : 'Confirm & Publish'}
+                    </button>
+                  </div>
+                </div>
+              </div>
+            )}
 
             <section className="space-y-2">
               <h2 className="text-sm font-bold text-text">Publish History</h2>

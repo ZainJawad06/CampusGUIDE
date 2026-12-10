@@ -453,9 +453,7 @@ describe('Firestore security rules', () => {
     it('isolates ds-b editor from ds-a', async () => {
       const dbB = testEnv.authenticatedContext('ed-b').firestore();
       await assertFails(getDoc(doc(dbB, 'datasets/ds-a/draft_locations/GATE-1')));
-      await assertFails(
-        setDoc(doc(dbB, 'datasets/ds-a/draft_locations/GATE-2'), { id: 'GATE-2' }),
-      );
+      await assertFails(setDoc(doc(dbB, 'datasets/ds-a/draft_locations/GATE-2'), { id: 'GATE-2' }));
       await assertSucceeds(
         setDoc(doc(dbB, 'datasets/ds-b/draft_locations/GATE-2'), { id: 'GATE-2' }),
       );
@@ -650,7 +648,9 @@ describe('Firestore security rules', () => {
         }),
       );
       await assertFails(
-        getDocs(query(collectionGroup(inactiveAdminDb, 'members'), where('uid', '==', 'inactive-admin'))),
+        getDocs(
+          query(collectionGroup(inactiveAdminDb, 'members'), where('uid', '==', 'inactive-admin')),
+        ),
       );
 
       const inactiveMemDb = testEnv.authenticatedContext('inactive-member-user').firestore();

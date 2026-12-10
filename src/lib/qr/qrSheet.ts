@@ -20,6 +20,23 @@ export function isPlaceholderQrDomain(qrBaseUrl: string | undefined): boolean {
   }
 }
 
+export function isLocalOrDevQrDomain(qrBaseUrl: string | undefined): boolean {
+  if (isPlaceholderQrDomain(qrBaseUrl)) return true;
+  try {
+    const parsed = new URL(qrBaseUrl!.trim());
+    const host = parsed.hostname.toLowerCase();
+    return (
+      host === 'localhost' ||
+      host === '127.0.0.1' ||
+      host === '0.0.0.0' ||
+      host.endsWith('.local') ||
+      parsed.protocol !== 'https:'
+    );
+  } catch {
+    return true;
+  }
+}
+
 /**
  * Normalizes `qrBaseUrl` (whether given as `https://site.web.app` or `https://site.web.app/c/demo/l/`)
  * and builds `<originBase>/c/<datasetId>/l/<LOCATION-ID>`.

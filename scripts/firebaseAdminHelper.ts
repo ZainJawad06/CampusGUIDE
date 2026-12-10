@@ -42,7 +42,9 @@ export function resolveScriptTarget(argv: readonly string[]): ScriptTargetArgs {
       throw new Error('Production target requires --confirm-project <projectId>.');
     }
     if (explicitProject && explicitProject !== confirmProject) {
-      throw new Error(`--project (${explicitProject}) does not match --confirm-project (${confirmProject}).`);
+      throw new Error(
+        `--project (${explicitProject}) does not match --confirm-project (${confirmProject}).`,
+      );
     }
     return { prod: true, confirmProject, projectId: confirmProject };
   }

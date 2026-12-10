@@ -20,12 +20,12 @@ import {
   LOCATION_CATEGORIES,
 } from '../../data/schemas';
 import type { L10n, TermMap, TimePair } from '../../data/types';
-import { SUPPORTED_LANGUAGE_CODES, SUPPORTED_LANGUAGES, type LanguageCode } from '../../i18n/languages';
 import {
-  CSV_FILE_SPECS,
-  extractColumnLanguage,
-  type CsvFileType,
-} from './columns';
+  SUPPORTED_LANGUAGE_CODES,
+  SUPPORTED_LANGUAGES,
+  type LanguageCode,
+} from '../../i18n/languages';
+import { CSV_FILE_SPECS, extractColumnLanguage, type CsvFileType } from './columns';
 import { parseCsvText, type ParsedCsvData } from './parse';
 import { serializeCsvRows, type SerializedCsvMap } from './serialize';
 import { formatTimingCell, parseTimingCell } from './timingGrammar';
@@ -107,9 +107,10 @@ function pushIssue(
   rowNumber?: number,
   column?: string,
 ): void {
-  const formatted = rowNumber !== undefined && !message.startsWith('row ')
-    ? `row ${rowNumber}: ${message}`
-    : message;
+  const formatted =
+    rowNumber !== undefined && !message.startsWith('row ')
+      ? `row ${rowNumber}: ${message}`
+      : message;
   issues.push({ fileType, severity, message: formatted, rowNumber, column });
 }
 
@@ -428,7 +429,13 @@ function readTermMapFromRow(
 
   const romanCol = `${prefix}_roman`;
   if (!ignoredCols.has(romanCol)) {
-    const romanItems = parsePipeList(row[romanCol] ?? '', romanCol, fileType, rowNumber, rowWarnings);
+    const romanItems = parsePipeList(
+      row[romanCol] ?? '',
+      romanCol,
+      fileType,
+      rowNumber,
+      rowWarnings,
+    );
     if (romanItems.length > 0) {
       out.roman = romanItems;
     }
@@ -440,7 +447,10 @@ function readTermMapFromRow(
 /**
  * Formats a `Date` into `YYYY-MM-DD HH:mm` components in the target IANA timezone.
  */
-function getZonedWallParts(date: Date, timeZone: string): {
+function getZonedWallParts(
+  date: Date,
+  timeZone: string,
+): {
   year: number;
   month: number;
   day: number;
@@ -459,8 +469,7 @@ function getZonedWallParts(date: Date, timeZone: string): {
     hourCycle: 'h23',
   });
   const parts = formatter.formatToParts(date);
-  const lookup = (type: string): number =>
-    Number(parts.find((p) => p.type === type)?.value ?? '0');
+  const lookup = (type: string): number => Number(parts.find((p) => p.type === type)?.value ?? '0');
   return {
     year: lookup('year'),
     month: lookup('month'),
@@ -502,12 +511,26 @@ export function localDateTimeToIsoInTimezone(localStr: string, timeZone: string)
   const targetAsUtc = calendarCheck.getTime();
   // First estimate offset at targetAsUtc
   const wall1 = getZonedWallParts(new Date(targetAsUtc), timeZone);
-  const wall1AsUtc = Date.UTC(wall1.year, wall1.month - 1, wall1.day, wall1.hour, wall1.minute, wall1.second);
+  const wall1AsUtc = Date.UTC(
+    wall1.year,
+    wall1.month - 1,
+    wall1.day,
+    wall1.hour,
+    wall1.minute,
+    wall1.second,
+  );
   let actualUtc = targetAsUtc - (wall1AsUtc - targetAsUtc);
 
   // Refine once in case of DST boundary
   const wall2 = getZonedWallParts(new Date(actualUtc), timeZone);
-  const wall2AsUtc = Date.UTC(wall2.year, wall2.month - 1, wall2.day, wall2.hour, wall2.minute, wall2.second);
+  const wall2AsUtc = Date.UTC(
+    wall2.year,
+    wall2.month - 1,
+    wall2.day,
+    wall2.hour,
+    wall2.minute,
+    wall2.second,
+  );
   actualUtc = actualUtc + (targetAsUtc - wall2AsUtc);
 
   const finalWall = getZonedWallParts(new Date(actualUtc), timeZone);
@@ -851,7 +874,11 @@ export function mapJourneysAndStepsCsv(
 ): {
   journeys: Journey[];
   journeysFile: CsvMappedFileResult<{ id: string; role: Journey['role']; title: L10n }>;
-  stepsFile: CsvMappedFileResult<{ journeyId: string; order: number; step: Journey['steps'][number] }>;
+  stepsFile: CsvMappedFileResult<{
+    journeyId: string;
+    order: number;
+    step: Journey['steps'][number];
+  }>;
   issues: CsvIssue[];
 } {
   const enabledLanguages = getEnabledLangs(options.enabledLanguages);
@@ -864,7 +891,11 @@ export function mapJourneysAndStepsCsv(
   const jHdr = validateHeaderAndColumns('journeys', jParsed, enabledLanguages);
   const jIssues = [...jHdr.issues];
   const jRowNumbers = new Map<string, number>();
-  const jParsedRows: CsvMappedFileResult<{ id: string; role: Journey['role']; title: L10n }>['parsedRows'] = [];
+  const jParsedRows: CsvMappedFileResult<{
+    id: string;
+    role: Journey['role'];
+    title: L10n;
+  }>['parsedRows'] = [];
   const jItems: Array<{ id: string; role: Journey['role']; title: L10n }> = [];
   const seenJourneyIds = new Map<string, number>();
   const seenRoles = new Map<string, number>();
@@ -1045,9 +1076,7 @@ export function mapJourneysAndStepsCsv(
   const extraIssues: CsvIssue[] = [];
 
   for (const j of jItems) {
-    const matching = sItems
-      .filter((s) => s.journeyId === j.id)
-      .sort((a, b) => a.order - b.order);
+    const matching = sItems.filter((s) => s.journeyId === j.id).sort((a, b) => a.order - b.order);
 
     let contiguousOk = true;
     if (matching.length === 0) {
@@ -1199,9 +1228,22 @@ export function mapSituationsCsv(
       );
     }
     const tags = parsePipeList(r.tags ?? '', 'tags', fileType, rn, rowWarnings);
-    const locationIds = parsePipeList(r.locationIds ?? '', 'locationIds', fileType, rn, rowWarnings);
+    const locationIds = parsePipeList(
+      r.locationIds ?? '',
+      'locationIds',
+      fileType,
+      rn,
+      rowWarnings,
+    );
     if (locationIds.length === 0) {
-      pushIssue(rowErrors, fileType, 'error', 'locationIds must contain at least 1 id', rn, 'locationIds');
+      pushIssue(
+        rowErrors,
+        fileType,
+        'error',
+        'locationIds must contain at least 1 id',
+        rn,
+        'locationIds',
+      );
     }
 
     let built: Situation | null = null;
@@ -1219,7 +1261,13 @@ export function mapSituationsCsv(
     }
 
     issues.push(...rowErrors, ...rowWarnings);
-    parsedRows.push({ rowNumber: rn, key: id, item: built, errors: rowErrors, warnings: rowWarnings });
+    parsedRows.push({
+      rowNumber: rn,
+      key: id,
+      item: built,
+      errors: rowErrors,
+      warnings: rowWarnings,
+    });
   }
 
   return { fileType, items, rowNumbers, parsedRows, fileErrors, issues };
@@ -1338,7 +1386,14 @@ export function mapAmbiguityAndOptionsCsv(
 
       const ambiguityId = (r.ambiguityId ?? '').trim();
       if (!ambiguityId) {
-        pushIssue(rowErrors, 'ambiguity_options', 'error', 'missing ambiguityId', rn, 'ambiguityId');
+        pushIssue(
+          rowErrors,
+          'ambiguity_options',
+          'error',
+          'missing ambiguityId',
+          rn,
+          'ambiguityId',
+        );
       } else if (aHdr.fileErrors.length === 0 && !seenIds.has(ambiguityId)) {
         pushIssue(
           rowErrors,
@@ -1350,14 +1405,7 @@ export function mapAmbiguityAndOptionsCsv(
         );
       }
 
-      const order = parseIntegerCell(
-        r.order ?? '',
-        'order',
-        1,
-        'ambiguity_options',
-        rn,
-        rowErrors,
-      );
+      const order = parseIntegerCell(r.order ?? '', 'order', 1, 'ambiguity_options', rn, rowErrors);
       const compKey = `${ambiguityId}#${order ?? ''}`;
       if (ambiguityId && order !== null) {
         if (seenCompKeys.has(compKey)) {
@@ -1648,7 +1696,13 @@ export function mapNoticesCsv(
     }
 
     issues.push(...rowErrors, ...rowWarnings);
-    parsedRows.push({ rowNumber: rn, key: id, item: built, errors: rowErrors, warnings: rowWarnings });
+    parsedRows.push({
+      rowNumber: rn,
+      key: id,
+      item: built,
+      errors: rowErrors,
+      warnings: rowWarnings,
+    });
   }
 
   return { fileType, items, rowNumbers, parsedRows, fileErrors, issues };
@@ -1737,7 +1791,13 @@ export function mapEmergencyCsv(
     }
 
     issues.push(...rowErrors, ...rowWarnings);
-    parsedRows.push({ rowNumber: rn, key: id, item: built, errors: rowErrors, warnings: rowWarnings });
+    parsedRows.push({
+      rowNumber: rn,
+      key: id,
+      item: built,
+      errors: rowErrors,
+      warnings: rowWarnings,
+    });
   }
 
   return { fileType, items, rowNumbers, parsedRows, fileErrors, issues };
@@ -1893,7 +1953,13 @@ export function mapOverridesCsv(
     }
 
     issues.push(...rowErrors, ...rowWarnings);
-    parsedRows.push({ rowNumber: rn, key: id, item: built, errors: rowErrors, warnings: rowWarnings });
+    parsedRows.push({
+      rowNumber: rn,
+      key: id,
+      item: built,
+      errors: rowErrors,
+      warnings: rowWarnings,
+    });
   }
 
   return { fileType, items, rowNumbers, parsedRows, fileErrors, issues };
@@ -2050,16 +2116,14 @@ export function mapDatasetCsvsToRecords(
 ): CsvDatasetParseResult {
   const enabledLanguages = getEnabledLangs(options.enabledLanguages);
 
-  const locRes = csvTexts.locations !== undefined
-    ? mapLocationsCsv(csvTexts.locations, options)
-    : undefined;
+  const locRes =
+    csvTexts.locations !== undefined ? mapLocationsCsv(csvTexts.locations, options) : undefined;
   const journeyRes =
     csvTexts.journeys !== undefined || csvTexts.journey_steps !== undefined
       ? mapJourneysAndStepsCsv(csvTexts.journeys ?? '', csvTexts.journey_steps ?? '', options)
       : undefined;
-  const sitRes = csvTexts.situations !== undefined
-    ? mapSituationsCsv(csvTexts.situations, options)
-    : undefined;
+  const sitRes =
+    csvTexts.situations !== undefined ? mapSituationsCsv(csvTexts.situations, options) : undefined;
   const ambRes =
     csvTexts.ambiguity !== undefined || csvTexts.ambiguity_options !== undefined
       ? mapAmbiguityAndOptionsCsv(
@@ -2068,15 +2132,12 @@ export function mapDatasetCsvsToRecords(
           options,
         )
       : undefined;
-  const notRes = csvTexts.notices !== undefined
-    ? mapNoticesCsv(csvTexts.notices, options)
-    : undefined;
-  const emgRes = csvTexts.emergency !== undefined
-    ? mapEmergencyCsv(csvTexts.emergency, options)
-    : undefined;
-  const ovRes = csvTexts.overrides !== undefined
-    ? mapOverridesCsv(csvTexts.overrides, options)
-    : undefined;
+  const notRes =
+    csvTexts.notices !== undefined ? mapNoticesCsv(csvTexts.notices, options) : undefined;
+  const emgRes =
+    csvTexts.emergency !== undefined ? mapEmergencyCsv(csvTexts.emergency, options) : undefined;
+  const ovRes =
+    csvTexts.overrides !== undefined ? mapOverridesCsv(csvTexts.overrides, options) : undefined;
 
   const data = {
     locations: locRes?.items ?? [],

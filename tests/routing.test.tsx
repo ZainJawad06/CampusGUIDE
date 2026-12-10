@@ -48,4 +48,13 @@ describe('routing and dataset isolation', () => {
     renderAtRoute('/c/demo/l/UNKNOWN-PLACE');
     expect(await screen.findByRole('heading', { name: 'Location not found' })).toBeInTheDocument();
   });
+
+  it('redirects top-level /l/:locationId and supports /c/:datasetId/more', async () => {
+    const first = renderAtRoute('/l/LIB-MAIN');
+    expect(await screen.findByRole('heading', { name: 'Central Library' })).toBeInTheDocument();
+    first.unmount();
+
+    renderAtRoute('/c/demo/more');
+    expect(await screen.findByRole('heading', { name: 'more' })).toBeInTheDocument();
+  });
 });

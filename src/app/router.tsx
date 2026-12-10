@@ -1,39 +1,47 @@
+import type { ReactNode } from 'react';
 import { Navigate, createBrowserRouter, type RouteObject } from 'react-router-dom';
 import { NotFoundView } from '../components/NotFoundView';
-import { AdminDashboardPage } from '../features/admin/AdminDashboardPage';
-import { AdminDatasetLayout } from '../features/admin/AdminDatasetLayout';
-import { AdminDatasetsPage } from '../features/admin/AdminDatasetsPage';
-import { AdminLayout } from '../features/admin/AdminLayout';
-import { AdminLoginPage } from '../features/admin/AdminLoginPage';
-import { AdminPlaceholderPage } from '../features/admin/AdminPlaceholderPage';
 import { ADMIN_CHILD_SECTIONS } from '../features/admin/adminRoutesMeta';
-import { CsvExportPage } from '../features/admin/CsvExportPage';
-import { CsvImportPage } from '../features/admin/CsvImportPage';
-import { AmbiguityEditorPage } from '../features/admin/editors/AmbiguityEditorPage';
-import { EmergencyEditorPage } from '../features/admin/editors/EmergencyEditorPage';
-import { JourneysEditorPage } from '../features/admin/editors/JourneysEditorPage';
-import { LocationsEditorPage } from '../features/admin/editors/LocationsEditorPage';
-import { NoticesEditorPage } from '../features/admin/editors/NoticesEditorPage';
-import { OverridesEditorPage } from '../features/admin/editors/OverridesEditorPage';
-import { SettingsEditorPage } from '../features/admin/editors/SettingsEditorPage';
-import { SituationsEditorPage } from '../features/admin/editors/SituationsEditorPage';
-import { FeedbackPage } from '../features/admin/FeedbackPage';
-import { MembersPage } from '../features/admin/MembersPage';
-import { PlatformAdminsPage } from '../features/admin/PlatformAdminsPage';
-import { PlatformDatasetsPage } from '../features/admin/PlatformDatasetsPage';
-import { PublishPage } from '../features/admin/PublishPage';
-import { QrSheetPage } from '../features/admin/QrSheetPage';
-import { SearchLogPage } from '../features/admin/SearchLogPage';
-import { SetupWizardPage } from '../features/admin/SetupWizardPage';
-import { LiveCheckPage } from '../features/dev/LiveCheck';
-import { ChecklistPage } from '../features/user/ChecklistPage';
-import { EmergencyPage } from '../features/user/EmergencyPage';
-import { HomePage } from '../features/user/HomePage';
-import { LocationPage } from '../features/user/LocationPage';
-import { PrivacyPage } from '../features/user/PrivacyPage';
-import { SearchPage } from '../features/user/SearchPage';
 import { DEFAULT_DATASET_ID } from './constants';
-import { UserLayout } from './layout';
+import { DefaultDatasetRedirect, UserLayout } from './layout';
+import {
+  AdminDashboardPage,
+  AdminDatasetLayout,
+  AdminDatasetsPage,
+  AdminLayout,
+  AdminLoginPage,
+  AdminPlaceholderPage,
+  AmbiguityEditorPage,
+  ChecklistPage,
+  CsvExportPage,
+  CsvImportPage,
+  EmergencyEditorPage,
+  EmergencyPage,
+  FeedbackPage,
+  HomePage,
+  JourneysEditorPage,
+  LocationPage,
+  LocationsEditorPage,
+  MembersPage,
+  MorePage,
+  NoticesEditorPage,
+  OverridesEditorPage,
+  PlatformAdminsPage,
+  PlatformDatasetsPage,
+  PrivacyPage,
+  PublishPage,
+  QrSheetPage,
+  RouteSuspense,
+  SearchLogPage,
+  SearchPage,
+  SettingsEditorPage,
+  SetupWizardPage,
+  SituationsEditorPage,
+} from './lazyRoutes';
+
+function wrap(node: ReactNode) {
+  return <RouteSuspense>{node}</RouteSuspense>;
+}
 
 export function createAppRoutes(): RouteObject[] {
   return [
@@ -41,42 +49,41 @@ export function createAppRoutes(): RouteObject[] {
       path: '/',
       element: <Navigate to={`/c/${DEFAULT_DATASET_ID}`} replace />,
     },
+    { path: '/l/:locationId', element: <DefaultDatasetRedirect suffix="/l" /> },
+    { path: '/checklist/:role?', element: <DefaultDatasetRedirect suffix="/checklist" /> },
+    { path: '/search', element: <DefaultDatasetRedirect suffix="/search" /> },
+    { path: '/emergency', element: <DefaultDatasetRedirect suffix="/emergency" /> },
+    { path: '/more', element: <DefaultDatasetRedirect suffix="/more" /> },
+    { path: '/privacy', element: <DefaultDatasetRedirect suffix="/privacy" /> },
     {
       path: '/c/:datasetId',
       element: <UserLayout />,
       children: [
-        { index: true, element: <HomePage /> },
-        { path: 'l/:locationId', element: <LocationPage /> },
-        { path: 'checklist/:role?', element: <ChecklistPage /> },
-        { path: 'search', element: <SearchPage /> },
-        { path: 'emergency', element: <EmergencyPage /> },
-        { path: 'privacy', element: <PrivacyPage /> },
+        { index: true, element: wrap(<HomePage />) },
+        { path: 'l/:locationId', element: wrap(<LocationPage />) },
+        { path: 'checklist/:role?', element: wrap(<ChecklistPage />) },
+        { path: 'search', element: wrap(<SearchPage />) },
+        { path: 'emergency', element: wrap(<EmergencyPage />) },
+        { path: 'more', element: wrap(<MorePage />) },
+        { path: 'privacy', element: wrap(<PrivacyPage />) },
       ],
     },
     {
       path: '/admin/login',
-      element: <AdminLoginPage />,
+      element: wrap(<AdminLoginPage />),
     },
-    ...(import.meta.env.DEV
-      ? [
-          {
-            path: '/dev/live/:datasetId',
-            element: <LiveCheckPage />,
-          },
-        ]
-      : []),
     {
       path: '/admin',
-      element: <AdminLayout />,
+      element: wrap(<AdminLayout />),
       children: [
-        { index: true, element: <AdminDatasetsPage /> },
-        { path: 'platform/datasets', element: <PlatformDatasetsPage /> },
-        { path: 'platform/admins', element: <PlatformAdminsPage /> },
+        { index: true, element: wrap(<AdminDatasetsPage />) },
+        { path: 'platform/datasets', element: wrap(<PlatformDatasetsPage />) },
+        { path: 'platform/admins', element: wrap(<PlatformAdminsPage />) },
         {
           path: 'd/:datasetId',
-          element: <AdminDatasetLayout />,
+          element: wrap(<AdminDatasetLayout />),
           children: [
-            { index: true, element: <AdminDashboardPage /> },
+            { index: true, element: wrap(<AdminDashboardPage />) },
             ...ADMIN_CHILD_SECTIONS.map((sec) => {
               const element = (() => {
                 switch (sec.slug) {
@@ -116,7 +123,7 @@ export function createAppRoutes(): RouteObject[] {
                     return <AdminPlaceholderPage title={sec.title} promptNumber={3} />;
                 }
               })();
-              return { path: sec.slug, element };
+              return { path: sec.slug, element: wrap(element) };
             }),
           ],
         },
@@ -125,7 +132,7 @@ export function createAppRoutes(): RouteObject[] {
     {
       path: '*',
       element: (
-        <main className="min-h-screen bg-surface-muted p-4">
+        <main className="min-h-screen">
           <NotFoundView title="Page not found" message="The requested page could not be found." />
         </main>
       ),

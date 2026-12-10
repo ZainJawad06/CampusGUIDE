@@ -2,10 +2,7 @@ import type { DraftContentType } from '../../data/adminService';
 import type { DraftRecordWrapper } from '../../data/firestoreAdminService';
 import type { DatasetConfig } from '../../data/types';
 import type { LanguageCode } from '../../i18n/languages';
-import {
-  type CsvFileType,
-  detectCsvFileType,
-} from './columns';
+import { type CsvFileType, detectCsvFileType } from './columns';
 import {
   buildCollectionImportPreview,
   type CollectionImportPreview,
@@ -103,7 +100,9 @@ export function buildCsvImportSession(
       continue;
     }
     if (!f.selectedType) {
-      pairingErrors.push(`Could not detect CSV file type for "${f.filename}". Select a type manually.`);
+      pairingErrors.push(
+        `Could not detect CSV file type for "${f.filename}". Select a type manually.`,
+      );
       continue;
     }
     if (byType.has(f.selectedType)) {
@@ -320,7 +319,8 @@ export function buildCsvImportSession(
         warnings: r.warnings,
       }));
     const journeyJoinErrors = jRes.issues.filter(
-      (i) => i.severity === 'error' && !jRes.journeysFile.parsedRows.some((r) => r.errors.includes(i)),
+      (i) =>
+        i.severity === 'error' && !jRes.journeysFile.parsedRows.some((r) => r.errors.includes(i)),
     );
 
     previews.push(

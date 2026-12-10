@@ -3,6 +3,7 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { APP_NAME } from '../../app/constants';
 import { useActiveDataset } from '../../app/layout';
 import {
+  ArtefactIllustration,
   BrassArrow,
   BrassMic,
   CategoryThumb,
@@ -19,12 +20,13 @@ import { Chip } from '../../components/Chip';
 import { ListRow } from '../../components/ListRow';
 import { NoticeBanner } from '../../components/NoticeBanner';
 import { PaperCard } from '../../components/PaperCard';
+import { PwaInstallBanner } from '../../components/PwaInstallBanner';
 import { SectionLabel } from '../../components/SectionLabel';
 import { StatusStamp } from '../../components/StatusStamp';
 import { TicketDivider } from '../../components/TicketDivider';
 import { getText } from '../../data/schemas';
 import type { Location, LocationCategory, UserRole } from '../../data/types';
-import { getIndiaDateParts, getOpenStatus } from '../../lib/hours';
+import { getIndiaDateParts, getOpenStatus, useCampusNow } from '../../lib/hours';
 import {
   getSavedRole,
   saveRole,
@@ -40,8 +42,8 @@ import {
 } from './hooks/useUserT';
 import { useVoiceSearch } from './hooks/useVoiceSearch';
 import LanguageChooser from './LanguageChooser';
-import { PortalShell, renderArtefact } from './PortalShell';
-import { cacheEmergencyContacts } from './services/outbox';
+import { PortalShell } from './PortalShell';
+import { cacheEmergencyContacts } from './services/emergencyCache';
 
 const ROLE_ARTEFACT_CONFIG: readonly {
   role: UserRole;
@@ -71,7 +73,21 @@ export function Home() {
   const [selectedCategory, setSelectedCategory] = useState<LocationCategory | 'all'>('all');
   const [showAllRows, setShowAllRows] = useState(false);
   const [searchInput, setSearchInput] = useState('');
-  const [nowTick, setNowTick] = useState<number>(() => Date.now());
+  const nowDate = useCampusNow();
+  const [isOnline, setIsOnline] = useState<boolean>(() =>
+    typeof navigator === 'undefined' ? true : navigator.onLine,
+  );
+
+  useEffect(() => {
+    const onOnline = () => setIsOnline(true);
+    const onOffline = () => setIsOnline(false);
+    window.addEventListener('online', onOnline);
+    window.addEventListener('offline', onOffline);
+    return () => {
+      window.removeEventListener('online', onOnline);
+      window.removeEventListener('offline', onOffline);
+    };
+  }, []);
 
   const datasetId = dataset.config.id;
   const basePath = `/c/${datasetId}`;
@@ -83,19 +99,6 @@ export function Home() {
     cacheEmergencyContacts(datasetId, dataset.emergency);
   }, [datasetId, dataset.emergency]);
 
-  // Keep live open statuses & India clock refreshed every 30s
-  useEffect(() => {
-    const id = window.setInterval(() => setNowTick(Date.now()), 30_000);
-    const onVis = () => {
-      if (document.visibilityState === 'visible') setNowTick(Date.now());
-    };
-    document.addEventListener('visibilitychange', onVis);
-    return () => {
-      window.clearInterval(id);
-      document.removeEventListener('visibilitychange', onVis);
-    };
-  }, []);
-
   const voice = useVoiceSearch({
     language,
     onTranscript: (text, isFinal) => {
@@ -106,7 +109,6 @@ export function Home() {
     },
   });
 
-  const nowDate = useMemo(() => new Date(nowTick), [nowTick]);
   const indiaParts = useMemo(() => getIndiaDateParts(nowDate), [nowDate]);
   const dateLine = useMemo(() => formatIndiaDateLine(nowDate, language), [nowDate, language]);
   const shortMonth = useMemo(() => formatIndiaShortMonth(nowDate, language), [nowDate, language]);
@@ -241,7 +243,10 @@ export function Home() {
     }
   };
 
-  const updatedShort = formatShortDate(dataset.meta.publishedAt ?? dataset.meta.updatedAt, language);
+  const updatedShort = formatShortDate(
+    dataset.meta.publishedAt ?? dataset.meta.updatedAt,
+    language,
+  );
 
   return (
     <PortalShell datasetId={datasetId} activeTab="home" backdrop="gradient">
@@ -266,7 +271,7 @@ export function Home() {
             <Magnifier size={34} />
           </Link>
           <div
-            aria-label={dateLine}
+            aria-hidden="true"
             className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center"
           >
             <TearCalendar size={36} day={indiaParts.day} month={shortMonth} />
@@ -314,7 +319,7 @@ export function Home() {
           <button
             type="submit"
             aria-label={ut('portal.searchSubmit')}
-            className="inline-flex min-h-[40px] min-w-[40px] shrink-0 cursor-pointer items-center justify-center rounded-[9px] border-none bg-[var(--navy-700)] text-[var(--paper-soft)] transition-transform active:scale-95"
+            className="inline-flex min-h-[44px] min-w-[44px] shrink-0 cursor-pointer items-center justify-center rounded-[9px] border-none bg-[var(--navy-700)] text-[var(--paper-soft)] transition-transform active:scale-95"
           >
             <BrassArrow size={18} />
           </button>
@@ -336,7 +341,8 @@ export function Home() {
         ) : null}
       </form>
 
-      {/* 5. Active campus notice banners */}
+      {/* 5. Active campus notice banners + dismissible PWA install prompt */}
+      <PwaInstallBanner />
       {activeNotices.length > 0 ? (
         <div className="mb-4 space-y-2.5">
           {activeNotices.map((notice) => (
@@ -390,7 +396,10 @@ export function Home() {
         <TicketDivider />
 
         {filteredRows.length === 0 ? (
-          <p lang={language} className="pi-mono py-6 text-center text-[13px] text-[var(--ink-muted)]">
+          <p
+            lang={language}
+            className="pi-mono py-6 text-center text-[13px] text-[var(--ink-muted)]"
+          >
             {ut('home.noLocations')}
           </p>
         ) : (
@@ -401,11 +410,7 @@ export function Home() {
                 to={`${basePath}/l/${loc.id}`}
                 lang={language}
                 leading={
-                  <CategoryThumb
-                    category={loc.category}
-                    locationId={loc.id}
-                    tags={loc.tags}
-                  />
+                  <CategoryThumb category={loc.category} locationId={loc.id} tags={loc.tags} />
                 }
                 meta={getText(loc.whereText, language)}
                 title={getText(loc.name, language)}
@@ -453,7 +458,7 @@ export function Home() {
                 to={`${basePath}/l/${loc.id}`}
                 tiltIndex={idx}
                 lang={language}
-                artefact={renderArtefact(getArtefactKindForLocation(loc), 96)}
+                artefact={<ArtefactIllustration kind={getArtefactKindForLocation(loc)} size={96} />}
                 caption={formatStatusLabel(status, ut, language, 'caption')}
                 title={getText(loc.name, language)}
               />
@@ -478,8 +483,8 @@ export function Home() {
 
       {/* 8. Subtle metadata footer */}
       <footer className="mt-8 flex flex-wrap items-center justify-between gap-2 border-t border-[var(--navy-700)]/20 pt-3 pi-mono text-[11px] text-[var(--ink-on-taupe)]">
-        <span>
-          {dataset.meta.source === 'cache' || dataset.meta.source === 'bundled'
+        <span aria-live="polite">
+          {!isOnline || dataset.meta.source === 'cache' || dataset.meta.source === 'bundled'
             ? updatedShort
               ? `${ut('portal.dataUpdatedShort', { date: updatedShort })} · ${ut('portal.offlineCopy')}`
               : ut('portal.offlineCopy')
@@ -488,8 +493,8 @@ export function Home() {
               : ''}
         </span>
         <Link
-          to={`${basePath}/privacy`}
-          className="inline-flex min-h-[36px] items-center text-[var(--navy-700)] underline underline-offset-2"
+          to={`${basePath}/more`}
+          className="inline-flex min-h-[44px] items-center text-[var(--navy-700)] underline underline-offset-2"
         >
           {ut('app.privacyNote')}
         </Link>

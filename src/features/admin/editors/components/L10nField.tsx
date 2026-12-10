@@ -51,10 +51,10 @@ export function L10nField({
   };
 
   return (
-    <div className="space-y-1.5 rounded-md border border-border bg-surface p-3">
+    <div className="space-y-2 rounded-[10px] border border-[var(--paper-edge)] bg-[var(--paper)] p-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <span className="text-xs font-semibold text-text">
-          {label} {required ? <span className="text-danger">*</span> : null}
+        <span className="pi-mono text-[12px] font-bold text-[var(--ink)]">
+          {label} {required ? <span className="text-[var(--terracotta-ink)]">*</span> : null}
         </span>
 
         <div className="flex flex-wrap gap-1" role="tablist" aria-label={`${label} languages`}>
@@ -70,10 +70,10 @@ export function L10nField({
                 role="tab"
                 aria-selected={isSelected}
                 onClick={() => setActiveLang(code)}
-                className={`rounded px-2 py-1 text-xs font-medium ${
+                className={`cursor-pointer rounded-[8px] px-2 py-1 pi-mono text-[11px] font-bold transition-colors ${
                   isSelected
-                    ? 'bg-primary text-white'
-                    : 'border border-border bg-surface-muted text-text hover:bg-surface'
+                    ? 'border border-[var(--navy-700)] bg-[var(--navy-700)] text-[var(--paper-soft)]'
+                    : 'border border-[var(--paper-edge)] bg-[var(--paper-soft)] text-[var(--ink)] hover:border-[var(--terracotta)]'
                 }`}
               >
                 {code.toUpperCase()} ({langMeta.englishLabel})
@@ -81,10 +81,10 @@ export function L10nField({
                   <span
                     className={`ml-1 rounded px-1 text-[10px] ${
                       code === 'en' && required
-                        ? 'bg-red-100 text-danger'
+                        ? 'bg-[var(--terracotta)]/15 text-[var(--terracotta-ink)]'
                         : isSelected
-                          ? 'bg-white/20 text-white'
-                          : 'bg-amber-100 text-warning'
+                          ? 'bg-white/20 text-[var(--paper-soft)]'
+                          : 'bg-[var(--ochre)]/20 text-[var(--ochre-ink)]'
                     }`}
                   >
                     {code === 'en' && required ? 'required' : 'missing'}
@@ -99,24 +99,26 @@ export function L10nField({
       {multiline ? (
         <textarea
           rows={3}
+          lang={effectiveLang}
           value={currentText}
           maxLength={maxLength}
           placeholder={placeholder ?? `${label} (${meta.englishLabel})`}
           onChange={(e) => updateLang(effectiveLang, e.target.value)}
-          className={`w-full rounded border border-border px-3 py-2 text-sm text-text ${meta.fontFamilyClass}`}
+          className={`w-full rounded-[8px] border border-[var(--paper-edge)] bg-[var(--paper-soft)] px-3 py-2 text-sm text-[var(--ink)] ${meta.fontFamilyClass}`}
         />
       ) : (
         <input
           type="text"
+          lang={effectiveLang}
           value={currentText}
           maxLength={maxLength}
           placeholder={placeholder ?? `${label} (${meta.englishLabel})`}
           onChange={(e) => updateLang(effectiveLang, e.target.value)}
-          className={`w-full rounded border border-border px-3 py-2 text-sm text-text ${meta.fontFamilyClass}`}
+          className={`w-full rounded-[8px] border border-[var(--paper-edge)] bg-[var(--paper-soft)] px-3 py-2 text-sm text-[var(--ink)] ${meta.fontFamilyClass}`}
         />
       )}
 
-      <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-text-muted">
+      <div className="flex flex-wrap items-center justify-between gap-2 pi-mono text-[11px] text-[var(--ink-muted)]">
         <span>
           {currentText.length}
           {maxLength ? ` / ${maxLength}` : ''} chars
@@ -125,7 +127,7 @@ export function L10nField({
           <button
             type="button"
             onClick={() => updateLang(effectiveLang, englishText)}
-            className="font-medium text-primary hover:underline"
+            className="cursor-pointer border-none bg-transparent p-0 font-bold text-[var(--navy-700)] hover:underline"
           >
             Copy from English
           </button>

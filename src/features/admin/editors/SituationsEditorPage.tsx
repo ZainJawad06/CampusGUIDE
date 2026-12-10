@@ -22,10 +22,13 @@ export function SituationsEditorPage() {
 
   const { admin, getDatasetRole } = useAdminContext();
   const isSupervisor = roleMeetsMinimum(getDatasetRole(datasetId), 'supervisor');
-  const { config, items, loading, error: loadError, refresh } = useDraftCollection(
-    datasetId,
-    'situations',
-  );
+  const {
+    config,
+    items,
+    loading,
+    error: loadError,
+    refresh,
+  } = useDraftCollection(datasetId, 'situations');
   const { items: locWrappers } = useDraftCollection(datasetId, 'locations');
 
   const languages: readonly LanguageCode[] = config?.languages ?? ['en'];
@@ -152,8 +155,16 @@ export function SituationsEditorPage() {
         </div>
       </div>
 
-      {loadError && <div className="rounded border border-danger/40 bg-red-50 p-3 text-xs text-danger">{loadError}</div>}
-      {statusMsg && <div className="rounded border border-success/40 bg-green-50 p-3 text-xs text-success">{statusMsg}</div>}
+      {loadError && (
+        <div className="rounded border border-danger/40 bg-red-50 p-3 text-xs text-danger">
+          {loadError}
+        </div>
+      )}
+      {statusMsg && (
+        <div className="rounded border border-success/40 bg-green-50 p-3 text-xs text-success">
+          {statusMsg}
+        </div>
+      )}
 
       <div className="grid gap-6 lg:grid-cols-[300px_1fr]">
         <div className="space-y-2">
@@ -186,7 +197,10 @@ export function SituationsEditorPage() {
               {paged.map((w) => {
                 const sit = w.data as unknown as Situation;
                 return (
-                  <li key={w.docId} className="flex items-start justify-between rounded border border-border p-2.5 text-xs">
+                  <li
+                    key={w.docId}
+                    className="flex items-start justify-between rounded border border-border p-2.5 text-xs"
+                  >
                     <button
                       type="button"
                       onClick={() => {
@@ -217,7 +231,13 @@ export function SituationsEditorPage() {
                             type="button"
                             onClick={() =>
                               void createFirestoreAdminService()
-                                .setDraftDeleted(datasetId, 'situations', sit.id, false, admin?.uid ?? 'admin')
+                                .setDraftDeleted(
+                                  datasetId,
+                                  'situations',
+                                  sit.id,
+                                  false,
+                                  admin?.uid ?? 'admin',
+                                )
                                 .then(refresh)
                             }
                             className="text-primary hover:underline"
@@ -243,7 +263,13 @@ export function SituationsEditorPage() {
                           type="button"
                           onClick={() =>
                             void createFirestoreAdminService()
-                              .setDraftDeleted(datasetId, 'situations', sit.id, true, admin?.uid ?? 'admin')
+                              .setDraftDeleted(
+                                datasetId,
+                                'situations',
+                                sit.id,
+                                true,
+                                admin?.uid ?? 'admin',
+                              )
                               .then(refresh)
                           }
                           className="text-danger hover:underline"
@@ -260,11 +286,23 @@ export function SituationsEditorPage() {
 
           {pageCount > 1 && (
             <div className="flex items-center justify-between text-xs">
-              <button type="button" disabled={page === 0} onClick={() => setPage((p) => p - 1)} className="rounded border px-2 py-1 disabled:opacity-40">
+              <button
+                type="button"
+                disabled={page === 0}
+                onClick={() => setPage((p) => p - 1)}
+                className="rounded border px-2 py-1 disabled:opacity-40"
+              >
                 Prev
               </button>
-              <span>{page + 1} / {pageCount}</span>
-              <button type="button" disabled={page + 1 >= pageCount} onClick={() => setPage((p) => p + 1)} className="rounded border px-2 py-1 disabled:opacity-40">
+              <span>
+                {page + 1} / {pageCount}
+              </span>
+              <button
+                type="button"
+                disabled={page + 1 >= pageCount}
+                onClick={() => setPage((p) => p + 1)}
+                className="rounded border px-2 py-1 disabled:opacity-40"
+              >
                 Next
               </button>
             </div>
@@ -285,7 +323,11 @@ export function SituationsEditorPage() {
                   onOverwrite={() => void saveSituation(true)}
                 />
               )}
-              {formError && <div className="rounded border border-danger/40 bg-red-50 p-3 text-xs text-danger">{formError}</div>}
+              {formError && (
+                <div className="rounded border border-danger/40 bg-red-50 p-3 text-xs text-danger">
+                  {formError}
+                </div>
+              )}
 
               <div className="grid gap-3 sm:grid-cols-2">
                 <div>

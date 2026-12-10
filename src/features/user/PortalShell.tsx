@@ -1,17 +1,10 @@
 import type { ReactNode } from 'react';
 import {
   ArtefactDefs,
-  BirdStamp,
   BrassBook,
   BrassTag,
-  Envelope,
-  GinkgoLeaf,
-  IdCardPrint,
-  LuggageLabel,
   PostageStamp,
   PressedFlower,
-  TramTicket,
-  type ArtefactKind,
 } from '../../components/artefacts';
 import { BottomNav, type BottomNavItem } from '../../components/BottomNav';
 import { EmergencySeal } from '../../components/EmergencySeal';
@@ -69,8 +62,7 @@ export function PortalShell({
     {
       id: 'more',
       label: ut('portal.nav.more'),
-      // Uses existing /privacy route until Prompt 5 registers /more alias (both render More screen)
-      to: `${basePath}/privacy`,
+      to: `${basePath}/more`,
       icon: <BrassTag size={38} />,
       active: activeTab === 'more',
     },
@@ -79,56 +71,19 @@ export function PortalShell({
   return (
     <div className="pi-portal-root" lang={language}>
       <ArtefactDefs />
-      <div
-        className={`pi-column ${
-          backdrop === 'gradient' ? 'pi-navy-canvas' : 'pi-navy-solid'
-        }`}
-      >
-        <div
-          className={`pi-column-inner ${
-            showBottomNav ? '' : 'pi-column-inner--no-nav'
-          }`}
-        >
+      <div className={`pi-column ${backdrop === 'gradient' ? 'pi-navy-canvas' : 'pi-navy-solid'}`}>
+        <div className={`pi-column-inner ${showBottomNav ? '' : 'pi-column-inner--no-nav'}`}>
           {children}
         </div>
 
         {showEmergencySeal ? (
-          <EmergencySeal
-            to={`${basePath}/emergency`}
-            ariaLabel={ut('emergency.buttonLabel')}
-          />
+          <EmergencySeal to={`${basePath}/emergency`} ariaLabel={ut('emergency.buttonLabel')} />
         ) : null}
 
         {showBottomNav ? (
-          <BottomNav
-            items={navItems}
-            ariaLabel={ut('portal.nav.aria')}
-            lang={language}
-          />
+          <BottomNav items={navItems} ariaLabel={ut('portal.nav.aria')} lang={language} />
         ) : null}
       </div>
     </div>
   );
-}
-
-/** Helper to render an illustrated artefact component from an ArtefactKind key. */
-export function renderArtefact(kind: ArtefactKind, size = 96): ReactNode {
-  switch (kind) {
-    case 'tram_ticket':
-      return <TramTicket size={size} />;
-    case 'bird_stamp':
-      return <BirdStamp size={Math.round(size * 0.86)} />;
-    case 'ginkgo_leaf':
-      return <GinkgoLeaf size={Math.round(size * 0.86)} />;
-    case 'envelope':
-      return <Envelope size={size} />;
-    case 'luggage_label':
-      return <LuggageLabel size={size} />;
-    case 'id_card':
-      return <IdCardPrint size={size} />;
-    case 'brass_book':
-      return <BrassBook size={Math.round(size * 0.84)} />;
-    case 'postage_stamp':
-      return <PostageStamp size={Math.round(size * 0.84)} />;
-  }
 }

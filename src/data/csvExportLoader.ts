@@ -37,9 +37,7 @@ export async function loadDatasetForCsvExport(
     BUNDLE_TYPES.forEach((type, idx) => {
       const list = wrappers[idx] ?? [];
       const filtered =
-        type === 'locations' && !options.includeDeleted
-          ? list.filter((w) => !w.deleted)
-          : list;
+        type === 'locations' && !options.includeDeleted ? list.filter((w) => !w.deleted) : list;
       byType[type] = filtered.map((w) => w.data);
     });
     return {

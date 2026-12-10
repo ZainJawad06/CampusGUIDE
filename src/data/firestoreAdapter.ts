@@ -72,6 +72,16 @@ const REQUIRED_BUNDLE_TYPES = [
 
 type BundleType = (typeof REQUIRED_BUNDLE_TYPES)[number];
 
+/**
+ * Node 21+ defines global `navigator` without `navigator.onLine` (`undefined`).
+ * Treat non-boolean `onLine` values as online so server listeners emit `'live'`.
+ */
+export function isRuntimeOnline(): boolean {
+  return typeof navigator === 'undefined' || typeof navigator.onLine !== 'boolean'
+    ? true
+    : navigator.onLine;
+}
+
 function timestampToIso(value: unknown): string {
   if (!value) return '2026-01-01T00:00:00.000Z';
   if (typeof value === 'string') return value;
@@ -163,7 +173,7 @@ export function createFirestoreDataService(options: FirestoreAdapterOptions = {}
   const bundled = options.bundledAdapter ?? createMockDataService();
   const timeoutMs = options.timeoutMs ?? DEFAULT_FALLBACK_TIMEOUT_MS;
   const searchGuard = new ClientWriteGuard({ minIntervalMs: 800 });
-  const feedbackGuard = new ClientWriteGuard({ minIntervalMs: 3000 });
+  const feedbackGuard = new ClientWriteGuard({ minIntervalMs: 30_000 });
 
   async function readFirestoreDataset(
     datasetId: string,
@@ -182,11 +192,7 @@ export function createFirestoreDataService(options: FirestoreAdapterOptions = {}
     const config = DatasetConfigSchema.parse(configSnap.data());
     if (config.status !== 'active') return null;
 
-    return assembleDatasetFromBundleDocs(
-      config,
-      bundlesSnap,
-      mode === 'server' ? 'live' : 'cache',
-    );
+    return assembleDatasetFromBundleDocs(config, bundlesSnap, mode === 'server' ? 'live' : 'cache');
   }
 
   return {
@@ -239,12 +245,38 @@ export function createFirestoreDataService(options: FirestoreAdapterOptions = {}
         return () => {};
       }
 
-      const db = getDb();
+      let db: Firestore;
+      try {
+        db = getDb();
+      } catch {
+        // Missing or invalid Firebase config -> serve bundled JSON without erroring
+        return bundled.subscribeDataset(datasetId, onData, onError);
+      }
+
       let active = true;
       let latestConfig: DatasetConfig | null = null;
       let latestBundles: QuerySnapshot<DocumentData> | null = null;
       let lastSignature = '';
+      let lastAssembled: DatasetData | null = null;
       let deliveredFromFirestore = false;
+
+      const serveBundledFallback = (): void => {
+        clearTimeout(fallbackTimer);
+        bundled
+          .getDataset(datasetId)
+          .then((fallbackData) => {
+            if (!active || deliveredFromFirestore) return;
+            if (fallbackData) {
+              lastSignature = `bundled|${fallbackData.meta.version}`;
+            }
+            onData(fallbackData);
+          })
+          .catch(() => {
+            if (active && !deliveredFromFirestore) {
+              onData(null);
+            }
+          });
+      };
 
       const emitIfReady = (): void => {
         if (!active || !latestConfig || !latestBundles) return;
@@ -256,10 +288,15 @@ export function createFirestoreDataService(options: FirestoreAdapterOptions = {}
           return;
         }
 
-        const source: DatasetSource = latestBundles.metadata.fromCache ? 'cache' : 'live';
+        const isOnline = isRuntimeOnline();
+        const source: DatasetSource =
+          !isOnline || latestBundles.metadata.fromCache ? 'cache' : 'live';
         try {
           const assembled = assembleDatasetFromBundleDocs(latestConfig, latestBundles, source);
           if (!assembled) {
+            if (!latestBundles.metadata.fromCache && !deliveredFromFirestore) {
+              serveBundledFallback();
+            }
             return;
           }
           const sig = `${source}|${JSON.stringify(latestConfig)}|${assembled.meta.version}|${assembled.meta.updatedAt}`;
@@ -267,31 +304,64 @@ export function createFirestoreDataService(options: FirestoreAdapterOptions = {}
             return;
           }
           lastSignature = sig;
+          lastAssembled = assembled;
           deliveredFromFirestore = true;
+          clearTimeout(fallbackTimer);
           onData(assembled);
-        } catch (err) {
-          onError(err instanceof Error ? err : new Error(String(err)));
+        } catch {
+          // Malformed Firestore bundle -> fall back to last good data or bundled JSON
+          if (lastAssembled) {
+            onData({
+              ...lastAssembled,
+              meta: { ...lastAssembled.meta, source: 'cache' },
+            });
+          } else {
+            serveBundledFallback();
+          }
         }
       };
 
       const fallbackTimer = setTimeout(() => {
         if (!active || deliveredFromFirestore) return;
-        bundled
-          .getDataset(datasetId)
-          .then((fallbackData) => {
-            if (!active || deliveredFromFirestore) return;
-            if (fallbackData) {
-              lastSignature = `bundled|${fallbackData.meta.version}`;
-            }
-            onData(fallbackData);
-          })
-          .catch(() => {
-            // Never surface fallback failure as a broken screen
-            if (active && !deliveredFromFirestore) {
-              onData(null);
-            }
-          });
+        serveBundledFallback();
       }, timeoutMs);
+
+      const handleNetworkChange = (): void => {
+        if (!active) return;
+        if (lastAssembled && deliveredFromFirestore) {
+          const isOnline = isRuntimeOnline();
+          const nextSource: DatasetSource =
+            !isOnline || latestBundles?.metadata.fromCache ? 'cache' : 'live';
+          if (lastAssembled.meta.source !== nextSource) {
+            lastAssembled = {
+              ...lastAssembled,
+              meta: { ...lastAssembled.meta, source: nextSource },
+            };
+            lastSignature = `${nextSource}|${JSON.stringify(lastAssembled.config)}|${lastAssembled.meta.version}|${lastAssembled.meta.updatedAt}`;
+            onData(lastAssembled);
+          }
+        }
+      };
+
+      if (typeof window !== 'undefined') {
+        window.addEventListener('online', handleNetworkChange);
+        window.addEventListener('offline', handleNetworkChange);
+      }
+
+      const handleListenerError = (): void => {
+        if (!active) return;
+        if (!deliveredFromFirestore) {
+          serveBundledFallback();
+          return;
+        }
+        if (lastAssembled && lastAssembled.meta.source !== 'cache') {
+          lastAssembled = {
+            ...lastAssembled,
+            meta: { ...lastAssembled.meta, source: 'cache' },
+          };
+          onData(lastAssembled);
+        }
+      };
 
       const unsubConfig = onSnapshot(
         doc(db, 'datasets', datasetId, 'config', 'app'),
@@ -299,23 +369,20 @@ export function createFirestoreDataService(options: FirestoreAdapterOptions = {}
           if (!active) return;
           if (!snap.exists()) {
             latestConfig = null;
+            if (!snap.metadata.fromCache && !deliveredFromFirestore) {
+              serveBundledFallback();
+            }
             return;
           }
           const parsed = DatasetConfigSchema.safeParse(snap.data());
           if (parsed.success) {
             latestConfig = parsed.data;
             emitIfReady();
+          } else if (!snap.metadata.fromCache && !deliveredFromFirestore) {
+            serveBundledFallback();
           }
         },
-        () => {
-          // On Firestore listener error, serve bundled immediately if not already delivered
-          if (!active || deliveredFromFirestore) return;
-          void bundled.getDataset(datasetId).then((fallbackData) => {
-            if (active && !deliveredFromFirestore) {
-              onData(fallbackData);
-            }
-          });
-        },
+        handleListenerError,
       );
 
       // ONE collection listener on live_bundles
@@ -327,19 +394,16 @@ export function createFirestoreDataService(options: FirestoreAdapterOptions = {}
           latestBundles = snap;
           emitIfReady();
         },
-        () => {
-          if (!active || deliveredFromFirestore) return;
-          void bundled.getDataset(datasetId).then((fallbackData) => {
-            if (active && !deliveredFromFirestore) {
-              onData(fallbackData);
-            }
-          });
-        },
+        handleListenerError,
       );
 
       return () => {
         active = false;
         clearTimeout(fallbackTimer);
+        if (typeof window !== 'undefined') {
+          window.removeEventListener('online', handleNetworkChange);
+          window.removeEventListener('offline', handleNetworkChange);
+        }
         unsubConfig();
         unsubBundles();
       };

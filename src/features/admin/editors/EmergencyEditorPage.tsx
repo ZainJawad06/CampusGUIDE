@@ -15,10 +15,13 @@ export function EmergencyEditorPage() {
   const { datasetId = '' } = useParams<{ datasetId: string }>();
   const { admin, getDatasetRole } = useAdminContext();
   const isSupervisor = roleMeetsMinimum(getDatasetRole(datasetId), 'supervisor');
-  const { config, items, loading, error: loadError, refresh } = useDraftCollection(
-    datasetId,
-    'emergency',
-  );
+  const {
+    config,
+    items,
+    loading,
+    error: loadError,
+    refresh,
+  } = useDraftCollection(datasetId, 'emergency');
 
   const languages: readonly LanguageCode[] = config?.languages ?? ['en'];
   const [showDeleted, setShowDeleted] = useState(false);
@@ -97,7 +100,11 @@ export function EmergencyEditorPage() {
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h1 className="text-xl font-bold text-text">Emergency Contacts (Drafts)</h1>
         <div className="flex gap-2">
-          <button type="button" onClick={() => void refresh()} className="rounded border border-border px-3 py-1.5 text-xs">
+          <button
+            type="button"
+            onClick={() => void refresh()}
+            className="rounded border border-border px-3 py-1.5 text-xs"
+          >
             Refresh
           </button>
           <button
@@ -121,13 +128,25 @@ export function EmergencyEditorPage() {
         </div>
       </div>
 
-      {loadError && <div className="rounded border border-danger/40 bg-red-50 p-3 text-xs text-danger">{loadError}</div>}
-      {statusMsg && <div className="rounded border border-success/40 bg-green-50 p-3 text-xs text-success">{statusMsg}</div>}
+      {loadError && (
+        <div className="rounded border border-danger/40 bg-red-50 p-3 text-xs text-danger">
+          {loadError}
+        </div>
+      )}
+      {statusMsg && (
+        <div className="rounded border border-success/40 bg-green-50 p-3 text-xs text-success">
+          {statusMsg}
+        </div>
+      )}
 
       <div className="grid gap-6 lg:grid-cols-[280px_1fr]">
         <div className="space-y-2">
           <label className="inline-flex items-center gap-1.5 text-xs">
-            <input type="checkbox" checked={showDeleted} onChange={(e) => setShowDeleted(e.target.checked)} />
+            <input
+              type="checkbox"
+              checked={showDeleted}
+              onChange={(e) => setShowDeleted(e.target.checked)}
+            />
             <span>Show deleted</span>
           </label>
           {loading ? (
@@ -137,7 +156,10 @@ export function EmergencyEditorPage() {
               {visible.map((w) => {
                 const em = w.data as unknown as EmergencyContact;
                 return (
-                  <li key={w.docId} className="flex items-start justify-between rounded border border-border p-2.5 text-xs">
+                  <li
+                    key={w.docId}
+                    className="flex items-start justify-between rounded border border-border p-2.5 text-xs"
+                  >
                     <button
                       type="button"
                       onClick={() => {
@@ -163,7 +185,13 @@ export function EmergencyEditorPage() {
                             type="button"
                             onClick={() =>
                               void createFirestoreAdminService()
-                                .setDraftDeleted(datasetId, 'emergency', em.id, false, admin?.uid ?? 'admin')
+                                .setDraftDeleted(
+                                  datasetId,
+                                  'emergency',
+                                  em.id,
+                                  false,
+                                  admin?.uid ?? 'admin',
+                                )
                                 .then(refresh)
                             }
                             className="text-primary hover:underline"
@@ -189,7 +217,13 @@ export function EmergencyEditorPage() {
                           type="button"
                           onClick={() =>
                             void createFirestoreAdminService()
-                              .setDraftDeleted(datasetId, 'emergency', em.id, true, admin?.uid ?? 'admin')
+                              .setDraftDeleted(
+                                datasetId,
+                                'emergency',
+                                em.id,
+                                true,
+                                admin?.uid ?? 'admin',
+                              )
                               .then(refresh)
                           }
                           className="text-danger hover:underline"
@@ -219,7 +253,11 @@ export function EmergencyEditorPage() {
                   onOverwrite={() => void saveContact(true)}
                 />
               )}
-              {formError && <div className="rounded border border-danger/40 bg-red-50 p-3 text-xs text-danger">{formError}</div>}
+              {formError && (
+                <div className="rounded border border-danger/40 bg-red-50 p-3 text-xs text-danger">
+                  {formError}
+                </div>
+              )}
 
               <div className="grid gap-3 sm:grid-cols-2">
                 <div>

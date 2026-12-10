@@ -1,10 +1,4 @@
 import {
-  onAuthStateChanged,
-  sendPasswordResetEmail,
-  signInWithEmailAndPassword,
-  signOut,
-} from 'firebase/auth';
-import {
   createContext,
   useCallback,
   useContext,
@@ -13,45 +7,9 @@ import {
   useState,
   type ReactNode,
 } from 'react';
-import { createFirestoreAdminService } from '../data/firestoreAdminService';
 import type { AdminRecord, AdminUser, DatasetMember, DatasetMemberRole } from '../data/types';
-import { getFirebaseAuth, hasFirebaseConfig } from '../lib/firebase/client';
+import { hasFirebaseConfig } from '../lib/firebase/env';
 import { assertDevFakeAuthAllowed, isDevFakeAuthEnabled } from './guards';
-
-export const DEV_PRESET_USERS: readonly AdminUser[] = [
-  {
-    uid: 'dev-owner',
-    name: 'Platform Owner (Dev)',
-    email: 'owner@campusguide.local',
-    role: 'owner',
-    datasetIds: [],
-    active: true,
-  },
-  {
-    uid: 'dev-supervisor-demo',
-    name: 'Demo Supervisor (Dev)',
-    email: 'supervisor-demo@campusguide.local',
-    role: 'supervisor',
-    datasetIds: ['demo'],
-    active: true,
-  },
-  {
-    uid: 'dev-editor-demo',
-    name: 'Demo Editor (Dev)',
-    email: 'editor-demo@campusguide.local',
-    role: 'editor',
-    datasetIds: ['demo'],
-    active: true,
-  },
-  {
-    uid: 'dev-editor-sample',
-    name: 'Sample College Editor (Dev)',
-    email: 'editor-sample@campusguide.local',
-    role: 'editor',
-    datasetIds: ['sample-college'],
-    active: true,
-  },
-];
 
 export type ScopedAdminRole = 'owner' | DatasetMemberRole;
 
@@ -65,6 +23,7 @@ export interface AuthContextValue {
   isPlatformOwner: boolean;
   devFakeAuthAvailable: boolean;
   getDatasetRole: (datasetId: string) => ScopedAdminRole | null;
+  ensureAuthListener: () => void;
   loginAsDevUser: (user: AdminUser) => void;
   loginWithEmail: (email: string, password: string) => Promise<void>;
   sendPasswordReset: (email: string) => Promise<void>;
@@ -105,10 +64,7 @@ function deriveFromAdminUser(u: AdminUser): {
   return { admin, memberships };
 }
 
-function toSummaryAdminUser(
-  admin: AdminRecord,
-  memberships: DatasetMember[],
-): AdminUser {
+function toSummaryAdminUser(admin: AdminRecord, memberships: DatasetMember[]): AdminUser {
   const activeMemberships = memberships.filter((m) => m.active);
   const hasSupervisor = activeMemberships.some((m) => m.role === 'supervisor');
   const role: AdminUser['role'] = admin.isPlatformOwner
@@ -146,10 +102,31 @@ function mapFirebaseAuthError(err: unknown): string {
   }
 }
 
+async function loadAuthClients() {
+  const [fbAuth, authClient, adminSvcMod] = await Promise.all([
+    import('firebase/auth'),
+    import('../lib/firebase/authClient'),
+    import('../data/firestoreAdminService'),
+  ]);
+  return {
+    ...fbAuth,
+    auth: authClient.getFirebaseAuth(),
+    adminService: adminSvcMod.createFirestoreAdminService(),
+  };
+}
+
+function isInitialAdminPath(): boolean {
+  if (typeof window === 'undefined') return false;
+  return window.location.pathname.startsWith('/admin');
+}
+
 export function AuthProvider({ children, initialUser = null }: AuthProviderProps) {
   const devFakeAuthAvailable = isDevFakeAuthEnabled();
   const firebaseEnabled = initialUser === null && hasFirebaseConfig();
 
+  const [authListenerActive, setAuthListenerActive] = useState<boolean>(
+    () => firebaseEnabled && isInitialAdminPath(),
+  );
   const [user, setUser] = useState<AdminUser | null>(initialUser);
   const [admin, setAdmin] = useState<AdminRecord | null>(() =>
     initialUser ? deriveFromAdminUser(initialUser).admin : null,
@@ -157,14 +134,20 @@ export function AuthProvider({ children, initialUser = null }: AuthProviderProps
   const [memberships, setMemberships] = useState<DatasetMember[]>(() =>
     initialUser ? deriveFromAdminUser(initialUser).memberships : [],
   );
-  const [loading, setLoading] = useState<boolean>(firebaseEnabled);
+  const [loading, setLoading] = useState<boolean>(() => firebaseEnabled && isInitialAdminPath());
   const [authError, setAuthError] = useState<string | null>(null);
 
+  const ensureAuthListener = useCallback(() => {
+    if (firebaseEnabled) {
+      setAuthListenerActive(true);
+    }
+  }, [firebaseEnabled]);
+
   const loadFirebaseProfile = useCallback(async (uid: string) => {
-    const adminService = createFirestoreAdminService();
+    const { signOut, auth, adminService } = await loadAuthClients();
     const record = await adminService.getAdminRecord(uid);
     if (!record) {
-      await signOut(getFirebaseAuth());
+      await signOut(auth);
       setUser(null);
       setAdmin(null);
       setMemberships([]);
@@ -174,7 +157,7 @@ export function AuthProvider({ children, initialUser = null }: AuthProviderProps
       return;
     }
     if (!record.active) {
-      await signOut(getFirebaseAuth());
+      await signOut(auth);
       setUser(null);
       setAdmin(null);
       setMemberships([]);
@@ -185,7 +168,7 @@ export function AuthProvider({ children, initialUser = null }: AuthProviderProps
     const memberList = await adminService.listOwnMemberships(uid);
     const activeMembers = memberList.filter((m) => m.active);
     if (!record.isPlatformOwner && memberList.length > 0 && activeMembers.length === 0) {
-      await signOut(getFirebaseAuth());
+      await signOut(auth);
       setUser(null);
       setAdmin(null);
       setMemberships([]);
@@ -202,37 +185,49 @@ export function AuthProvider({ children, initialUser = null }: AuthProviderProps
   }, []);
 
   useEffect(() => {
-    if (!firebaseEnabled) {
+    if (!firebaseEnabled || !authListenerActive) {
       return;
     }
 
-    const auth = getFirebaseAuth();
-    const unsubscribe = onAuthStateChanged(auth, (fbUser) => {
-      if (!fbUser) {
-        setUser(null);
-        setAdmin(null);
-        setMemberships([]);
-        setLoading(false);
-        return;
-      }
+    let cancelled = false;
+    let unsubscribe: (() => void) | undefined;
 
-      setLoading(true);
-      loadFirebaseProfile(fbUser.uid)
-        .catch((err: unknown) => {
-          setUser(null);
-          setAdmin(null);
-          setMemberships([]);
-          setAuthError(err instanceof Error ? err.message : 'Failed to load admin profile.');
-        })
-        .finally(() => {
-          setLoading(false);
+    void loadAuthClients()
+      .then(({ onAuthStateChanged, auth }) => {
+        if (cancelled) return;
+        unsubscribe = onAuthStateChanged(auth, (fbUser) => {
+          if (!fbUser) {
+            setUser(null);
+            setAdmin(null);
+            setMemberships([]);
+            setLoading(false);
+            return;
+          }
+
+          setLoading(true);
+          loadFirebaseProfile(fbUser.uid)
+            .catch((err: unknown) => {
+              setUser(null);
+              setAdmin(null);
+              setMemberships([]);
+              setAuthError(err instanceof Error ? err.message : 'Failed to load admin profile.');
+            })
+            .finally(() => {
+              setLoading(false);
+            });
         });
-    });
+      })
+      .catch((err: unknown) => {
+        if (cancelled) return;
+        setLoading(false);
+        setAuthError(err instanceof Error ? err.message : 'Failed to initialize auth.');
+      });
 
     return () => {
-      unsubscribe();
+      cancelled = true;
+      unsubscribe?.();
     };
-  }, [firebaseEnabled, loadFirebaseProfile]);
+  }, [firebaseEnabled, authListenerActive, loadFirebaseProfile]);
 
   const loginAsDevUser = useCallback((nextUser: AdminUser) => {
     assertDevFakeAuthAllowed();
@@ -244,25 +239,30 @@ export function AuthProvider({ children, initialUser = null }: AuthProviderProps
     setLoading(false);
   }, []);
 
-  const loginWithEmail = useCallback(async (email: string, password: string) => {
-    setAuthError(null);
-    setLoading(true);
-    try {
-      const auth = getFirebaseAuth();
-      const cred = await signInWithEmailAndPassword(auth, email.trim(), password);
-      await loadFirebaseProfile(cred.user.uid);
-    } catch (err) {
-      const msg = mapFirebaseAuthError(err);
-      setAuthError(msg);
-      throw new Error(msg, { cause: err });
-    } finally {
-      setLoading(false);
-    }
-  }, [loadFirebaseProfile]);
+  const loginWithEmail = useCallback(
+    async (email: string, password: string) => {
+      setAuthError(null);
+      setLoading(true);
+      setAuthListenerActive(true);
+      try {
+        const { signInWithEmailAndPassword, auth } = await loadAuthClients();
+        const cred = await signInWithEmailAndPassword(auth, email.trim(), password);
+        await loadFirebaseProfile(cred.user.uid);
+      } catch (err) {
+        const msg = mapFirebaseAuthError(err);
+        setAuthError(msg);
+        throw new Error(msg, { cause: err });
+      } finally {
+        setLoading(false);
+      }
+    },
+    [loadFirebaseProfile],
+  );
 
   const sendPasswordReset = useCallback(async (email: string) => {
     try {
-      await sendPasswordResetEmail(getFirebaseAuth(), email.trim());
+      const { sendPasswordResetEmail, auth } = await loadAuthClients();
+      await sendPasswordResetEmail(auth, email.trim());
     } catch (err) {
       throw new Error(mapFirebaseAuthError(err), { cause: err });
     }
@@ -276,11 +276,17 @@ export function AuthProvider({ children, initialUser = null }: AuthProviderProps
   const logout = useCallback(async () => {
     setAuthError(null);
     if (firebaseEnabled) {
-      await signOut(getFirebaseAuth());
+      const { signOut, auth } = await loadAuthClients();
+      await signOut(auth);
     }
     setUser(null);
     setAdmin(null);
     setMemberships([]);
+    try {
+      window.sessionStorage.clear();
+    } catch {
+      // Ignore storage errors in restricted environments
+    }
   }, [firebaseEnabled]);
 
   const clearAuthError = useCallback(() => {
@@ -310,6 +316,7 @@ export function AuthProvider({ children, initialUser = null }: AuthProviderProps
       isPlatformOwner,
       devFakeAuthAvailable,
       getDatasetRole,
+      ensureAuthListener,
       loginAsDevUser,
       loginWithEmail,
       sendPasswordReset,
@@ -327,6 +334,7 @@ export function AuthProvider({ children, initialUser = null }: AuthProviderProps
       isPlatformOwner,
       devFakeAuthAvailable,
       getDatasetRole,
+      ensureAuthListener,
       loginAsDevUser,
       loginWithEmail,
       sendPasswordReset,

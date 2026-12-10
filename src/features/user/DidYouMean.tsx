@@ -18,13 +18,7 @@ export interface DidYouMeanProps {
 /**
  * C3 / Feature 4. "did you mean...?" disambiguation view with perforated ticket-style option cards.
  */
-export function DidYouMean({
-  datasetId,
-  options,
-  locationMap,
-  overrides,
-  now,
-}: DidYouMeanProps) {
+export function DidYouMean({ datasetId, options, locationMap, overrides, now }: DidYouMeanProps) {
   const { ut, language } = useUserT();
   const evalNow = now ?? new Date();
 
@@ -61,10 +55,7 @@ export function DidYouMean({
                     >
                       {getText(loc.name, language)}
                     </h3>
-                    <p
-                      lang={language}
-                      className="pi-row-meta pi-en-upper mt-0.5 break-words"
-                    >
+                    <p lang={language} className="pi-row-meta pi-en-upper mt-0.5 break-words">
                       {getText(loc.whereText, language)}
                     </p>
                   </div>

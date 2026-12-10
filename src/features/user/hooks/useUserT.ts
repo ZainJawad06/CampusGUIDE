@@ -3,30 +3,6 @@ import { useTranslation } from 'react-i18next';
 import { useLanguage } from '../../../data/provider';
 import type { LanguageCode } from '../../../i18n/languages';
 import { CAMPUS_TIMEZONE, formatTimeOfDay, type OpenStatus } from '../../../lib/hours';
-import additions from '../i18n-additions.json';
-
-type AdditionsTree = Record<string, unknown>;
-const ADDITIONS_BY_LANG = additions as Record<LanguageCode, AdditionsTree>;
-
-function lookupNested(tree: AdditionsTree | undefined, path: string): unknown {
-  if (!tree) return undefined;
-  let current: unknown = tree;
-  for (const part of path.split('.')) {
-    if (typeof current !== 'object' || current === null || !(part in current)) {
-      return undefined;
-    }
-    current = (current as Record<string, unknown>)[part];
-  }
-  return current;
-}
-
-function interpolate(template: string, params?: Record<string, string | number>): string {
-  if (!params) return template;
-  return template.replace(/\{\{(\w+)\}\}/g, (_, key: string) => {
-    const value = params[key];
-    return value !== undefined ? String(value) : '';
-  });
-}
 
 const LOCALE_BY_LANG: Record<LanguageCode, string> = {
   en: 'en-IN',
@@ -38,41 +14,25 @@ const LOCALE_BY_LANG: Record<LanguageCode, string> = {
 
 /**
  * Translation hook for user portal screens.
- * Resolves existing keys from i18next first, then falls back seamlessly to
- * src/features/user/i18n-additions.json (active language -> English) without touching src/i18n.
+ * Resolves keys from react-i18next (with English fallback configured in src/i18n/index.ts).
  */
 export function useUserT() {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const { language } = useLanguage();
 
   const ut = useCallback(
     (key: string, params?: Record<string, string | number>): string => {
-      if (i18n.exists(key)) {
-        return String(t(key, params as Record<string, unknown>));
-      }
-      const localized = lookupNested(ADDITIONS_BY_LANG[language], key);
-      if (typeof localized === 'string' && localized.trim().length > 0) {
-        return interpolate(localized, params);
-      }
-      const english = lookupNested(ADDITIONS_BY_LANG.en, key);
-      if (typeof english === 'string') {
-        return interpolate(english, params);
-      }
-      return key;
+      return String(t(key, params as Record<string, unknown>));
     },
-    [t, i18n, language],
+    [t],
   );
 
   const utList = useCallback(
     (key: string): string[] => {
-      const localized = lookupNested(ADDITIONS_BY_LANG[language], key);
-      if (Array.isArray(localized)) {
-        return localized.map(String);
-      }
-      const english = lookupNested(ADDITIONS_BY_LANG.en, key);
-      return Array.isArray(english) ? english.map(String) : [];
+      const value = t(key, { returnObjects: true });
+      return Array.isArray(value) ? value.map(String) : [];
     },
-    [language],
+    [t],
   );
 
   return { ut, utList, language, locale: LOCALE_BY_LANG[language] };

@@ -37,9 +37,7 @@ export function CarryCard({
           {ut('portal.carry.title')}
         </h2>
         {documents.length > 0 ? (
-          <span className="pi-card-count pi-en-upper">
-            {documents.length}
-          </span>
+          <span className="pi-card-count pi-en-upper">{documents.length}</span>
         ) : null}
       </div>
 
@@ -81,9 +79,7 @@ export function CarryCard({
                       <span
                         lang={language}
                         className={`pi-mono block text-[14px] leading-snug break-words ${
-                          isPacked
-                            ? 'text-[var(--ink-muted)] line-through'
-                            : 'text-[var(--ink)]'
+                          isPacked ? 'text-[var(--ink-muted)] line-through' : 'text-[var(--ink)]'
                         }`}
                       >
                         {label}

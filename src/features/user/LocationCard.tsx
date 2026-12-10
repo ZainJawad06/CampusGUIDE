@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useLocation, useParams } from 'react-router-dom';
 import { useActiveDataset } from '../../app/layout';
-import { getArtefactKindForLocation } from '../../components/artefacts';
+import { ArtefactIllustration, getArtefactKindForLocation } from '../../components/artefacts';
 import { ArtefactTile } from '../../components/ArtefactTile';
 import { Button } from '../../components/Button';
 import { NotFoundView } from '../../components/NotFoundView';
@@ -11,15 +11,16 @@ import { PaperCard } from '../../components/PaperCard';
 import { SectionLabel } from '../../components/SectionLabel';
 import { StatusStamp } from '../../components/StatusStamp';
 import { getText } from '../../data/schemas';
+import { isVerifiedDisplayPhone } from '../../data/sanitize';
 import type { Location } from '../../data/types';
-import { getOpenStatus, useOpenStatus } from '../../lib/hours';
+import { getOpenStatus, useCampusNow, useOpenStatus } from '../../lib/hours';
 import CarryCard from './CarryCard';
 import FeedbackSheet from './FeedbackSheet';
 import { shouldShowLanguageChooser } from './hooks/usePortalPrefs';
 import { formatShortDate, formatStatusLabel, useUserT } from './hooks/useUserT';
 import LanguageChooser from './LanguageChooser';
-import { PortalShell, renderArtefact } from './PortalShell';
-import { cacheEmergencyContacts } from './services/outbox';
+import { PortalShell } from './PortalShell';
+import { cacheEmergencyContacts } from './services/emergencyCache';
 
 /**
  * C5. Location card (/c/:datasetId/l/:locationId) — the QR landing page (Feature 6).
@@ -42,7 +43,8 @@ export function LocationCard() {
     shouldShowLanguageChooser(dataset.config.languages, true, routerLocation.search),
   );
   const [feedbackOpen, setFeedbackOpen] = useState(false);
-  const [nowMs, setNowMs] = useState<number>(() => Date.now());
+  const nowDate = useCampusNow();
+  const nowMs = nowDate.getTime();
 
   const datasetId = dataset.config.id;
   const basePath = `/c/${datasetId}`;
@@ -51,11 +53,6 @@ export function LocationCard() {
   useEffect(() => {
     cacheEmergencyContacts(datasetId, dataset.emergency);
   }, [datasetId, dataset.emergency]);
-
-  useEffect(() => {
-    const id = window.setInterval(() => setNowMs(Date.now()), 30_000);
-    return () => window.clearInterval(id);
-  }, []);
 
   const location = useMemo(
     () => dataset.locations.find((loc) => !loc.deleted && loc.id === normalizedId) ?? null,
@@ -112,7 +109,6 @@ export function LocationCard() {
   const reviewedDept = location.reviewedBy?.[language];
   const fullStatusCaption = formatStatusLabel(status, ut, language, 'caption');
   const compactStatusLabel = formatStatusLabel(status, ut, language, 'compact');
-  const nowDate = new Date(nowMs);
 
   return (
     <PortalShell datasetId={datasetId} activeTab="none" backdrop="gradient">
@@ -187,38 +183,44 @@ export function LocationCard() {
         ) : null}
 
         {/* 4. Contacts with large tap-to-call buttons */}
-        {location.contacts.length > 0 ? (
-          <PaperCard as="section" ariaLabel={ut('portal.location.contacts')}>
-            <h2 lang={language} className="pi-card-title pb-3">
-              {ut('portal.location.contacts')}
-            </h2>
-            <div className="space-y-2.5">
-              {location.contacts.map((contact, idx) => (
-                <div
-                  key={`${contact.phone}-${idx}`}
-                  className="flex flex-wrap items-center justify-between gap-3 border-t border-[var(--paper-edge)] pt-3 first:border-t-0 first:pt-0"
-                >
-                  <div className="min-w-0 flex-1">
-                    <p
-                      lang={language}
-                      className="pi-serif text-[18px] leading-snug text-[var(--ink)] break-words"
-                    >
-                      {getText(contact.label, language)}
-                    </p>
-                    <p className="pi-mono text-[13px] text-[var(--ink-muted)]">{contact.phone}</p>
-                  </div>
-                  <Button
-                    href={`tel:${contact.phone.replace(/\s+/g, '')}`}
-                    variant="danger"
-                    aria-label={`${ut('portal.location.call')} ${getText(contact.label, language)}`}
+        {(() => {
+          const verifiedContacts = location.contacts.filter((c) =>
+            isVerifiedDisplayPhone(c.phone, dataset.config.isDemo),
+          );
+          if (verifiedContacts.length === 0) return null;
+          return (
+            <PaperCard as="section" ariaLabel={ut('portal.location.contacts')}>
+              <h2 lang={language} className="pi-card-title pb-3">
+                {ut('portal.location.contacts')}
+              </h2>
+              <div className="space-y-2.5">
+                {verifiedContacts.map((contact, idx) => (
+                  <div
+                    key={`${contact.phone}-${idx}`}
+                    className="flex flex-wrap items-center justify-between gap-3 border-t border-[var(--paper-edge)] pt-3 first:border-t-0 first:pt-0"
                   >
-                    {ut('portal.location.call')}
-                  </Button>
-                </div>
-              ))}
-            </div>
-          </PaperCard>
-        ) : null}
+                    <div className="min-w-0 flex-1">
+                      <p
+                        lang={language}
+                        className="pi-serif text-[18px] leading-snug text-[var(--ink)] break-words"
+                      >
+                        {getText(contact.label, language)}
+                      </p>
+                      <p className="pi-mono text-[13px] text-[var(--ink-muted)]">{contact.phone}</p>
+                    </div>
+                    <Button
+                      href={`tel:${contact.phone.replace(/\s+/g, '')}`}
+                      variant="danger"
+                      aria-label={`${ut('portal.location.call')} ${getText(contact.label, language)}`}
+                    >
+                      {ut('portal.location.call')}
+                    </Button>
+                  </div>
+                ))}
+              </div>
+            </PaperCard>
+          );
+        })()}
 
         {/* 5. Description (serif body, 17px, comfortable line-height) */}
         {location.description ? (
@@ -248,7 +250,9 @@ export function LocationCard() {
                     to={`${basePath}/l/${near.id}`}
                     tiltIndex={idx}
                     lang={language}
-                    artefact={renderArtefact(getArtefactKindForLocation(near), 88)}
+                    artefact={
+                      <ArtefactIllustration kind={getArtefactKindForLocation(near)} size={88} />
+                    }
                     caption={formatStatusLabel(nearStatus, ut, language, 'compact')}
                     title={getText(near.name, language)}
                   />

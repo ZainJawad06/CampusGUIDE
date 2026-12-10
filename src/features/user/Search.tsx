@@ -8,39 +8,41 @@ import { PageHeader } from '../../components/PageHeader';
 import { PaperCard } from '../../components/PaperCard';
 import { StatusStamp } from '../../components/StatusStamp';
 import { TicketDivider } from '../../components/TicketDivider';
+import { useDataService } from '../../data/provider';
 import { getText } from '../../data/schemas';
 import type { Location } from '../../data/types';
-import { getOpenStatus } from '../../lib/hours';
+import { getOpenStatus, useCampusNow } from '../../lib/hours';
 import { createSearchIndex, runSearchWithIndex, type SearchOutcome } from '../../lib/search';
+import { sanitizeForLog } from '../../lib/search/sanitize';
 import DidYouMean from './DidYouMean';
 import FeedbackSheet from './FeedbackSheet';
 import { formatStatusLabel, useUserT } from './hooks/useUserT';
 import { useVoiceSearch } from './hooks/useVoiceSearch';
 import NoResult from './NoResult';
 import { PortalShell } from './PortalShell';
-import { cacheEmergencyContacts, enqueueZeroResultSearch } from './services/outbox';
+import { cacheEmergencyContacts } from './services/emergencyCache';
 
 /**
  * C3. Search screen — handles all 5 outcomes (single redirect, emergency situation,
- * situation/list, DidYouMean ambiguity, NoResult + debounced sanitized outbox logging)
- * plus Web Speech voice search and optional ?debug=voice matrix panel.
+ * situation/list, DidYouMean ambiguity, NoResult + debounced sanitized search logging)
+ * plus Web Speech voice search.
  */
 export function Search() {
   const dataset = useActiveDataset();
+  const dataService = useDataService();
   const navigate = useNavigate();
   const routerLocation = useLocation();
   const [searchParams, setSearchParams] = useSearchParams();
   const { ut, language } = useUserT();
 
   const urlQuery = searchParams.get('q') ?? '';
-  const debugVoice = searchParams.get('debug') === 'voice';
 
   const [prevUrlQuery, setPrevUrlQuery] = useState<string>(urlQuery);
   const [query, setQuery] = useState<string>(urlQuery);
   const [submittedQuery, setSubmittedQuery] = useState<string>(urlQuery);
   const [searchError, setSearchError] = useState<boolean>(false);
   const [feedbackOpen, setFeedbackOpen] = useState<boolean>(false);
-  const [nowTick, setNowTick] = useState<number>(() => Date.now());
+  const nowDate = useCampusNow();
 
   if (urlQuery !== prevUrlQuery) {
     setPrevUrlQuery(urlQuery);
@@ -50,6 +52,7 @@ export function Search() {
 
   const inputRef = useRef<HTMLInputElement | null>(null);
   const autoNavigatedForRef = useRef<string>('');
+  const loggedQueriesRef = useRef<Set<string>>(new Set());
 
   const datasetId = dataset.config.id;
   const basePath = `/c/${datasetId}`;
@@ -62,14 +65,9 @@ export function Search() {
     inputRef.current?.focus();
   }, []);
 
-  useEffect(() => {
-    const id = window.setInterval(() => setNowTick(Date.now()), 30_000);
-    return () => window.clearInterval(id);
-  }, []);
-
-  // Memoized multilingual search index across all languages in the dataset
-  const searchIndex = useMemo(() => createSearchIndex(dataset), [dataset]);
-  const nowDate = useMemo(() => new Date(nowTick), [nowTick]);
+  // Memoized multilingual search index keyed to dataset ID and bundle version
+  const indexCacheKey = `${dataset.config.id}|${dataset.meta.version}|${dataset.locations.length}|${dataset.situations.length}|${dataset.ambiguity.length}`;
+  const searchIndex = useMemo(() => createSearchIndex(dataset), [indexCacheKey]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const activeQuery = query.trim();
 
@@ -98,18 +96,28 @@ export function Search() {
     }
   }, [submittedQuery, activeQuery, outcome, navigate, basePath, routerLocation]);
 
-  // Debounced, sanitized, deduplicated logging for zero-result queries -> local outbox
+  // Debounced, sanitized, deduplicated logging for zero-result queries -> DataService
   useEffect(() => {
     if (!activeQuery || outcome?.outcome !== 'none') return;
     const timer = window.setTimeout(() => {
-      enqueueZeroResultSearch({
-        datasetId,
-        rawQuery: activeQuery,
-        lang: language,
-      });
+      const sanitized = sanitizeForLog(activeQuery);
+      if (!sanitized) return;
+      const dedupeKey = `${datasetId}:${language}:${sanitized.toLowerCase()}`;
+      if (loggedQueriesRef.current.has(dedupeKey)) return;
+      loggedQueriesRef.current.add(dedupeKey);
+      void dataService
+        .logSearch(datasetId, {
+          query: sanitized,
+          lang: language,
+          createdAt: new Date().toISOString(),
+          count: 1,
+        })
+        .catch(() => {
+          // Never disrupt search UI when offline or rate-limited
+        });
     }, 700);
     return () => window.clearTimeout(timer);
-  }, [activeQuery, outcome, datasetId, language]);
+  }, [activeQuery, outcome, datasetId, language, dataService]);
 
   const voice = useVoiceSearch({
     language,
@@ -180,11 +188,7 @@ export function Search() {
                 featured={highlightFirst && idx === 0}
                 lang={language}
                 leading={
-                  <CategoryThumb
-                    category={loc.category}
-                    locationId={loc.id}
-                    tags={loc.tags}
-                  />
+                  <CategoryThumb category={loc.category} locationId={loc.id} tags={loc.tags} />
                 }
                 meta={getText(loc.whereText, language)}
                 title={getText(loc.name, language)}
@@ -308,7 +312,10 @@ export function Search() {
       {/* Idle state: show quick suggestions */}
       {!activeQuery && !searchError ? (
         <PaperCard as="section" ariaLabel={ut('portal.search.suggestionsLabel')}>
-          <p lang={language} className="pi-mono text-[13px] leading-relaxed text-[var(--ink-muted)]">
+          <p
+            lang={language}
+            className="pi-mono text-[13px] leading-relaxed text-[var(--ink-muted)]"
+          >
             {ut('portal.search.idlePrompt')}
           </p>
           <div className="mt-3 flex flex-wrap gap-2">
@@ -350,7 +357,10 @@ export function Search() {
               aria-label={ut('portal.search.urgentTitle')}
               className="rounded-[14px] border border-[var(--terracotta)] bg-[var(--terracotta)] p-4 text-[var(--cream-text)] shadow-[var(--shadow)]"
             >
-              <h2 lang={language} className="pi-serif text-[24px] leading-tight text-[var(--cream-text)]">
+              <h2
+                lang={language}
+                className="pi-serif text-[24px] leading-tight text-[var(--cream-text)]"
+              >
                 {ut('portal.search.urgentTitle')}
               </h2>
               <div className="mt-3 space-y-2">
@@ -361,7 +371,10 @@ export function Search() {
                     className="flex min-h-[54px] items-center justify-between gap-3 rounded-[10px] bg-[var(--paper-soft)] px-3.5 py-2.5 text-[var(--ink)] no-underline shadow-xs active:scale-[0.98]"
                   >
                     <span className="min-w-0">
-                      <span lang={language} className="pi-serif block text-[17px] leading-snug break-words">
+                      <span
+                        lang={language}
+                        className="pi-serif block text-[17px] leading-snug break-words"
+                      >
                         {getText(em.label, language)}
                       </span>
                       <span className="pi-mono block text-[12px] text-[var(--ink-muted)]">
@@ -377,11 +390,7 @@ export function Search() {
             </section>
           ) : null}
 
-          {renderLocationList(
-            outcome.locationIds,
-            ut('portal.search.situationTitle'),
-            true,
-          )}
+          {renderLocationList(outcome.locationIds, ut('portal.search.situationTitle'), true)}
         </div>
       ) : null}
 
@@ -399,35 +408,11 @@ export function Search() {
         />
       ) : null}
 
-      {/* Dev-only voice test matrix recorder (hidden unless ?debug=voice) */}
-      {debugVoice ? (
-        <PaperCard className="mt-6 space-y-2" ariaLabel="Voice Debug Matrix">
-          <h2 className="pi-mono text-[12px] font-bold uppercase text-[var(--navy-700)]">
-            Voice Matrix Debug (?debug=voice)
-          </h2>
-          <p className="pi-mono text-[11px] text-[var(--ink-muted)]">
-            Supported: {String(voice.supported)} · Active speechLang: {voice.speechLang}
-          </p>
-          {voice.matrixLog.length === 0 ? (
-            <p className="pi-mono text-[11px] text-[var(--ink-muted)]">
-              Tap the mic button to record browser × language results.
-            </p>
-          ) : (
-            <ul className="space-y-1 pi-mono text-[11px]">
-              {voice.matrixLog.map((row, idx) => (
-                <li key={`${row.at}-${idx}`} className="border-t border-[var(--paper-edge)] pt-1">
-                  [{row.status}] {row.lang} — {row.detail}
-                </li>
-              ))}
-            </ul>
-          )}
-        </PaperCard>
-      ) : null}
-
       <FeedbackSheet
         open={feedbackOpen}
         onClose={() => setFeedbackOpen(false)}
         datasetId={datasetId}
+        locations={dataset.locations}
         defaultType="other"
         initialMessage={activeQuery ? `Missing info for: ${activeQuery}` : ''}
       />

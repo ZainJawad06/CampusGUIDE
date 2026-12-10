@@ -5,12 +5,7 @@ export const CAMPUS_TIMEZONE = 'Asia/Kolkata';
 
 export type DayKey = 'mon' | 'tue' | 'wed' | 'thu' | 'fri' | 'sat' | 'sun';
 
-export type OpenStatusState =
-  | 'open'
-  | 'closing_soon'
-  | 'closed'
-  | 'override_closed'
-  | 'no_timings';
+export type OpenStatusState = 'open' | 'closing_soon' | 'closed' | 'override_closed' | 'no_timings';
 
 export interface NextOpenInfo {
   when: 'today' | 'tomorrow' | 'weekday';
@@ -108,7 +103,10 @@ function parseMinutes(hhmm: string): number {
   return Number(hStr ?? 0) * 60 + Number(mStr ?? 0);
 }
 
-function addDaysToDateStr(dateStr: string, offsetDays: number): { dateStr: string; weekday: DayKey } {
+function addDaysToDateStr(
+  dateStr: string,
+  offsetDays: number,
+): { dateStr: string; weekday: DayKey } {
   const [y, m, d] = dateStr.split('-').map(Number);
   const utc = new Date(Date.UTC(y ?? 2026, (m ?? 1) - 1, (d ?? 1) + offsetDays));
   const year = utc.getUTCFullYear();
@@ -297,8 +295,7 @@ export function getOpenStatus(
     const evalResult = evaluateIntervalsNow(specialHours, [], nowMinutes);
     if (evalResult.isOpen && evalResult.minutesLeft !== undefined) {
       return {
-        state:
-          evalResult.minutesLeft <= CLOSING_SOON_THRESHOLD_MINUTES ? 'closing_soon' : 'open',
+        state: evalResult.minutesLeft <= CLOSING_SOON_THRESHOLD_MINUTES ? 'closing_soon' : 'open',
         closesAt: evalResult.closesAt,
         minutesLeft: evalResult.minutesLeft,
         reason: todayOverride.reason,
@@ -358,11 +355,7 @@ export function getOpenStatus(
  * Formats a canonical HH:MM string according to the user's 12-hour or 24-hour preference.
  * When `hour12` is omitted, respects the browser/locale default.
  */
-export function formatTimeOfDay(
-  hhmm: string,
-  locale: string = 'en-IN',
-  hour12?: boolean,
-): string {
+export function formatTimeOfDay(hhmm: string, locale: string = 'en-IN', hour12?: boolean): string {
   const [hStr, mStr] = hhmm.split(':');
   const h = Number(hStr ?? 0);
   const m = Number(mStr ?? 0);
@@ -386,36 +379,90 @@ export function formatTimeOfDay(
   return new Intl.DateTimeFormat(locale, options).format(d);
 }
 
+// ---------------------------------------------------------------------------
+// Single shared 30-second campus clock (pauses when tab is hidden)
+// ---------------------------------------------------------------------------
+const clockListeners = new Set<() => void>();
+let sharedClockMs = Date.now();
+let sharedIntervalId: number | null = null;
+let visibilityBound = false;
+
+function notifyClockListeners(): void {
+  sharedClockMs = Date.now();
+  for (const listener of clockListeners) {
+    listener();
+  }
+}
+
+function startSharedInterval(): void {
+  if (typeof window === 'undefined' || sharedIntervalId !== null) return;
+  if (typeof document !== 'undefined' && document.visibilityState === 'hidden') return;
+  sharedIntervalId = window.setInterval(notifyClockListeners, 30_000);
+}
+
+function stopSharedInterval(): void {
+  if (typeof window === 'undefined' || sharedIntervalId === null) return;
+  window.clearInterval(sharedIntervalId);
+  sharedIntervalId = null;
+}
+
+function handleClockVisibilityChange(): void {
+  if (typeof document === 'undefined') return;
+  if (document.visibilityState === 'visible') {
+    notifyClockListeners();
+    if (clockListeners.size > 0) {
+      startSharedInterval();
+    }
+  } else {
+    stopSharedInterval();
+  }
+}
+
 /**
- * React hook that recomputes open status every 30 seconds and whenever the tab becomes visible.
+ * React hook returning a Date refreshed on a single shared 30-second interval
+ * across all components, pausing automatically when the tab is hidden.
+ */
+export function useCampusNow(): Date {
+  const [nowMs, setNowMs] = useState<number>(() => Date.now());
+
+  useEffect(() => {
+    const onTick = () => setNowMs(sharedClockMs);
+    clockListeners.add(onTick);
+
+    if (typeof document !== 'undefined' && !visibilityBound) {
+      document.addEventListener('visibilitychange', handleClockVisibilityChange);
+      visibilityBound = true;
+    }
+
+    startSharedInterval();
+
+    return () => {
+      clockListeners.delete(onTick);
+      if (clockListeners.size === 0) {
+        stopSharedInterval();
+        if (typeof document !== 'undefined' && visibilityBound) {
+          document.removeEventListener('visibilitychange', handleClockVisibilityChange);
+          visibilityBound = false;
+        }
+      }
+    };
+  }, []);
+
+  return new Date(nowMs);
+}
+
+/**
+ * React hook that recomputes open status every 30 seconds via the shared campus clock.
  */
 export function useOpenStatus(
   location: Location | null | undefined,
   overrides: readonly Override[] = [],
 ): OpenStatus {
-  const [tick, setTick] = useState<number>(() => Date.now());
-
-  useEffect(() => {
-    const intervalId = window.setInterval(() => {
-      setTick(Date.now());
-    }, 30_000);
-
-    const handleVisibility = () => {
-      if (document.visibilityState === 'visible') {
-        setTick(Date.now());
-      }
-    };
-
-    document.addEventListener('visibilitychange', handleVisibility);
-    return () => {
-      window.clearInterval(intervalId);
-      document.removeEventListener('visibilitychange', handleVisibility);
-    };
-  }, []);
+  const now = useCampusNow();
 
   if (!location) {
     return { state: 'no_timings' };
   }
 
-  return getOpenStatus(location, overrides, new Date(tick));
+  return getOpenStatus(location, overrides, now);
 }

@@ -55,9 +55,7 @@ export function ListRow({
             {title}
           </div>
 
-          {trailing ? (
-            <div className="shrink-0 pt-0.5 text-right">{trailing}</div>
-          ) : null}
+          {trailing ? <div className="shrink-0 pt-0.5 text-right">{trailing}</div> : null}
         </div>
 
         {meta ? (

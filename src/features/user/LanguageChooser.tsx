@@ -41,9 +41,7 @@ export function LanguageChooser({ onSelectComplete, campusName }: LanguageChoose
         <div className="pi-column-inner pi-column-inner--no-nav justify-between gap-6 py-8">
           <header className="space-y-2 pt-2">
             <p className="pi-wordmark">{APP_NAME}</p>
-            {campusName ? (
-              <p className="pi-date-line pi-en-upper-date">{campusName}</p>
-            ) : null}
+            {campusName ? <p className="pi-date-line pi-en-upper-date">{campusName}</p> : null}
             <h1 className="pi-headline pi-en-lower pt-3">{ut('portal.chooseLanguage')}</h1>
             <p className="pi-mono text-[13px] leading-relaxed text-[var(--cream-muted)]">
               {ut('portal.chooseLanguageSub')}

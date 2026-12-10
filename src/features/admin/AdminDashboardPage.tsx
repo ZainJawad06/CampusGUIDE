@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
+import { TicketDivider } from '../../components/TicketDivider';
 import {
   createFirestoreAdminService,
   type PublishLogRecord,
@@ -81,34 +82,40 @@ export function AdminDashboardPage() {
   return (
     <section aria-labelledby="admin-dashboard-title" className="space-y-6">
       <div>
-        <h1 id="admin-dashboard-title" className="text-xl font-bold text-text">
+        <h1
+          id="admin-dashboard-title"
+          className="pi-serif text-[26px] leading-tight text-[var(--ink)]"
+        >
           Dashboard — {datasetId}
         </h1>
-        <p className="text-sm text-text-muted">
-          Signed in as <strong>{user?.name}</strong> (role: <code>{role ?? user?.role}</code>).
+        <p className="pi-mono mt-1 text-[13px] text-[var(--ink-muted)]">
+          Signed in as <strong className="text-[var(--ink)]">{user?.name}</strong> (role:{' '}
+          <code>{role ?? user?.role}</code>).
         </p>
       </div>
 
       {current?.summary && (
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          <div className="rounded border border-border p-3 text-xs">
-            <div className="text-text-muted">Pending Draft Changes</div>
-            <div className="mt-1 text-lg font-bold text-text">{pendingChangesCount}</div>
+          <div className="rounded-[10px] border border-[var(--paper-edge)] bg-[var(--paper-soft)] p-3 text-xs">
+            <div className="text-[var(--ink-muted)]">Pending Draft Changes</div>
+            <div className="pi-serif mt-1 text-[24px] text-[var(--ink)]">{pendingChangesCount}</div>
           </div>
-          <div className="rounded border border-border p-3 text-xs">
-            <div className="text-text-muted">New Feedback</div>
-            <div className="mt-1 text-lg font-bold text-text">{current.newFeedbackCount}</div>
+          <div className="rounded-[10px] border border-[var(--paper-edge)] bg-[var(--paper-soft)] p-3 text-xs">
+            <div className="text-[var(--ink-muted)]">New Feedback</div>
+            <div className="pi-serif mt-1 text-[24px] text-[var(--terracotta-ink)]">
+              {current.newFeedbackCount}
+            </div>
           </div>
-          <div className="rounded border border-border p-3 text-xs">
-            <div className="text-text-muted">Publish Warnings / Errors</div>
-            <div className="mt-1 text-lg font-bold text-text">
+          <div className="rounded-[10px] border border-[var(--paper-edge)] bg-[var(--paper-soft)] p-3 text-xs">
+            <div className="text-[var(--ink-muted)]">Publish Warnings / Errors</div>
+            <div className="mt-1 text-sm font-bold text-[var(--ink)]">
               {current.summary.validation.warnings.length} warn ·{' '}
               {current.summary.validation.blockingErrors.length} err
             </div>
           </div>
-          <div className="rounded border border-border p-3 text-xs">
-            <div className="text-text-muted">Last Published</div>
-            <div className="mt-1 text-xs font-semibold text-text">
+          <div className="rounded-[10px] border border-[var(--paper-edge)] bg-[var(--paper-soft)] p-3 text-xs">
+            <div className="text-[var(--ink-muted)]">Last Published</div>
+            <div className="mt-1 text-xs font-bold text-[var(--ink)] break-all">
               {current.lastPublish ? current.lastPublish.publishedAt : 'Never published'}
             </div>
           </div>
@@ -116,29 +123,26 @@ export function AdminDashboardPage() {
       )}
 
       {current?.summary && (
-        <div className="rounded border border-border bg-surface-muted p-3 text-xs">
+        <div className="rounded-[10px] border border-[var(--paper-edge)] bg-[var(--paper-soft)] p-3 text-xs">
           <strong>Active Draft Counts:</strong>{' '}
           {BUNDLE_TYPES.map((t) => `${t}: ${current.summary!.counts[t]}`).join(' · ')}
         </div>
       )}
 
       {current?.completeness && (
-        <div className="rounded border border-border p-4 space-y-3">
+        <div className="space-y-3 rounded-[12px] border border-[var(--paper-edge)] bg-[var(--paper-soft)] p-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <h2 className="text-sm font-bold text-text">
+              <h2 className="pi-serif text-[20px] text-[var(--ink)]">
                 Setup {current.completeness.percent}% complete
               </h2>
-              <p className="text-xs text-text-muted">
+              <p className="text-xs text-[var(--ink-muted)]">
                 {current.completeness.steps
                   .map((s) => `${s.label}: ${s.status.replace('_', ' ')}`)
                   .join(' · ')}
               </p>
             </div>
-            <Link
-              to={`/admin/d/${datasetId}/setup`}
-              className="rounded bg-primary px-3 py-1.5 text-xs font-semibold text-white"
-            >
+            <Link to={`/admin/d/${datasetId}/setup`} className="pi-btn pi-btn--primary text-xs">
               Open Setup Wizard
             </Link>
           </div>
@@ -147,10 +151,10 @@ export function AdminDashboardPage() {
             aria-valuenow={current.completeness.percent}
             aria-valuemin={0}
             aria-valuemax={100}
-            className="h-2.5 w-full overflow-hidden rounded bg-surface-muted"
+            className="h-2.5 w-full overflow-hidden rounded-full bg-[var(--paper-edge)]"
           >
             <div
-              className="h-full bg-primary transition-all"
+              className="h-full bg-[var(--navy-700)] transition-all"
               style={{ width: `${current.completeness.percent}%` }}
             />
           </div>
@@ -160,12 +164,17 @@ export function AdminDashboardPage() {
                 <li key={idx} className="flex items-center justify-between gap-2">
                   <span
                     className={
-                      issue.severity === 'error' ? 'text-red-700 font-medium' : 'text-amber-800'
+                      issue.severity === 'error'
+                        ? 'font-bold text-[var(--terracotta-ink)]'
+                        : 'text-[var(--ochre-ink)]'
                     }
                   >
                     {issue.message}
                   </span>
-                  <Link to={issue.link} className="shrink-0 text-primary hover:underline">
+                  <Link
+                    to={issue.link}
+                    className="shrink-0 font-bold text-[var(--navy-700)] hover:underline"
+                  >
                     Fix &rarr;
                   </Link>
                 </li>
@@ -175,14 +184,19 @@ export function AdminDashboardPage() {
         </div>
       )}
 
-      <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+      <TicketDivider />
+
+      <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
         {visibleSections.map((sec) => (
           <Link
             key={sec.slug}
             to={`/admin/d/${datasetId}/${sec.slug}`}
-            className="flex min-h-[44px] items-center rounded-md border border-border px-3 py-2 text-sm font-medium text-text hover:border-primary"
+            className="flex min-h-[44px] items-center justify-between rounded-[10px] border border-[var(--paper-edge)] bg-[var(--paper-soft)] px-3.5 py-2 text-[13px] font-bold text-[var(--ink)] no-underline transition-colors hover:border-[var(--terracotta)]"
           >
-            {sec.title}
+            <span>{sec.title}</span>
+            <span aria-hidden="true" className="text-[var(--ink-muted)]">
+              →
+            </span>
           </Link>
         ))}
       </div>

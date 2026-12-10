@@ -1,7 +1,12 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { canAccessDataset } from '../../app/guards';
-import { createFirestoreAdminService, type DatasetSettingRecord } from '../../data/firestoreAdminService';
+import { PaperCard } from '../../components/PaperCard';
+import { TicketDivider } from '../../components/TicketDivider';
+import {
+  createFirestoreAdminService,
+  type DatasetSettingRecord,
+} from '../../data/firestoreAdminService';
 import { useDataService } from '../../data/provider';
 import { getText } from '../../data/schemas';
 import type { DatasetConfig } from '../../data/types';
@@ -54,80 +59,87 @@ export function AdminDatasetsPage() {
 
   return (
     <section aria-labelledby="admin-datasets-title" className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 id="admin-datasets-title" className="text-2xl font-bold text-text">
-            Managed Datasets
-          </h1>
-          <p className="mt-1 text-sm text-text-muted">
-            {isPlatformOwner
-              ? 'Platform owner view: all datasets across the platform.'
-              : `Scoped view for ${admin?.name ?? 'admin'}: datasets assigned to your account.`}
-          </p>
+      <PaperCard notched>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h1
+              id="admin-datasets-title"
+              className="pi-serif text-[28px] leading-tight text-[var(--ink)]"
+            >
+              Managed Datasets
+            </h1>
+            <p className="pi-mono mt-1 text-[12px] text-[var(--ink-muted)]">
+              {isPlatformOwner
+                ? 'Platform owner view: all datasets across the platform.'
+                : `Scoped view for ${admin?.name ?? 'admin'}: datasets assigned to your account.`}
+            </p>
+          </div>
+
+          {isPlatformOwner && isFirebaseEnabled && (
+            <Link to="/admin/platform/datasets" className="pi-btn pi-btn--primary">
+              Manage Platform Datasets
+            </Link>
+          )}
         </div>
 
-        {isPlatformOwner && isFirebaseEnabled && (
-          <Link
-            to="/admin/platform/datasets"
-            className="inline-flex min-h-[44px] items-center rounded-md bg-primary px-4 py-2 text-sm font-semibold text-white hover:bg-primary-hover"
+        <TicketDivider />
+
+        {error && (
+          <div
+            role="alert"
+            className="mb-3 rounded-[10px] border border-[var(--terracotta)] bg-[var(--paper-soft)] p-3 pi-mono text-[12px] text-[var(--terracotta-ink)]"
           >
-            Manage Platform Datasets
-          </Link>
+            {error}
+          </div>
         )}
-      </div>
 
-      {error && (
-        <div role="alert" className="rounded-md border border-danger/40 bg-red-50 p-3 text-sm text-danger">
-          {error}
-        </div>
-      )}
-
-      {loading ? (
-        <p className="text-sm text-text-muted">Loading datasets...</p>
-      ) : datasets.length === 0 ? (
-        <p className="rounded-lg border border-border bg-surface p-4 text-sm text-text-muted">
-          No datasets assigned to your account.
-        </p>
-      ) : (
-        <ul className="grid gap-3 sm:grid-cols-2">
-          {datasets.map((ds) => {
-            const role = getDatasetRole(ds.id);
-            const isArchived = 'archived' in ds && ds.archived === true;
-            return (
-              <li key={ds.id}>
-                <Link
-                  to={`/admin/d/${ds.id}`}
-                  className="flex min-h-[44px] flex-col rounded-lg border border-border bg-surface p-4 hover:border-primary"
-                >
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="text-base font-semibold text-text">
-                      {getText(ds.name, 'en')}
-                    </span>
-                    <div className="flex items-center gap-1.5">
-                      {role && (
-                        <span className="rounded bg-blue-50 px-2 py-0.5 text-xs font-semibold text-primary">
-                          {role}
-                        </span>
-                      )}
-                      {ds.isDemo && (
-                        <span className="rounded bg-amber-50 px-2 py-0.5 text-xs font-medium text-warning">
-                          demo
-                        </span>
-                      )}
-                      <span className="rounded bg-surface-muted px-2 py-0.5 text-xs font-medium text-text-muted">
-                        {isArchived ? 'archived' : ds.status}
+        {loading ? (
+          <p className="pi-mono text-[13px] text-[var(--ink-muted)]">Loading datasets...</p>
+        ) : datasets.length === 0 ? (
+          <p className="rounded-[10px] border border-[var(--paper-edge)] bg-[var(--paper-soft)] p-4 pi-mono text-[13px] text-[var(--ink-muted)]">
+            No datasets assigned to your account.
+          </p>
+        ) : (
+          <ul className="grid gap-3 sm:grid-cols-2">
+            {datasets.map((ds) => {
+              const role = getDatasetRole(ds.id);
+              const isArchived = 'archived' in ds && ds.archived === true;
+              return (
+                <li key={ds.id}>
+                  <Link
+                    to={`/admin/d/${ds.id}`}
+                    className="flex min-h-[44px] flex-col rounded-[12px] border border-[var(--paper-edge)] bg-[var(--paper-soft)] p-4 no-underline transition-colors hover:border-[var(--terracotta)]"
+                  >
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <span className="pi-serif text-[20px] text-[var(--ink)]">
+                        {getText(ds.name, 'en')}
                       </span>
+                      <div className="flex items-center gap-1.5 pi-mono text-[11px]">
+                        {role && (
+                          <span className="rounded-full border border-[var(--navy-700)]/30 bg-[var(--paper)] px-2.5 py-0.5 font-bold uppercase text-[var(--navy-700)]">
+                            {role}
+                          </span>
+                        )}
+                        {ds.isDemo && (
+                          <span className="rounded-full border border-[var(--ochre)] bg-[var(--paper)] px-2 py-0.5 font-bold uppercase text-[var(--ochre-ink)]">
+                            demo
+                          </span>
+                        )}
+                        <span className="rounded-full border border-[var(--paper-edge)] bg-[var(--paper)] px-2 py-0.5 font-bold uppercase text-[var(--ink-muted)]">
+                          {isArchived ? 'archived' : ds.status}
+                        </span>
+                      </div>
                     </div>
-                  </div>
-                  <span className="mt-1 text-xs text-text-muted">
-                    ID: <code>{ds.id}</code> · Languages: {ds.languages.join(', ')}
-                  </span>
-                </Link>
-              </li>
-            );
-          })}
-        </ul>
-      )}
+                    <span className="pi-mono mt-1.5 text-[12px] text-[var(--ink-muted)]">
+                      ID: <code>{ds.id}</code> · Languages: {ds.languages.join(', ')}
+                    </span>
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+        )}
+      </PaperCard>
     </section>
   );
 }

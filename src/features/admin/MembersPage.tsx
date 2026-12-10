@@ -115,12 +115,18 @@ export function MembersPage() {
         </div>
 
         {error && (
-          <div role="alert" className="rounded-md border border-danger/40 bg-red-50 p-3 text-sm text-danger">
+          <div
+            role="alert"
+            className="rounded-md border border-danger/40 bg-red-50 p-3 text-sm text-danger"
+          >
             {error}
           </div>
         )}
         {message && (
-          <div role="status" className="rounded-md border border-success/40 bg-green-50 p-3 text-sm text-success">
+          <div
+            role="status"
+            className="rounded-md border border-success/40 bg-green-50 p-3 text-sm text-success"
+          >
             {message}
           </div>
         )}

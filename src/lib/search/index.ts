@@ -151,7 +151,7 @@ export function createSearchIndex(dataset: DatasetData): CampusSearchIndex {
 
     const names = collectL10nValues(loc.name);
     const altNames = collectTermMapValues(loc.altNames);
-    const tags = loc.tags.map((t) => normalizeQuery(t)).filter(Boolean);
+    const tags = (loc.tags ?? []).map((t) => normalizeQuery(t)).filter(Boolean);
     const descriptions = collectL10nValues(loc.description);
     const whereTexts = collectL10nValues(loc.whereText);
 
@@ -174,7 +174,7 @@ export function createSearchIndex(dataset: DatasetData): CampusSearchIndex {
     .map((group) => ({
       group,
       normalizedTerms: collectTermMapValues(group.terms),
-      activeOptions: group.options.filter((opt) => locationMap.has(opt.locationId)),
+      activeOptions: (group.options ?? []).filter((opt) => locationMap.has(opt.locationId)),
     }))
     .filter((entry) => entry.activeOptions.length > 0);
 
@@ -182,9 +182,9 @@ export function createSearchIndex(dataset: DatasetData): CampusSearchIndex {
     .map((situation) => ({
       situation,
       phrases: collectTermMapValues(situation.phrases),
-      tags: situation.tags.map((t) => normalizeQuery(t)).filter(Boolean),
+      tags: (situation.tags ?? []).map((t) => normalizeQuery(t)).filter(Boolean),
     }))
-    .filter((entry) => entry.situation.locationIds.some((id) => locationMap.has(id)));
+    .filter((entry) => (entry.situation.locationIds ?? []).some((id) => locationMap.has(id)));
 
   const situationFuse = new Fuse(situationEntries, {
     includeScore: true,
@@ -237,8 +237,7 @@ function orderSituationLocations(
   const scored = validIds.map((id, originalIdx) => {
     const loc = index.locationMap.get(id)!;
     const status = getOpenStatus(loc, index.dataset.overrides, now);
-    const rank =
-      status.state === 'open' ? 0 : status.state === 'closing_soon' ? 1 : 2;
+    const rank = status.state === 'open' ? 0 : status.state === 'closing_soon' ? 1 : 2;
     return { id, rank, originalIdx };
   });
 
@@ -339,7 +338,10 @@ export function runSearchWithIndex(
         }
 
         const combined = tagHits * 2 + phraseTokenBest * 5;
-        if ((tagHits >= 2 || phraseTokenBest >= 0.6 || (tagHits >= 1 && phraseTokenBest >= 0.5)) && combined > bestScore) {
+        if (
+          (tagHits >= 2 || phraseTokenBest >= 0.6 || (tagHits >= 1 && phraseTokenBest >= 0.5)) &&
+          combined > bestScore
+        ) {
           bestScore = combined;
           matchedSituation = entry.situation;
         }
@@ -395,10 +397,7 @@ export function runSearchWithIndex(
     const secondScore = second?.score ?? 1;
 
     // Single clear winner: only one match, or dominant top match with strong margin
-    if (
-      fuzzyResults.length === 1 ||
-      (topScore <= 0.15 && secondScore - topScore >= 0.2)
-    ) {
+    if (fuzzyResults.length === 1 || (topScore <= 0.15 && secondScore - topScore >= 0.2)) {
       return { outcome: 'single', locationId: top.item.id };
     }
 

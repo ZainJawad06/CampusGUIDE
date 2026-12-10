@@ -1,7 +1,49 @@
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { Link, Navigate, useNavigate } from 'react-router-dom';
-import { DEV_PRESET_USERS, useAuth } from '../../app/auth';
+import { useAuth } from '../../app/auth';
 import { APP_NAME, DEFAULT_DATASET_ID } from '../../app/constants';
+import { ArtefactDefs, BrassBook } from '../../components/artefacts';
+import { Button } from '../../components/Button';
+import { PaperCard } from '../../components/PaperCard';
+import { TicketDivider } from '../../components/TicketDivider';
+import type { AdminUser } from '../../data/types';
+
+const DEV_PRESET_USERS: readonly AdminUser[] = import.meta.env.DEV
+  ? [
+      {
+        uid: 'dev-owner',
+        name: 'Platform Owner (Dev)',
+        email: 'owner@campusguide.local',
+        role: 'owner',
+        datasetIds: [],
+        active: true,
+      },
+      {
+        uid: 'dev-supervisor-demo',
+        name: 'Demo Supervisor (Dev)',
+        email: 'supervisor-demo@campusguide.local',
+        role: 'supervisor',
+        datasetIds: ['demo'],
+        active: true,
+      },
+      {
+        uid: 'dev-editor-demo',
+        name: 'Demo Editor (Dev)',
+        email: 'editor-demo@campusguide.local',
+        role: 'editor',
+        datasetIds: ['demo'],
+        active: true,
+      },
+      {
+        uid: 'dev-editor-sample',
+        name: 'Sample College Editor (Dev)',
+        email: 'editor-sample@campusguide.local',
+        role: 'editor',
+        datasetIds: ['sample-college'],
+        active: true,
+      },
+    ]
+  : [];
 
 export function AdminLoginPage() {
   const {
@@ -14,7 +56,12 @@ export function AdminLoginPage() {
     loginWithEmail,
     sendPasswordReset,
     clearAuthError,
+    ensureAuthListener,
   } = useAuth();
+
+  useEffect(() => {
+    ensureAuthListener();
+  }, [ensureAuthListener]);
   const navigate = useNavigate();
 
   const [email, setEmail] = useState('');
@@ -69,128 +116,152 @@ export function AdminLoginPage() {
   const displayedError = localError ?? authError;
 
   return (
-    <div className="mx-auto my-12 max-w-md rounded-lg border border-border bg-surface p-6 shadow-xs">
-      <h1 className="text-xl font-bold text-text">{APP_NAME} Admin Login</h1>
-
-      {displayedError && (
-        <div
-          role="alert"
-          className="mt-4 rounded-md border border-danger/40 bg-red-50 p-3 text-sm text-danger"
-        >
-          {displayedError}
+    <div className="pi-admin-shell flex min-h-screen items-center justify-center px-4 py-10">
+      <ArtefactDefs />
+      <div className="pi-admin-root w-full max-w-md space-y-4">
+        <div className="text-center space-y-1">
+          <p className="pi-wordmark">{APP_NAME}</p>
+          <p className="pi-date-line pi-en-upper-date">Staff &amp; Supervisor Portal</p>
         </div>
-      )}
 
-      {resetNotice && (
-        <div
-          role="status"
-          className="mt-4 rounded-md border border-success/40 bg-green-50 p-3 text-sm text-success"
-        >
-          {resetNotice}
-        </div>
-      )}
-
-      {isFirebaseEnabled ? (
-        <form onSubmit={handleSubmit} className="mt-4 space-y-4">
-          <div>
-            <label htmlFor="admin-email" className="block text-sm font-medium text-text">
-              Email address
-            </label>
-            <input
-              id="admin-email"
-              type="email"
-              autoComplete="email"
-              required
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              className="mt-1 w-full rounded-md border border-border bg-surface px-3 py-2 text-sm text-text"
-              placeholder="supervisor@college.edu"
-            />
+        <PaperCard notched as="section" ariaLabel={`${APP_NAME} Admin Login`}>
+          <div className="flex items-center justify-between gap-3">
+            <div>
+              <h1 className="pi-serif text-[26px] leading-tight text-[var(--ink)]">
+                {APP_NAME} Admin Login
+              </h1>
+              <p className="pi-mono mt-0.5 text-[12px] text-[var(--ink-muted)]">
+                Curate, verify, and publish campus data
+              </p>
+            </div>
+            <BrassBook size={44} />
           </div>
 
-          <div>
-            <label htmlFor="admin-password" className="block text-sm font-medium text-text">
-              Password
-            </label>
-            <input
-              id="admin-password"
-              type="password"
-              autoComplete="current-password"
-              required
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              className="mt-1 w-full rounded-md border border-border bg-surface px-3 py-2 text-sm text-text"
-            />
-          </div>
+          <TicketDivider />
 
-          <button
-            type="submit"
-            disabled={submitting || loading}
-            className="min-h-[44px] w-full rounded-md bg-primary px-4 py-2 text-sm font-semibold text-white hover:bg-primary-hover disabled:opacity-60"
-          >
-            {submitting || loading ? 'Signing in...' : 'Sign in'}
-          </button>
-
-          <div className="flex items-center justify-between text-xs">
-            <button
-              type="button"
-              onClick={handleForgotPassword}
-              className="font-medium text-primary hover:underline"
+          {displayedError && (
+            <div
+              role="alert"
+              className="mb-3 rounded-[10px] border border-[var(--terracotta)] bg-[var(--paper-soft)] p-3 pi-mono text-[12px] text-[var(--terracotta-ink)]"
             >
-              Forgot password?
-            </button>
-            <span className="text-text-muted">Accounts are provisioned by an admin.</span>
-          </div>
-        </form>
-      ) : !devFakeAuthAvailable ? (
-        <div className="mt-4 space-y-3">
-          <p className="rounded-md border border-warning/40 bg-amber-50 p-3 text-sm text-warning">
-            Firebase Authentication is not configured in this environment. Copy{' '}
-            <code>.env.example</code> to <code>.env.local</code> or run{' '}
-            <code>npm run dev:emu</code>.
-          </p>
-        </div>
-      ) : null}
+              {displayedError}
+            </div>
+          )}
 
-      {devFakeAuthAvailable && (
-        <div className="mt-6 space-y-3 border-t border-border pt-4">
-          <p className="rounded-md border border-border bg-surface-muted p-3 text-xs text-text-muted">
-            DEV ONLY (VITE_DEV_FAKE_AUTH=true): Select a simulated admin account to test role and
-            dataset route guards.
-          </p>
+          {resetNotice && (
+            <div
+              role="status"
+              className="mb-3 rounded-[10px] border border-[var(--olive)] bg-[var(--paper-soft)] p-3 pi-mono text-[12px] text-[var(--olive-ink)]"
+            >
+              {resetNotice}
+            </div>
+          )}
 
-          <ul className="space-y-2">
-            {DEV_PRESET_USERS.map((preset) => (
-              <li key={preset.uid}>
+          {isFirebaseEnabled ? (
+            <form onSubmit={(e) => void handleSubmit(e)} className="space-y-4">
+              <div>
+                <label
+                  htmlFor="admin-email"
+                  className="pi-mono block text-[12px] font-bold text-[var(--ink)]"
+                >
+                  Email address
+                </label>
+                <input
+                  id="admin-email"
+                  type="email"
+                  autoComplete="email"
+                  required
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  className="mt-1 min-h-[44px] w-full rounded-[10px] border border-[var(--paper-edge)] bg-[var(--paper-soft)] px-3 py-2 pi-mono text-[13px] text-[var(--ink)]"
+                  placeholder="supervisor@college.edu"
+                />
+              </div>
+
+              <div>
+                <label
+                  htmlFor="admin-password"
+                  className="pi-mono block text-[12px] font-bold text-[var(--ink)]"
+                >
+                  Password
+                </label>
+                <input
+                  id="admin-password"
+                  type="password"
+                  autoComplete="current-password"
+                  required
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  className="mt-1 min-h-[44px] w-full rounded-[10px] border border-[var(--paper-edge)] bg-[var(--paper-soft)] px-3 py-2 pi-mono text-[13px] text-[var(--ink)]"
+                />
+              </div>
+
+              <Button type="submit" variant="primary" fullWidth disabled={submitting || loading}>
+                {submitting || loading ? 'Signing in...' : 'Sign in'}
+              </Button>
+
+              <div className="flex flex-wrap items-center justify-between gap-2 pi-mono text-[12px]">
                 <button
                   type="button"
-                  onClick={() => {
-                    loginAsDevUser(preset);
-                    navigate('/admin');
-                  }}
-                  className="flex min-h-[44px] w-full flex-col items-start rounded-md border border-border bg-surface px-4 py-2 text-left hover:border-primary hover:bg-surface-muted"
+                  onClick={() => void handleForgotPassword()}
+                  className="min-h-[36px] cursor-pointer border-none bg-transparent p-0 font-bold text-[var(--navy-700)] underline underline-offset-2"
                 >
-                  <span className="text-sm font-semibold text-text">{preset.name}</span>
-                  <span className="text-xs text-text-muted">
-                    Role: {preset.role}
-                    {preset.datasetIds.length > 0
-                      ? ` · Datasets: ${preset.datasetIds.join(', ')}`
-                      : ' · All datasets'}
-                  </span>
+                  Forgot password?
                 </button>
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
+                <span className="text-[var(--ink-muted)]">Accounts provisioned by admin.</span>
+              </div>
+            </form>
+          ) : !devFakeAuthAvailable ? (
+            <div className="space-y-3">
+              <p className="rounded-[10px] border border-[var(--ochre)] bg-[var(--paper-soft)] p-3 pi-mono text-[12px] text-[var(--ochre-ink)]">
+                Firebase Authentication is not configured in this environment. Copy{' '}
+                <code>.env.example</code> to <code>.env.local</code> or run{' '}
+                <code>npm run dev:emu</code>.
+              </p>
+            </div>
+          ) : null}
 
-      <div className="mt-6 border-t border-border pt-4">
-        <Link
-          to={`/c/${DEFAULT_DATASET_ID}`}
-          className="text-sm font-medium text-primary hover:underline"
-        >
-          ← Back to public portal
-        </Link>
+          {devFakeAuthAvailable && (
+            <div className="mt-5 space-y-3 border-t border-[var(--paper-edge)] pt-4">
+              <p className="rounded-[10px] border border-[var(--paper-edge)] bg-[var(--paper-soft)] p-3 pi-mono text-[11px] text-[var(--ink-muted)]">
+                DEV ONLY (VITE_DEV_FAKE_AUTH=true): Select a simulated admin account to test role
+                and dataset route guards.
+              </p>
+
+              <ul className="space-y-2">
+                {DEV_PRESET_USERS.map((preset) => (
+                  <li key={preset.uid}>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        loginAsDevUser(preset);
+                        navigate('/admin');
+                      }}
+                      className="flex min-h-[44px] w-full cursor-pointer flex-col items-start rounded-[10px] border border-[var(--paper-edge)] bg-[var(--paper-soft)] px-4 py-2 text-left transition-colors hover:border-[var(--terracotta)]"
+                    >
+                      <span className="pi-serif text-[17px] text-[var(--ink)]">{preset.name}</span>
+                      <span className="pi-mono text-[11px] text-[var(--ink-muted)]">
+                        Role: {preset.role}
+                        {preset.datasetIds.length > 0
+                          ? ` · Datasets: ${preset.datasetIds.join(', ')}`
+                          : ' · All datasets'}
+                      </span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+
+          <div className="mt-5 border-t border-[var(--paper-edge)] pt-3">
+            <Link
+              to={`/c/${DEFAULT_DATASET_ID}`}
+              className="pi-mono inline-flex min-h-[36px] items-center text-[13px] font-bold text-[var(--navy-700)] underline underline-offset-2"
+            >
+              ← Back to public portal
+            </Link>
+          </div>
+        </PaperCard>
       </div>
     </div>
   );

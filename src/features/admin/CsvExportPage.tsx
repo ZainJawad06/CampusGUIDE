@@ -1,10 +1,7 @@
 import { strToU8, zipSync } from 'fflate';
 import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import {
-  loadDatasetForCsvExport,
-  type CsvExportSource,
-} from '../../data/csvExportLoader';
+import { loadDatasetForCsvExport, type CsvExportSource } from '../../data/csvExportLoader';
 import { SUPPORTED_LANGUAGES, type LanguageCode } from '../../i18n/languages';
 import {
   CSV_FILE_SPECS,
@@ -17,10 +14,7 @@ import {
 import { useAdminContext } from './AdminContext';
 
 function triggerDownload(filename: string, content: string | Uint8Array, mimeType: string) {
-  const copy =
-    typeof content === 'string'
-      ? content
-      : new Uint8Array(content).buffer;
+  const copy = typeof content === 'string' ? content : new Uint8Array(content).buffer;
   const blob = new Blob([copy], { type: mimeType });
   const url = URL.createObjectURL(blob);
   const anchor = document.createElement('a');
@@ -112,8 +106,8 @@ export function CsvExportPage() {
             CSV Export — {datasetId}
           </h1>
           <p className="text-sm text-text-muted">
-            Export UTF-8 with BOM CSVs ready for Excel editing. Re-importing exported files
-            without edits marks every row <strong>unchanged</strong>.
+            Export UTF-8 with BOM CSVs ready for Excel editing. Re-importing exported files without
+            edits marks every row <strong>unchanged</strong>.
           </p>
         </div>
         <Link
@@ -136,8 +130,8 @@ export function CsvExportPage() {
             saving back from Excel, always choose <strong>Save As &gt; CSV UTF-8 (*.csv)</strong>.
           </li>
           <li>
-            <strong>Phone Numbers:</strong> Format phone columns as <strong>Text</strong> so
-            numbers like <code>+91 80 1234 5678</code> do not turn into scientific notation (
+            <strong>Phone Numbers:</strong> Format phone columns as <strong>Text</strong> so numbers
+            like <code>+91 80 1234 5678</code> do not turn into scientific notation (
             <code>9.18E+11</code>).
           </li>
           <li>
@@ -254,9 +248,7 @@ export function CsvExportPage() {
         <div className="rounded border border-border p-4 space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <h2 className="text-sm font-bold text-text">
-                Ready ({generated.sourceLabel})
-              </h2>
+              <h2 className="text-sm font-bold text-text">Ready ({generated.sourceLabel})</h2>
               <p className="text-xs text-text-muted">
                 Locations: {generated.counts.locations} · Journeys: {generated.counts.journeys} ·
                 Situations: {generated.counts.situations} · Ambiguity: {generated.counts.ambiguity}{' '}

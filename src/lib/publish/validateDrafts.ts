@@ -97,9 +97,7 @@ export function collectDrafts(
       rawActive[type].push(cleaned);
     }
 
-    rawActive[type].sort((a, b) =>
-      getDraftItemId(type, a).localeCompare(getDraftItemId(type, b)),
-    );
+    rawActive[type].sort((a, b) => getDraftItemId(type, a).localeCompare(getDraftItemId(type, b)));
   }
 
   return {
@@ -503,14 +501,38 @@ export function validateDrafts(
   // Missing translations per enabled language
   const enabledLanguages = (collected.config.languages ?? ['en']) as LanguageCode[];
   const missingTranslationsByLang: Partial<Record<LanguageCode, number>> = {};
-  const allItemsToCheck: Array<{ collection: DraftContentType | 'config'; id: string; value: unknown }> = [
+  const allItemsToCheck: Array<{
+    collection: DraftContentType | 'config';
+    id: string;
+    value: unknown;
+  }> = [
     { collection: 'config', id: collected.config.id ?? 'app', value: collected.config },
-    ...parsedByType.locations.map((x) => ({ collection: 'locations' as const, id: x.id, value: x })),
-    ...parsedByType.journeys.map((x) => ({ collection: 'journeys' as const, id: x.role, value: x })),
-    ...parsedByType.ambiguity.map((x) => ({ collection: 'ambiguity' as const, id: x.id, value: x })),
+    ...parsedByType.locations.map((x) => ({
+      collection: 'locations' as const,
+      id: x.id,
+      value: x,
+    })),
+    ...parsedByType.journeys.map((x) => ({
+      collection: 'journeys' as const,
+      id: x.role,
+      value: x,
+    })),
+    ...parsedByType.ambiguity.map((x) => ({
+      collection: 'ambiguity' as const,
+      id: x.id,
+      value: x,
+    })),
     ...parsedByType.notices.map((x) => ({ collection: 'notices' as const, id: x.id, value: x })),
-    ...parsedByType.emergency.map((x) => ({ collection: 'emergency' as const, id: x.id, value: x })),
-    ...parsedByType.overrides.map((x) => ({ collection: 'overrides' as const, id: x.id, value: x })),
+    ...parsedByType.emergency.map((x) => ({
+      collection: 'emergency' as const,
+      id: x.id,
+      value: x,
+    })),
+    ...parsedByType.overrides.map((x) => ({
+      collection: 'overrides' as const,
+      id: x.id,
+      value: x,
+    })),
   ];
 
   for (const lang of enabledLanguages) {

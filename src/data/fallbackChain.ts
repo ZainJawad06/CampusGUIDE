@@ -1,6 +1,5 @@
-import type { DatasetData, DatasetSource } from './types';
+import type { DatasetData } from './types';
 
-export const FALLBACK_ORDER: readonly DatasetSource[] = ['live', 'cache', 'bundled'];
 export const DEFAULT_FALLBACK_TIMEOUT_MS = 4000;
 
 export interface BundleChunkDocLike<T = unknown> {
@@ -148,13 +147,4 @@ export async function resolveDatasetWithFallback(
     datasetId,
     reason: 'not_found',
   };
-}
-
-export async function loadWithFallback(
-  datasetId: string,
-  loaders: FallbackLoaders,
-  options?: FallbackOptions,
-): Promise<DatasetData | null> {
-  const res = await resolveDatasetWithFallback(datasetId, loaders, options);
-  return res.status === 'ok' ? res.data : null;
 }

@@ -28,11 +28,27 @@ export function LuggageLabel({ size, className, title, src }: ArtefactProps) {
           strokeWidth="1"
         />
         {/* Reinforced brass eyelet */}
-        <circle cx="25" cy="34" r="5.5" fill="url(#pi-grad-brass)" stroke="#7A5B1F" strokeWidth="0.8" />
+        <circle
+          cx="25"
+          cy="34"
+          r="5.5"
+          fill="url(#pi-grad-brass)"
+          stroke="#7A5B1F"
+          strokeWidth="0.8"
+        />
         <circle cx="25" cy="34" r="2.4" fill="#13273D" />
         {/* Ruled label lines */}
         <rect x="37" y="18" width="58" height="32" rx="1.5" stroke="#D1C6B0" strokeWidth="0.9" />
-        <text x="66" y="29" textAnchor="middle" fontSize="7" fontFamily="'Courier Prime', monospace" fontWeight="700" fill="#1B2A4A" letterSpacing="1.5">
+        <text
+          x="66"
+          y="29"
+          textAnchor="middle"
+          fontSize="7"
+          fontFamily="'Courier Prime', monospace"
+          fontWeight="700"
+          fill="#1B2A4A"
+          letterSpacing="1.5"
+        >
           VISITOR
         </text>
         <line x1="43" y1="36" x2="89" y2="36" stroke="#8C8375" strokeWidth="0.9" />

@@ -32,9 +32,7 @@ export function NoResult({ query, onSelectSuggestion, onReportMissing }: NoResul
             {ut('portal.search.noResultTitle')}
           </h2>
           {query ? (
-            <p className="pi-mono text-[12px] text-[var(--ink-muted)] break-words">
-              “{query}”
-            </p>
+            <p className="pi-mono text-[12px] text-[var(--ink-muted)] break-words">“{query}”</p>
           ) : null}
           <p
             lang={language}

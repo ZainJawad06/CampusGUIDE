@@ -26,6 +26,16 @@ export function sanitizeFeedbackMessage(message: string): string {
   return sanitizeText(message, 300);
 }
 
+export function isVerifiedDisplayPhone(phone: string, allowDemoPlaceholder: boolean): boolean {
+  const trimmed = phone.trim();
+  if (!trimmed) return false;
+  if (/TODO-VERIFY|XXXXX|UNVERIFIED/i.test(trimmed)) return false;
+  const digits = trimmed.replace(/\D/g, '');
+  if (digits.length < 7) return false;
+  if (!allowDemoPlaceholder && /00000/.test(digits)) return false;
+  return true;
+}
+
 export interface ClientWriteGuardOptions {
   minIntervalMs?: number;
   now?: () => number;

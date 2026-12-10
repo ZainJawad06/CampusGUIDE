@@ -25,15 +25,14 @@ describe('language switching and dataset language limits', () => {
 
   it('persists selected language across remount', async () => {
     const user = userEvent.setup();
-    const firstRender = renderAtRoute('/c/demo/l/GATE-MAIN');
+    const firstRender = renderAtRoute('/c/demo/more');
 
-    expect(await screen.findByRole('heading', { name: 'Demo Main Gate' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'more' })).toBeInTheDocument();
 
-    const select = screen.getByRole('combobox');
-    await user.selectOptions(select, 'kn');
+    await user.click(screen.getByRole('button', { name: 'Change' }));
+    await user.click(await screen.findByRole('button', { name: /Kannada/i }));
 
     expect(window.localStorage.getItem(LANGUAGE_STORAGE_KEY)).toBe('kn');
-    expect(await screen.findByRole('heading', { name: 'ಡೆಮೊ ಮುಖ್ಯ ದ್ವಾರ' })).toBeInTheDocument();
     expect(document.documentElement.lang).toBe('kn');
     expect(document.documentElement.classList.contains('font-lang-kn')).toBe(true);
 
@@ -43,11 +42,14 @@ describe('language switching and dataset language limits', () => {
     expect(await screen.findByRole('heading', { name: 'ಡೆಮೊ ಮುಖ್ಯ ದ್ವಾರ' })).toBeInTheDocument();
   });
 
-  it('only lists the active dataset enabled languages in the switcher', async () => {
-    renderAtRoute('/c/sample-college');
+  it('only lists the active dataset enabled languages in the chooser', async () => {
+    const user = userEvent.setup();
+    renderAtRoute('/c/sample-college/more');
 
-    const select = await screen.findByRole('combobox');
-    const options = Array.from(select.querySelectorAll('option')).map((opt) => opt.value);
-    expect(options).toEqual(['en']);
+    await user.click(await screen.findByRole('button', { name: 'Change' }));
+    const list = await screen.findByRole('list', { name: 'Language' });
+    const buttons = Array.from(list.querySelectorAll('button'));
+    expect(buttons).toHaveLength(1);
+    expect(buttons[0]?.textContent).toContain('English');
   });
 });

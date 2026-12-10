@@ -1,13 +1,25 @@
+import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link, Outlet, useOutletContext, useParams } from 'react-router-dom';
+import { Navigate, Outlet, useLocation, useOutletContext, useParams } from 'react-router-dom';
+import { AppErrorBoundary } from '../components/AppErrorBoundary';
 import { DemoBanner } from '../components/DemoBanner';
-import { EmergencyBar } from '../components/EmergencyBar';
-import { LanguageSwitcher } from '../components/LanguageSwitcher';
 import { NotFoundView } from '../components/NotFoundView';
-import { useDataset, useLanguage } from '../data/provider';
-import { getText } from '../data/schemas';
+import { PwaUpdateToast } from '../components/PwaUpdateToast';
+import { useDataset } from '../data/provider';
 import type { DatasetData } from '../data/types';
-import { APP_NAME } from './constants';
+import { DEFAULT_DATASET_ID } from './constants';
+
+export function DefaultDatasetRedirect({ suffix }: { suffix: string }) {
+  const { locationId, role } = useParams<{ locationId?: string; role?: string }>();
+  const { search } = useLocation();
+  let target = `/c/${DEFAULT_DATASET_ID}${suffix}`;
+  if (locationId) {
+    target = `/c/${DEFAULT_DATASET_ID}/l/${locationId}`;
+  } else if (role) {
+    target = `/c/${DEFAULT_DATASET_ID}/checklist/${role}`;
+  }
+  return <Navigate to={`${target}${search}`} replace />;
+}
 
 export function useActiveDataset(): DatasetData {
   return useOutletContext<DatasetData>();
@@ -15,21 +27,46 @@ export function useActiveDataset(): DatasetData {
 
 export function UserLayout() {
   const { datasetId = '' } = useParams<{ datasetId: string }>();
+  const { pathname } = useLocation();
   const { data, loading, error } = useDataset(datasetId);
-  const { language } = useLanguage();
   const { t } = useTranslation();
+  const isEmergencyRoute = pathname.endsWith('/emergency');
+
+  // Preload Home chunk concurrently with dataset loading so mobile LCP has no sequential RTT waterfall
+  useEffect(() => {
+    const trimmed = pathname.replace(/\/+$/, '');
+    if (trimmed === `/c/${datasetId}` || trimmed === '') {
+      void import('../features/user/HomePage');
+    }
+  }, [datasetId, pathname]);
+
+  // Emergency panel must remain immediately functional offline without waiting for network
+  if (isEmergencyRoute && (!data || loading || error)) {
+    return (
+      <div className="min-h-screen bg-[var(--navy-900)]">
+        <main id="main-content">
+          <Outlet context={data ?? undefined} />
+        </main>
+        <PwaUpdateToast />
+      </div>
+    );
+  }
 
   if (loading) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-surface-muted p-4 text-text-muted">
-        <p className="text-base font-medium">{t('app.loading')}</p>
+      <div className="pi-portal-root">
+        <div className="pi-column pi-navy-solid items-center justify-center p-4">
+          <p role="status" className="pi-mono text-[14px] text-[var(--cream-text)]">
+            {t('app.loading')}
+          </p>
+        </div>
       </div>
     );
   }
 
   if (error) {
     return (
-      <main className="min-h-screen bg-surface-muted p-4">
+      <main className="min-h-screen">
         <NotFoundView title={t('errors.genericTitle')} message={t('errors.genericBody')} />
       </main>
     );
@@ -37,7 +74,7 @@ export function UserLayout() {
 
   if (!data) {
     return (
-      <main className="min-h-screen bg-surface-muted p-4">
+      <main className="min-h-screen">
         <NotFoundView
           title={t('errors.datasetNotFoundTitle')}
           message={t('errors.datasetNotFoundBody', { datasetId })}
@@ -46,77 +83,24 @@ export function UserLayout() {
     );
   }
 
-  const campusName = getText(data.config.name, language);
-  const basePath = `/c/${data.config.id}`;
-
   return (
-    <div className="flex min-h-screen flex-col bg-surface-muted text-text">
+    <div className="min-h-screen bg-[var(--navy-900)]">
       <a
         href="#main-content"
-        className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded-md focus:bg-primary focus:px-4 focus:py-2 focus:text-white"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded-md focus:bg-[var(--paper)] focus:px-4 focus:py-2 focus:pi-mono focus:text-[13px] focus:font-bold focus:text-[var(--ink)] focus:shadow-lg"
       >
         {t('app.skipToContent')}
       </a>
 
-      <header className="border-b border-border bg-surface">
-        <div className="mx-auto flex max-w-4xl flex-wrap items-center justify-between gap-3 px-4 py-3">
-          <div className="flex flex-col">
-            <Link to={basePath} className="text-lg font-bold text-primary hover:underline">
-              {APP_NAME}
-            </Link>
-            <span className="text-sm font-medium text-text-muted">{campusName}</span>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-3">
-            <LanguageSwitcher />
-            <EmergencyBar datasetId={data.config.id} />
-          </div>
-        </div>
-
-        <nav
-          aria-label="Campus navigation"
-          className="mx-auto flex max-w-4xl flex-wrap gap-2 border-t border-border/60 px-4 py-2"
-        >
-          <Link
-            to={basePath}
-            className="inline-flex min-h-[44px] items-center rounded-md px-3 py-2 text-sm font-medium text-text hover:bg-surface-muted"
-          >
-            {t('nav.home')}
-          </Link>
-          <Link
-            to={`${basePath}/checklist`}
-            className="inline-flex min-h-[44px] items-center rounded-md px-3 py-2 text-sm font-medium text-text hover:bg-surface-muted"
-          >
-            {t('nav.checklist')}
-          </Link>
-          <Link
-            to={`${basePath}/search`}
-            className="inline-flex min-h-[44px] items-center rounded-md px-3 py-2 text-sm font-medium text-text hover:bg-surface-muted"
-          >
-            {t('nav.search')}
-          </Link>
-        </nav>
-      </header>
-
       {data.config.isDemo && <DemoBanner />}
 
-      <main id="main-content" className="mx-auto w-full max-w-4xl flex-1 px-4 py-6">
-        <Outlet context={data} />
+      <main id="main-content">
+        <AppErrorBoundary variant="route" datasetId={data.config.id} resetKey={pathname}>
+          <Outlet context={data} />
+        </AppErrorBoundary>
       </main>
 
-      <footer className="border-t border-border bg-surface px-4 py-4 text-sm text-text-muted">
-        <div className="mx-auto flex max-w-4xl flex-wrap items-center justify-between gap-2">
-          <span>{t('app.dataUpdated', { date: data.meta.updatedAt })}</span>
-          <div className="flex items-center gap-4">
-            <Link to={`${basePath}/privacy`} className="underline hover:text-text">
-              {t('app.privacyNote')}
-            </Link>
-            <Link to="/admin" className="underline hover:text-text">
-              {t('nav.admin')}
-            </Link>
-          </div>
-        </div>
-      </footer>
+      <PwaUpdateToast />
     </div>
   );
 }
