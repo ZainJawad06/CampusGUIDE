@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Navigate, Outlet, useLocation, useOutletContext, useParams } from 'react-router-dom';
 import { DemoBanner } from '../components/DemoBanner';
@@ -29,6 +30,14 @@ export function UserLayout() {
   const { data, loading, error } = useDataset(datasetId);
   const { t } = useTranslation();
   const isEmergencyRoute = pathname.endsWith('/emergency');
+
+  // Preload Home chunk concurrently with dataset loading so mobile LCP has no sequential RTT waterfall
+  useEffect(() => {
+    const trimmed = pathname.replace(/\/+$/, '');
+    if (trimmed === `/c/${datasetId}` || trimmed === '') {
+      void import('../features/user/HomePage');
+    }
+  }, [datasetId, pathname]);
 
   // Emergency panel must remain immediately functional offline without waiting for network
   if (isEmergencyRoute && (!data || loading || error)) {

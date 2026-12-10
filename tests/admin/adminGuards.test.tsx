@@ -38,7 +38,9 @@ function renderAdminAt(path: string, initialUser: AdminUser) {
 describe('scoped admin route guards and role navigation', () => {
   it('hides Publish and Members from Editor and denies direct access to Members and Platform pages', async () => {
     const view1 = renderAdminAt('/admin/d/demo', demoEditor);
-    expect(await screen.findByRole('heading', { name: 'Dashboard — demo' })).toBeInTheDocument();
+    expect(
+      await screen.findByRole('heading', { name: 'Dashboard — demo' }, { timeout: 4000 }),
+    ).toBeInTheDocument();
     expect(screen.queryByRole('link', { name: 'Publish' })).not.toBeInTheDocument();
     expect(screen.queryByRole('link', { name: 'Members' })).not.toBeInTheDocument();
     view1.unmount();
@@ -53,7 +55,9 @@ describe('scoped admin route guards and role navigation', () => {
 
   it('shows Publish and Members links to Supervisor', async () => {
     renderAdminAt('/admin/d/demo', demoSupervisor);
-    expect(await screen.findByRole('heading', { name: 'Dashboard — demo' })).toBeInTheDocument();
+    expect(
+      await screen.findByRole('heading', { name: 'Dashboard — demo' }, { timeout: 4000 }),
+    ).toBeInTheDocument();
     expect(screen.getAllByRole('link', { name: 'Publish' }).length).toBeGreaterThan(0);
     expect(screen.getAllByRole('link', { name: 'Members' }).length).toBeGreaterThan(0);
   });

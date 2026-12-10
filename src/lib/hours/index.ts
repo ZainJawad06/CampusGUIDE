@@ -386,36 +386,90 @@ export function formatTimeOfDay(
   return new Intl.DateTimeFormat(locale, options).format(d);
 }
 
+// ---------------------------------------------------------------------------
+// Single shared 30-second campus clock (pauses when tab is hidden)
+// ---------------------------------------------------------------------------
+const clockListeners = new Set<() => void>();
+let sharedClockMs = Date.now();
+let sharedIntervalId: number | null = null;
+let visibilityBound = false;
+
+function notifyClockListeners(): void {
+  sharedClockMs = Date.now();
+  for (const listener of clockListeners) {
+    listener();
+  }
+}
+
+function startSharedInterval(): void {
+  if (typeof window === 'undefined' || sharedIntervalId !== null) return;
+  if (typeof document !== 'undefined' && document.visibilityState === 'hidden') return;
+  sharedIntervalId = window.setInterval(notifyClockListeners, 30_000);
+}
+
+function stopSharedInterval(): void {
+  if (typeof window === 'undefined' || sharedIntervalId === null) return;
+  window.clearInterval(sharedIntervalId);
+  sharedIntervalId = null;
+}
+
+function handleClockVisibilityChange(): void {
+  if (typeof document === 'undefined') return;
+  if (document.visibilityState === 'visible') {
+    notifyClockListeners();
+    if (clockListeners.size > 0) {
+      startSharedInterval();
+    }
+  } else {
+    stopSharedInterval();
+  }
+}
+
 /**
- * React hook that recomputes open status every 30 seconds and whenever the tab becomes visible.
+ * React hook returning a Date refreshed on a single shared 30-second interval
+ * across all components, pausing automatically when the tab is hidden.
+ */
+export function useCampusNow(): Date {
+  const [nowMs, setNowMs] = useState<number>(() => Date.now());
+
+  useEffect(() => {
+    const onTick = () => setNowMs(sharedClockMs);
+    clockListeners.add(onTick);
+
+    if (typeof document !== 'undefined' && !visibilityBound) {
+      document.addEventListener('visibilitychange', handleClockVisibilityChange);
+      visibilityBound = true;
+    }
+
+    startSharedInterval();
+
+    return () => {
+      clockListeners.delete(onTick);
+      if (clockListeners.size === 0) {
+        stopSharedInterval();
+        if (typeof document !== 'undefined' && visibilityBound) {
+          document.removeEventListener('visibilitychange', handleClockVisibilityChange);
+          visibilityBound = false;
+        }
+      }
+    };
+  }, []);
+
+  return new Date(nowMs);
+}
+
+/**
+ * React hook that recomputes open status every 30 seconds via the shared campus clock.
  */
 export function useOpenStatus(
   location: Location | null | undefined,
   overrides: readonly Override[] = [],
 ): OpenStatus {
-  const [tick, setTick] = useState<number>(() => Date.now());
-
-  useEffect(() => {
-    const intervalId = window.setInterval(() => {
-      setTick(Date.now());
-    }, 30_000);
-
-    const handleVisibility = () => {
-      if (document.visibilityState === 'visible') {
-        setTick(Date.now());
-      }
-    };
-
-    document.addEventListener('visibilitychange', handleVisibility);
-    return () => {
-      window.clearInterval(intervalId);
-      document.removeEventListener('visibilitychange', handleVisibility);
-    };
-  }, []);
+  const now = useCampusNow();
 
   if (!location) {
     return { state: 'no_timings' };
   }
 
-  return getOpenStatus(location, overrides, new Date(tick));
+  return getOpenStatus(location, overrides, now);
 }

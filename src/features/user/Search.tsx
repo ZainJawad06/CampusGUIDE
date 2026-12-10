@@ -11,7 +11,7 @@ import { TicketDivider } from '../../components/TicketDivider';
 import { useDataService } from '../../data/provider';
 import { getText } from '../../data/schemas';
 import type { Location } from '../../data/types';
-import { getOpenStatus } from '../../lib/hours';
+import { getOpenStatus, useCampusNow } from '../../lib/hours';
 import { createSearchIndex, runSearchWithIndex, type SearchOutcome } from '../../lib/search';
 import { sanitizeForLog } from '../../lib/search/sanitize';
 import DidYouMean from './DidYouMean';
@@ -43,7 +43,7 @@ export function Search() {
   const [submittedQuery, setSubmittedQuery] = useState<string>(urlQuery);
   const [searchError, setSearchError] = useState<boolean>(false);
   const [feedbackOpen, setFeedbackOpen] = useState<boolean>(false);
-  const [nowTick, setNowTick] = useState<number>(() => Date.now());
+  const nowDate = useCampusNow();
 
   if (urlQuery !== prevUrlQuery) {
     setPrevUrlQuery(urlQuery);
@@ -66,14 +66,9 @@ export function Search() {
     inputRef.current?.focus();
   }, []);
 
-  useEffect(() => {
-    const id = window.setInterval(() => setNowTick(Date.now()), 30_000);
-    return () => window.clearInterval(id);
-  }, []);
-
-  // Memoized multilingual search index across all languages in the dataset
-  const searchIndex = useMemo(() => createSearchIndex(dataset), [dataset]);
-  const nowDate = useMemo(() => new Date(nowTick), [nowTick]);
+  // Memoized multilingual search index keyed to dataset ID and bundle version
+  const indexCacheKey = `${dataset.config.id}|${dataset.meta.version}|${dataset.locations.length}|${dataset.situations.length}|${dataset.ambiguity.length}`;
+  const searchIndex = useMemo(() => createSearchIndex(dataset), [indexCacheKey]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const activeQuery = query.trim();
 

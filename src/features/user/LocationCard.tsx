@@ -12,7 +12,7 @@ import { SectionLabel } from '../../components/SectionLabel';
 import { StatusStamp } from '../../components/StatusStamp';
 import { getText } from '../../data/schemas';
 import type { Location } from '../../data/types';
-import { getOpenStatus, useOpenStatus } from '../../lib/hours';
+import { getOpenStatus, useCampusNow, useOpenStatus } from '../../lib/hours';
 import CarryCard from './CarryCard';
 import FeedbackSheet from './FeedbackSheet';
 import { shouldShowLanguageChooser } from './hooks/usePortalPrefs';
@@ -42,7 +42,8 @@ export function LocationCard() {
     shouldShowLanguageChooser(dataset.config.languages, true, routerLocation.search),
   );
   const [feedbackOpen, setFeedbackOpen] = useState(false);
-  const [nowMs, setNowMs] = useState<number>(() => Date.now());
+  const nowDate = useCampusNow();
+  const nowMs = nowDate.getTime();
 
   const datasetId = dataset.config.id;
   const basePath = `/c/${datasetId}`;
@@ -51,11 +52,6 @@ export function LocationCard() {
   useEffect(() => {
     cacheEmergencyContacts(datasetId, dataset.emergency);
   }, [datasetId, dataset.emergency]);
-
-  useEffect(() => {
-    const id = window.setInterval(() => setNowMs(Date.now()), 30_000);
-    return () => window.clearInterval(id);
-  }, []);
 
   const location = useMemo(
     () => dataset.locations.find((loc) => !loc.deleted && loc.id === normalizedId) ?? null,
@@ -112,7 +108,6 @@ export function LocationCard() {
   const reviewedDept = location.reviewedBy?.[language];
   const fullStatusCaption = formatStatusLabel(status, ut, language, 'caption');
   const compactStatusLabel = formatStatusLabel(status, ut, language, 'compact');
-  const nowDate = new Date(nowMs);
 
   return (
     <PortalShell datasetId={datasetId} activeTab="none" backdrop="gradient">

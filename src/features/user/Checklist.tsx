@@ -9,7 +9,7 @@ import { StatusStamp } from '../../components/StatusStamp';
 import { TicketDivider } from '../../components/TicketDivider';
 import { getText, USER_ROLES } from '../../data/schemas';
 import type { Location, UserRole } from '../../data/types';
-import { getOpenStatus } from '../../lib/hours';
+import { getOpenStatus, useCampusNow } from '../../lib/hours';
 import CarryCard from './CarryCard';
 import {
   getSavedRole,
@@ -42,7 +42,7 @@ export function Checklist() {
 
   const [expandedStepKey, setExpandedStepKey] = useState<string | null>(null);
   const [resetToast, setResetToast] = useState(false);
-  const [nowTick, setNowTick] = useState<number>(() => Date.now());
+  const nowDate = useCampusNow();
 
   const { tickedIds, toggleTick, resetTicks } = useChecklistTicks(datasetId, activeRole);
   const { packedKeys, togglePacked, resetPacked } = usePackedTicks(datasetId, activeRole);
@@ -54,13 +54,6 @@ export function Checklist() {
   useEffect(() => {
     saveRole(datasetId, activeRole);
   }, [datasetId, activeRole]);
-
-  useEffect(() => {
-    const id = window.setInterval(() => setNowTick(Date.now()), 30_000);
-    return () => window.clearInterval(id);
-  }, []);
-
-  const nowDate = useMemo(() => new Date(nowTick), [nowTick]);
 
   const locationMap = useMemo(
     () => new Map<string, Location>(dataset.locations.filter((l) => !l.deleted).map((l) => [l.id, l])),

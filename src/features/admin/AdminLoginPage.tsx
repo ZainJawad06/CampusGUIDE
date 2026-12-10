@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { Link, Navigate, useNavigate } from 'react-router-dom';
 import { DEV_PRESET_USERS, useAuth } from '../../app/auth';
 import { APP_NAME, DEFAULT_DATASET_ID } from '../../app/constants';
@@ -18,7 +18,12 @@ export function AdminLoginPage() {
     loginWithEmail,
     sendPasswordReset,
     clearAuthError,
+    ensureAuthListener,
   } = useAuth();
+
+  useEffect(() => {
+    ensureAuthListener();
+  }, [ensureAuthListener]);
   const navigate = useNavigate();
 
   const [email, setEmail] = useState('');

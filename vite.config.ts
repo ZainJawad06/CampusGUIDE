@@ -1,13 +1,49 @@
 /// <reference types="vitest/config" />
-import { defineConfig } from 'vite';
+import { defineConfig, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 import { VitePWA } from 'vite-plugin-pwa';
+
+/**
+ * Injects <link rel="preload"> for the two critical Latin serif/mono WOFF2 files only
+ * (Indic font subsets remain lazy-loaded per active language).
+ */
+function preloadCriticalLatinFonts(): Plugin {
+  return {
+    name: 'cg-preload-critical-fonts',
+    transformIndexHtml: {
+      order: 'post',
+      handler(html, ctx) {
+        if (!ctx.bundle) return html;
+        const preloadFiles = Object.keys(ctx.bundle).filter(
+          (fileName) =>
+            fileName.endsWith('.woff2') &&
+            (fileName.includes('newsreader-latin-400-normal') ||
+              fileName.includes('courier-prime-latin-400-normal')),
+        );
+        if (preloadFiles.length === 0) return html;
+        const tags = preloadFiles.map((fileName) => ({
+          tag: 'link',
+          attrs: {
+            rel: 'preload',
+            as: 'font',
+            type: 'font/woff2',
+            crossorigin: 'anonymous',
+            href: `/${fileName}`,
+          },
+          injectTo: 'head' as const,
+        }));
+        return { html, tags };
+      },
+    },
+  };
+}
 
 export default defineConfig({
   plugins: [
     react(),
     tailwindcss(),
+    preloadCriticalLatinFonts(),
     VitePWA({
       registerType: 'prompt',
       includeAssets: [
@@ -72,6 +108,36 @@ export default defineConfig({
       },
     }),
   ],
+  build: {
+    chunkSizeWarningLimit: 600,
+    rolldownOptions: {
+      output: {
+        manualChunks(id) {
+          if (
+            id.includes('node_modules/react/') ||
+            id.includes('node_modules/react-dom/') ||
+            id.includes('node_modules/react-router')
+          ) {
+            return 'vendor-react';
+          }
+          if (id.includes('node_modules/i18next') || id.includes('node_modules/react-i18next')) {
+            return 'vendor-i18n';
+          }
+          if (id.includes('node_modules/zod/')) {
+            return 'vendor-zod';
+          }
+          if (
+            id.includes('node_modules/firebase/firestore') ||
+            id.includes('node_modules/@firebase/firestore') ||
+            id.includes('node_modules/@firebase/webchannel-wrapper')
+          ) {
+            return 'vendor-firestore';
+          }
+          return undefined;
+        },
+      },
+    },
+  },
   test: {
     environment: 'jsdom',
     globals: true,

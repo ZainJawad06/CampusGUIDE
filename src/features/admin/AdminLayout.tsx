@@ -8,7 +8,11 @@ import { useAdminContext } from './AdminContext';
 import { RequireAuth } from './AdminGuards';
 
 export function AdminLayout() {
-  const { admin, isPlatformOwner, logout } = useAdminContext();
+  const { admin, isPlatformOwner, logout, ensureAuthListener } = useAdminContext();
+
+  useEffect(() => {
+    ensureAuthListener();
+  }, [ensureAuthListener]);
 
   // Ensure all 5 script subsets are available when editors inspect multi-language tabs
   useEffect(() => {

@@ -20,11 +20,59 @@ import {
   type LanguageCode,
   type SupportedLanguage,
 } from '../i18n/languages';
-import { hasFirebaseConfig } from '../lib/firebase/client';
+import { hasFirebaseConfig } from '../lib/firebase/env';
 import type { DataService } from './dataService';
-import { createFirestoreDataService } from './firestoreAdapter';
 import { createMockDataService } from './mockAdapter';
 import type { DatasetConfig, DatasetData } from './types';
+
+function createLazyFirestoreDataService(): DataService {
+  let cachedServicePromise: Promise<DataService> | null = null;
+  const load = () => {
+    cachedServicePromise ??= import('./firestoreAdapter').then((m) =>
+      m.createFirestoreDataService(),
+    );
+    return cachedServicePromise;
+  };
+
+  return {
+    async listDatasets() {
+      const svc = await load();
+      return svc.listDatasets();
+    },
+    async getDataset(datasetId) {
+      const svc = await load();
+      return svc.getDataset(datasetId);
+    },
+    subscribeDataset(datasetId, onUpdate, onError) {
+      let innerUnsubscribe: (() => void) | null = null;
+      let disposed = false;
+
+      void load()
+        .then((svc) => {
+          if (disposed) return;
+          innerUnsubscribe = svc.subscribeDataset(datasetId, onUpdate, onError);
+        })
+        .catch((err) => {
+          if (!disposed) {
+            onError(err instanceof Error ? err : new Error(String(err)));
+          }
+        });
+
+      return () => {
+        disposed = true;
+        innerUnsubscribe?.();
+      };
+    },
+    async submitFeedback(datasetId, input) {
+      const svc = await load();
+      return svc.submitFeedback(datasetId, input);
+    },
+    async logSearch(datasetId, input) {
+      const svc = await load();
+      return svc.logSearch(datasetId, input);
+    },
+  };
+}
 
 function resolveDefaultDataService(): DataService {
   const mode = import.meta.env.VITE_DATA_SOURCE?.trim().toLowerCase();
@@ -32,7 +80,7 @@ function resolveDefaultDataService(): DataService {
     return createMockDataService();
   }
   if (mode === 'firebase' || hasFirebaseConfig()) {
-    return createFirestoreDataService();
+    return createLazyFirestoreDataService();
   }
   return createMockDataService();
 }
